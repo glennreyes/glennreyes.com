@@ -1,3 +1,5 @@
+import type { Locator } from '@playwright/test';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
@@ -101,7 +103,7 @@ test('project hover fills the card', async ({ page }) => {
   const card = page
     .getByRole('main')
     .getByRole('link', { name: /Tuner Sound/ });
-  await expect(card.locator('svg')).toHaveCount(0);
+  await expect(card.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   const resting = await card.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
   );
@@ -113,53 +115,82 @@ test('project hover fills the card', async ({ page }) => {
     .not.toBe(resting);
 });
 
-test('homepage cards form one row on desktop and stack on mobile', async ({
+function cardBounds(cards: Locator) {
+  return cards.evaluateAll((elements) =>
+    elements.map((element) => {
+      const { x, y, width, height } = element.getBoundingClientRect();
+      return { x, y, width, height };
+    }),
+  );
+}
+
+test('homepage cards align in two rows on desktop and stack on mobile', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
 
   const main = page.getByRole('main');
-  const writing = main.getByRole('link', { name: /^Writing / });
-  const speaking = main.getByRole('link', { name: /^Speaking / });
-  const teaching = main.getByRole('link', { name: /^Teaching / });
+  const projects = main.getByRole('region', { name: 'Selected projects' });
+  const sections = main.getByRole('region', {
+    name: 'Writing, speaking and teaching',
+  });
+  const projectLinks = projects.getByRole('link');
+  const sectionLinks = sections.getByRole('link');
 
-  for (const [card, title, href] of [
-    [writing, 'Writing', '/posts'],
-    [speaking, 'Speaking', '/speaking'],
-    [teaching, 'Teaching', '/workshops'],
+  await expect(projectLinks).toHaveCount(3);
+  await expect(sectionLinks).toHaveCount(3);
+
+  for (const [group, title, href] of [
+    [
+      projects,
+      'Generative UI with MCP',
+      'https://github.com/glennreyes/generative-ui-mcp-workshop',
+    ],
+    [projects, 'Tuner', '/posts/tuner'],
+    [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
+    [sections, 'Writing', '/posts'],
+    [sections, 'Speaking', '/speaking'],
+    [sections, 'Teaching', '/workshops'],
   ] as const) {
+    const heading = page.getByRole('heading', { name: title, exact: true });
+    const card = group.getByRole('link').filter({ has: heading });
     await expect(card).toHaveAttribute('href', href);
-    await expect(card.getByRole('heading', { name: title })).toBeVisible();
     await expect(card.locator('p')).not.toBeEmpty();
+    await expect(card).toHaveCSS('border-top-style', 'solid');
   }
 
-  const desktopBoxes = await Promise.all([
-    writing.boundingBox(),
-    speaking.boundingBox(),
-    teaching.boundingBox(),
+  const [projectRow, sectionRow, heading] = await Promise.all([
+    cardBounds(projectLinks),
+    cardBounds(sectionLinks),
+    projects.getByRole('heading', { name: 'Selected projects' }).boundingBox(),
   ]);
-  const [first, second, third] = desktopBoxes;
-  if (!first || !second || !third) {
-    throw new Error('Homepage cards are missing');
+  const [firstProject] = projectRow;
+  if (heading === null || firstProject === undefined) {
+    throw new Error('Selected projects is missing its heading or cards');
   }
-  expect(Math.abs(first.y - second.y)).toBeLessThan(2);
-  expect(Math.abs(second.y - third.y)).toBeLessThan(2);
+  expect(heading.y + heading.height).toBeLessThan(firstProject.y);
+  expect(projectRow.map(({ x, width }) => ({ x, width }))).toEqual(
+    sectionRow.map(({ x, width }) => ({ x, width })),
+  );
+  for (const row of [projectRow, sectionRow]) {
+    expect(new Set(row.map(({ x }) => x)).size).toBe(3);
+    expect(new Set(row.map(({ y }) => y)).size).toBe(1);
+  }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  const mobileBoxes = await Promise.all([
-    writing.boundingBox(),
-    speaking.boundingBox(),
-    teaching.boundingBox(),
+  const mobileRows = await Promise.all([
+    cardBounds(projectLinks),
+    cardBounds(sectionLinks),
   ]);
-  const [firstMobile, secondMobile, thirdMobile] = mobileBoxes;
-  if (!firstMobile || !secondMobile || !thirdMobile) {
-    throw new Error('Mobile homepage cards are missing');
+  for (const [first, second, third] of mobileRows) {
+    if (first === undefined || second === undefined || third === undefined) {
+      throw new Error('Mobile homepage cards are missing');
+    }
+    expect(new Set([first.x, second.x, third.x]).size).toBe(1);
+    expect(second.y).toBeGreaterThan(first.y + first.height);
+    expect(third.y).toBeGreaterThan(second.y + second.height);
   }
-  expect(secondMobile.y).toBeGreaterThan(firstMobile.y + firstMobile.height - 2);
-  expect(thirdMobile.y).toBeGreaterThan(
-    secondMobile.y + secondMobile.height - 2,
-  );
 });
 
 test('homepage ends with contact, then subtle personal links', async ({
