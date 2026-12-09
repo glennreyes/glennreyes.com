@@ -46,6 +46,24 @@ export function ChapterPreview({ chapter }: ChapterPreviewProps) {
             </p>
           </div>
           <SectionLink href={underwater ? instagramProfile : stravaProfile}>
+            <svg
+              aria-hidden="true"
+              className="mr-2 size-4 shrink-0"
+              fill="currentColor"
+              viewBox="0 0 24 24"
+            >
+              {underwater ? (
+                <>
+                  <g fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <rect x="1.1" y="1.1" width="21.8" height="21.8" rx="5.6" />
+                    <circle cx="12" cy="12" r="5.1" />
+                  </g>
+                  <circle cx="18.4" cy="5.6" r="1.44" />
+                </>
+              ) : (
+                <path d="M15.387 17.944l-2.089-4.116h-3.065L15.387 24l5.15-10.172h-3.066m-7.008-5.599l2.836 5.598h4.172L10.463 0l-7 13.828h4.169" />
+              )}
+            </svg>
             {underwater
               ? 'Follow along on Instagram'
               : 'Follow along on Strava'}
