@@ -1,12 +1,14 @@
 import Image from 'next/image';
 
 import speaking from '@/assets/images/speaking.jpg';
+import { Avatar } from '@/components/avatar/avatar';
 import { SectionLink } from '@/components/site/section-link';
 
 export function Hero() {
   return (
     <section className="bg-muted/40 grid items-stretch overflow-hidden rounded-xl md:grid-cols-2">
       <div className="grid content-center gap-6 p-7 md:p-10 lg:p-12">
+        <Avatar preload size={34} />
         <div className="grid gap-2">
           <h1 className="font-medium">Hello, I&apos;m Glenn.</h1>
           <p className="text-muted-foreground">I make software.</p>
