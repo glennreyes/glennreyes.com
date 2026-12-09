@@ -102,7 +102,7 @@ test('project hover fills the card', async ({ page }) => {
   await page.goto('/');
   const card = page
     .getByRole('main')
-    .getByRole('link', { name: /AGUILA Tattoo Consent/ });
+    .getByRole('link', { name: /Consent Desk/ });
   await expect(card.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   const resting = await card.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
@@ -139,18 +139,14 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
   const sectionLinks = sections.getByRole('link');
 
   await expect(projectLinks.getByRole('heading')).toHaveText([
-    'AGUILA Tattoo Consent',
+    'Consent Desk',
     'AGUILA Tattoo',
     'Generative UI with MCP',
   ]);
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
-    [
-      projects,
-      'AGUILA Tattoo Consent',
-      '/posts/building-aguila-tattoo-consent',
-    ],
+    [projects, 'Consent Desk', '/posts/building-consent-desk'],
     [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [
       projects,

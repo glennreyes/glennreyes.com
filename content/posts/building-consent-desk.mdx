@@ -1,11 +1,11 @@
 ---
-title: Building a consent system for AGUILA Tattoo
+title: Building Consent Desk
 description: A technical write-up on QR invitations, resumable mobile forms, and versioned, signed PDFs for a tattoo studio.
 publishedAt: 2026-12-09
 lead: The client scans a QR code and signs on their phone. I wanted the record to be just as clear as the handoff.
 ---
 
-A tattoo appointment has a fair amount of paperwork. The client reviews the consent information, answers a questionnaire, makes choices about photos, and signs. Afterward, the studio records the work and what the client received. I built a tool for that side of [AGUILA Tattoo](/posts/building-aguila-tattoo).
+A tattoo appointment has a fair amount of paperwork. The client reviews the consent information, answers a questionnaire, makes choices about photos, and signs. Afterward, the studio records the work and what the client received. I built Consent Desk to handle that workflow, starting with [AGUILA Tattoo](/posts/building-aguila-tattoo).
 
 Richelle wanted the client to scan a QR code and start on their own phone, straight away. That request shaped the whole system. The studio needs a private workspace. The client needs access to one appointment, including a way to pick up where they left off. When they sign, that access ends and the studio has a record of exactly what they agreed to.
 
@@ -14,7 +14,7 @@ Richelle wanted the client to scan a QR code and start on their own phone, strai
 I built the staff dashboard and the mobile form in the same **Next.js App Router** application, using React, TypeScript, and Tailwind CSS. It runs on Vercel, with Neon PostgreSQL accessed through `pg`. NextAuth handles Google sign-in for staff. Every staff API operation checks the signed-in identity against the studio's allowlist.
 
 <Image
-  src="/images/building-aguila-tattoo-consent/studio-handoff.webp"
+  src="/images/building-consent-desk/studio-handoff.webp"
   width={1280}
   height={720}
   alt="Illustrated staff view of a sample appointment awaiting signature, beside a QR code that opens the client form on a phone"
@@ -33,7 +33,7 @@ The form runs in German and English on the same invitation. Switching languages 
 The model keeps a reusable profile, a dated appointment, and a signed snapshot separate. For a return visit, the form can prefill answers from the most recent signed record after the client agrees to digital processing for the new appointment. The client reviews those answers and signs again. Later edits to the profile leave the previous snapshot intact. Photo permissions are stored separately from consent to the appointment, so the signed record preserves the client's actual choices.
 
 <Image
-  src="/images/building-aguila-tattoo-consent/review-and-sign.webp"
+  src="/images/building-consent-desk/review-and-sign.webp"
   width={1280}
   height={720}
   alt="Illustration of the mobile consent form with an inline review, a confirmation checkbox, and drawn and typed signature options"

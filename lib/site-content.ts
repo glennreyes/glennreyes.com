@@ -56,10 +56,10 @@ export const freedivingMedia = z.array(mediaSchema).parse([
 ]);
 export const projects = [
   {
-    slug: 'aguila-tattoo-consent',
-    title: 'AGUILA Tattoo Consent',
+    slug: 'consent-desk',
+    title: 'Consent Desk',
     description: 'QR invitations, mobile consent, and signed PDFs.',
-    href: '/posts/building-aguila-tattoo-consent',
+    href: '/posts/building-consent-desk',
     action: 'Read the write-up',
   },
   {
