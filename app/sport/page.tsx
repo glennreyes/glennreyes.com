@@ -28,7 +28,7 @@ export default function SportPage() {
       </header>
       <div className="grid gap-8 md:grid-cols-2">
         <section className="grid content-start gap-4">
-          <div className="aspect-portrait relative overflow-hidden rounded-md">
+          <div className="aspect-portrait relative overflow-hidden rounded-xl">
             <Image
               alt="Glenn running at dusk during a race"
               className="object-cover"
@@ -46,7 +46,7 @@ export default function SportPage() {
           </p>
         </section>
         <section className="grid content-start gap-4 md:pt-16">
-          <div className="aspect-portrait relative overflow-hidden rounded-md">
+          <div className="aspect-portrait relative overflow-hidden rounded-xl">
             <Image
               alt="Glenn pushing a weighted sled on the gym track"
               className="object-cover"

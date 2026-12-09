@@ -20,7 +20,7 @@ export default function FreedivingPage() {
   const cover = freedivingMedia.find((media) => media.id === 'sardines');
   return (
     <Page>
-      <header className="relative isolate grid min-h-80 content-end gap-3 overflow-hidden rounded-md bg-slate-950 p-7 text-white md:min-h-96 md:p-10">
+      <header className="relative isolate grid min-h-80 content-end gap-3 overflow-hidden rounded-xl bg-slate-950 p-7 text-white md:min-h-96 md:p-10">
         {cover !== undefined ? (
           <>
             <MediaCard

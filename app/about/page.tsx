@@ -35,7 +35,7 @@ export default async function AboutPage() {
             <SectionLink href="/uses">Things I use</SectionLink>
           </div>
         </div>
-        <div className="aspect-portrait relative overflow-hidden rounded-md">
+        <div className="aspect-portrait relative overflow-hidden rounded-xl">
           <Image
             alt="Glenn Reyes speaking on stage"
             className="object-cover object-right"

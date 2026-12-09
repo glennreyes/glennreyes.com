@@ -14,7 +14,7 @@ interface CardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'className'> {
 
 function Card({ asChild, ...props }: CardProps) {
   const classes =
-    'relative overflow-hidden rounded-3xl border border-neutral-300/25 p-6 dark:border-neutral-500/25';
+    'relative overflow-hidden rounded-xl border border-neutral-300/25 p-6 dark:border-neutral-500/25';
 
   if (!asChild) {
     return <div className={classes} {...props} />;
