@@ -9,11 +9,9 @@ const withBundleAnalyzer = bundleAnalyzer({
 const buildYear = new Date().getUTCFullYear().toString();
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  partialPrefetching: false,
   env: {
     NEXT_PUBLIC_BUILD_YEAR: buildYear,
-  },
-  experimental: {
-    viewTransition: true,
   },
   headers() {
     return Promise.resolve([
