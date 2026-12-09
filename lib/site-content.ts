@@ -56,13 +56,6 @@ export const freedivingMedia = z.array(mediaSchema).parse([
 ]);
 export const projects = [
   {
-    slug: 'generative-ui',
-    title: 'Generative UI with MCP',
-    description: 'React, MCP, and interfaces inside conversations.',
-    href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
-    action: 'View on GitHub',
-  },
-  {
     slug: 'aguila-tattoo-consent',
     title: 'AGUILA Tattoo Consent',
     description: 'QR invitations, mobile consent, and signed PDFs.',
@@ -75,5 +68,12 @@ export const projects = [
     description: 'A digital home for a tattoo studio.',
     href: '/posts/building-aguila-tattoo',
     action: 'Read the build story',
+  },
+  {
+    slug: 'generative-ui',
+    title: 'Generative UI with MCP',
+    description: 'React, MCP, and interfaces inside conversations.',
+    href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
+    action: 'View on GitHub',
   },
 ];

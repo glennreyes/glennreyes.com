@@ -138,21 +138,25 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
   const projectLinks = projects.getByRole('link');
   const sectionLinks = sections.getByRole('link');
 
-  await expect(projectLinks).toHaveCount(3);
+  await expect(projectLinks.getByRole('heading')).toHaveText([
+    'AGUILA Tattoo Consent',
+    'AGUILA Tattoo',
+    'Generative UI with MCP',
+  ]);
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
-    [
-      projects,
-      'Generative UI with MCP',
-      'https://github.com/glennreyes/generative-ui-mcp-workshop',
-    ],
     [
       projects,
       'AGUILA Tattoo Consent',
       '/posts/building-aguila-tattoo-consent',
     ],
     [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
+    [
+      projects,
+      'Generative UI with MCP',
+      'https://github.com/glennreyes/generative-ui-mcp-workshop',
+    ],
     [sections, 'Writing', '/posts'],
     [sections, 'Speaking', '/speaking'],
     [sections, 'Teaching', '/workshops'],
@@ -178,7 +182,9 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
     sectionRow.map(({ x, width }) => ({ x, width })),
   );
   for (const row of [projectRow, sectionRow]) {
-    expect(new Set(row.map(({ x }) => x)).size).toBe(3);
+    const columns = row.map(({ x }) => x);
+    expect(new Set(columns).size).toBe(3);
+    expect(columns).toEqual(columns.toSorted((left, right) => left - right));
     expect(new Set(row.map(({ y }) => y)).size).toBe(1);
   }
 
