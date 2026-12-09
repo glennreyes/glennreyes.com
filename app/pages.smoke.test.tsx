@@ -242,10 +242,10 @@ describe('Page Smoke Tests', () => {
     });
 
     it('renders about page', async () => {
-      const { container } = render(<AboutPage />);
+      const { getByRole, getByText } = render(await AboutPage());
 
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
+      expect(getByRole('heading', { name: 'Test Heading' })).toBeVisible();
+      expect(getByText('Test page content')).toBeVisible();
     });
 
     it('renders appearances page', async () => {

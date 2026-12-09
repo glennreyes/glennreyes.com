@@ -12,8 +12,17 @@ test.describe('Page Smoke Tests', () => {
     test('about page loads and displays content', async ({ page }) => {
       await page.goto('/about');
 
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Glenn Reyes');
+      const main = page.getByRole('main');
+      await expect(main.getByRole('heading', { level: 1 })).toContainText(
+        'Glenn Reyes',
+      );
+      await expect(main).toContainText('AI engineer and product builder');
+      await expect(
+        main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
+      ).toBeVisible();
+      await expect(
+        main.getByRole('link', { name: /^(freediving|sports?|tech)$/i }),
+      ).toHaveCount(0);
     });
 
     test('appearances page loads and displays content', async ({ page }) => {
