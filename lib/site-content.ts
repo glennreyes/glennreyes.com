@@ -63,10 +63,10 @@ export const projects = [
     action: 'View on GitHub',
   },
   {
-    slug: 'tuner',
-    title: 'Tuner',
-    description: 'Sound, made visible in the browser.',
-    href: '/posts/tuner',
+    slug: 'aguila-tattoo-consent',
+    title: 'AGUILA Tattoo Consent',
+    description: 'QR invitations, mobile consent, and signed PDFs.',
+    href: '/posts/building-aguila-tattoo-consent',
     action: 'Read the write-up',
   },
   {

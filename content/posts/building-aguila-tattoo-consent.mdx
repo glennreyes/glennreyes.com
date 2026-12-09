@@ -1,0 +1,76 @@
+---
+title: Building a consent system for AGUILA Tattoo
+description: A technical write-up on QR invitations, resumable mobile forms, and versioned, signed PDFs for a tattoo studio.
+publishedAt: 2026-12-09
+lead: The client scans a QR code and signs on their phone. I wanted the record to be just as clear as the handoff.
+---
+
+A tattoo appointment has a fair amount of paperwork. The client reviews the consent information, answers a questionnaire, makes choices about photos, and signs. Afterward, the studio records the work and what the client received. I built a tool for that side of [AGUILA Tattoo](/posts/building-aguila-tattoo).
+
+Richelle wanted the client to scan a QR code and start on their own phone, straight away. That request shaped the whole system. The studio needs a private workspace. The client needs access to one appointment, including a way to pick up where they left off. When they sign, that access ends and the studio has a record of exactly what they agreed to.
+
+## One appointment, two kinds of access
+
+I built the staff dashboard and the mobile form in the same **Next.js App Router** application, using React, TypeScript, and Tailwind CSS. It runs on Vercel, with Neon PostgreSQL accessed through `pg`. NextAuth handles Google sign-in for staff. Every staff API operation checks the signed-in identity against the studio's allowlist.
+
+<Image
+  src="/images/building-aguila-tattoo-consent/studio-handoff.webp"
+  width={1280}
+  height={720}
+  alt="Illustrated staff view of a sample appointment awaiting signature, beside a QR code that opens the client form on a phone"
+/>
+
+_The studio handoff. Both screens in this post use sample data._
+
+The studio opens a session and shows the client a QR code. I shortened the visible reference to four easy-to-read characters. It identifies the invitation. Access comes from a separate random credential carried in the URL fragment. The browser keeps fragments out of the initial page request, so the client exchanges the credential after the page loads. [MDN's guide to URL fragments](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)
+
+The exchange sets an encrypted `HttpOnly` cookie scoped to that invitation. Drafts are saved on the server, so rescanning an open invitation in another browser restores the draft and invalidates the previous browser's access. Signing, revoking, or expiring the invitation closes access server-side. The database also tracks request limits so they apply across Vercel instances.
+
+## Versioning a consent record
+
+The form runs in German and English on the same invitation. Switching languages preserves what the client entered. Changing an answer or changing languages clears the confirmation and signature, so the client reviews the updated declarations before submitting.
+
+The model keeps a reusable profile, a dated appointment, and a signed snapshot separate. For a return visit, the form can prefill answers from the most recent signed record after the client agrees to digital processing for the new appointment. The client reviews those answers and signs again. Later edits to the profile leave the previous snapshot intact. Photo permissions are stored separately from consent to the appointment, so the signed record preserves the client's actual choices.
+
+<Image
+  src="/images/building-aguila-tattoo-consent/review-and-sign.webp"
+  width={1280}
+  height={720}
+  alt="Illustration of the mobile consent form with an inline review, a confirmation checkbox, and drawn and typed signature options"
+/>
+
+_The client reviews the declarations and scrolls down to sign._
+
+I used the Austrian Federal Economic Chamber's tattooing templates as source material. The code keeps the source documents' hashes and extracted wording in a versioned registry. Consent, photo choices, care instructions, and treatment documentation can then be assembled for the stage of the appointment where they belong. [WKO's tattooing templates](https://www.wko.at/gewerbe-handwerk/fusspfleger-kosmetiker-masseure/einwilligungserklaerung-neu)
+
+## Turning a submission into a signed PDF
+
+The client reviews the declarations inline and draws a signature or types their name. On submit, the server validates the answers and builds a snapshot of the session, choices, language, and document version. It renders a source PDF with `pdf-lib`. The renderer measures text for wrapping and page breaks, and adds navigation bookmarks to longer documents.
+
+Preparation produces a hash of the source PDF. Finalization checks the prepared version and reads those same source bytes back before adding the signature. The saved evidence binds the snapshot, signature method and time, and the declarations the client confirmed. The system keeps the source and final PDF hashes alongside the record. For the cryptographic seal I incorporated pinned SignuDoc code. The seal is applied with the installation's certificate and provides tamper evidence for the PDF. The drawn or typed signature records the client's confirmation. [SignuDoc](https://github.com/NYLLON-SOFTWARE/SignuDoc)
+
+The server finalizes the signature in one database transaction.
+
+```text
+Lock the installation's consent state
+  → recheck the invitation and prepared document
+  → store the signed PDF and audit evidence
+  → save the snapshot and consume the invitation
+Commit
+```
+
+PostgreSQL locks the installation's state row with `SELECT … FOR UPDATE`. The private files live in a companion table, so the PDF writes join the same transaction. If a write fails, the whole transaction rolls back. If two submissions arrive, the lock lets one commit and the other sees the consumed invitation. Serializing writes within one studio was a tradeoff I could make for a small workload and a straightforward commit boundary.
+
+## Follow-up records have their own lifecycle
+
+The treatment record is a separate PDF that references the signed consent by its hash. If the studio adds a note later, it becomes a dated amendment. The original signed PDF stays byte-for-byte the same.
+
+The client acknowledges receipt of the aftercare instructions and completed work record in a separate step. That acknowledgment generates its own PDF, with the hashes of the files the client received. The studio can track the consent, treatment, and receipt independently.
+
+## Keeping the data private
+
+The app encrypts the structured consent state and the private files with AES-GCM before writing them to PostgreSQL. Uploaded images are compressed in the browser, then decoded and normalized again with Sharp on the server to strip metadata before storage. Staff review identity in person, after which the app queues those photos for deletion. Synthetic previews use separate storage and keys.
+
+I used fictional appointments to test opening the form on a phone, resuming in a second browser, and signing. The browser tests check that the invitation closes after signing. Service and HTTP tests exercise validation and persistence, and PDF tests check that modifying signed bytes invalidates the seal.
+
+I built this around how one studio works. I'd like to make it available to other studios too. The direction I want to keep is one installation per studio, with its own sign-in, database access, and encryption keys. The studios could share the software while keeping control of their own records.

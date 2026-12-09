@@ -102,7 +102,7 @@ test('project hover fills the card', async ({ page }) => {
   await page.goto('/');
   const card = page
     .getByRole('main')
-    .getByRole('link', { name: /Tuner Sound/ });
+    .getByRole('link', { name: /AGUILA Tattoo Consent/ });
   await expect(card.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   const resting = await card.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
@@ -147,7 +147,11 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
       'Generative UI with MCP',
       'https://github.com/glennreyes/generative-ui-mcp-workshop',
     ],
-    [projects, 'Tuner', '/posts/tuner'],
+    [
+      projects,
+      'AGUILA Tattoo Consent',
+      '/posts/building-aguila-tattoo-consent',
+    ],
     [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [sections, 'Writing', '/posts'],
     [sections, 'Speaking', '/speaking'],
