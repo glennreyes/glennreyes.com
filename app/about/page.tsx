@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
-import speaking from '@/assets/images/speaking.jpg';
+import aboutSpeaking from '@/assets/images/about-speaking.jpg';
 import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
 import { email } from '@/lib/constants';
@@ -38,12 +38,12 @@ export default async function AboutPage() {
         <div className="aspect-portrait relative overflow-hidden rounded-md">
           <Image
             alt="Glenn Reyes speaking on stage"
-            className="object-cover object-right"
+            className="object-cover"
             fill
             placeholder="blur"
             preload
             sizes="(min-width: 80rem) 30rem, (min-width: 64rem) 40vw, 100vw"
-            src={speaking}
+            src={aboutSpeaking}
           />
         </div>
       </section>
