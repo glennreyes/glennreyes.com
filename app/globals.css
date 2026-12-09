@@ -85,7 +85,7 @@
   --tw-prose-captions: var(--muted-foreground);
 }
 .nav-glass {
-  background: light-dark(rgb(255 255 255 / 78%), rgb(18 18 18 / 78%));
+  background: light-dark(rgb(255 255 255 / 72%), rgb(18 18 18 / 68%));
   -webkit-backdrop-filter: blur(24px) saturate(1.6);
   backdrop-filter: blur(24px) saturate(1.6);
   box-shadow:
