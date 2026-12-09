@@ -57,22 +57,6 @@ export function Footer() {
             <ThemeToggle />
           </nav>
         </div>
-        <div className="text-muted-foreground flex flex-wrap items-center gap-x-3 border-t pt-3">
-          <span>Away from the screen</span>
-          <Link
-            className="hover:text-foreground inline-flex min-h-11 items-center transition-colors"
-            href="/freediving"
-          >
-            Freediving
-          </Link>
-          <span aria-hidden="true">·</span>
-          <Link
-            className="hover:text-foreground inline-flex min-h-11 items-center transition-colors"
-            href="/sport"
-          >
-            Running &amp; HYROX
-          </Link>
-        </div>
       </Container>
     </footer>
   );
