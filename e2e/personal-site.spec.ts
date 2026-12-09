@@ -193,9 +193,7 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
   }
 });
 
-test('homepage ends with contact, then subtle personal links', async ({
-  page,
-}) => {
+test('homepage footer keeps the contact invitation', async ({ page }) => {
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
   await expect(
@@ -204,12 +202,11 @@ test('homepage ends with contact, then subtle personal links', async ({
   await expect(
     footer.getByRole('link', { name: 'glenn@glennreyes.com' }),
   ).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
-  await expect(
-    footer.getByRole('link', { name: 'Freediving' }),
-  ).toHaveAttribute('href', '/freediving');
+  await expect(footer.getByText('Away from the screen')).toHaveCount(0);
+  await expect(footer.getByRole('link', { name: 'Freediving' })).toHaveCount(0);
   await expect(
     footer.getByRole('link', { name: 'Running & HYROX' }),
-  ).toHaveAttribute('href', '/sport');
+  ).toHaveCount(0);
   await expect(
     page.getByRole('main').getByRole('link', { name: 'All posts' }),
   ).toHaveCount(0);
