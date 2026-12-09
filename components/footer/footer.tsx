@@ -11,7 +11,7 @@ function getCopyrightYear() {
 
 export function Footer() {
   return (
-    <footer className="border-t">
+    <footer>
       <Container className="grid gap-8 py-10 md:gap-10 md:py-12">
         <section
           aria-labelledby="contact"
