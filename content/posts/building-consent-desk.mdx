@@ -1,17 +1,21 @@
 ---
 title: Building Consent Desk
-description: A technical write-up on QR invitations, resumable mobile forms, and versioned, signed PDFs for a tattoo studio.
+description: How I built a consent workflow with Codex, from account-free QR invitations to resumable forms and signed PDF records.
 publishedAt: 2026-12-09
-lead: The client scans a QR code and signs on their phone. I wanted the record to be just as clear as the handoff.
+lead: I used a coding agent to build a consent system around a short handoff and a durable record of what someone signed.
 ---
 
-A tattoo appointment has a fair amount of paperwork. The client reviews the consent information, answers a questionnaire, makes choices about photos, and signs. Afterward, the studio records the work and what the client received. I built Consent Desk to handle that workflow, starting with [AGUILA Tattoo](/posts/building-aguila-tattoo).
+Consent Desk starts with a QR code. A client scans it, reviews a form, and signs on their phone. Staff get a record of what was signed, tied to the appointment and the version of the form. I first built it for [AGUILA Tattoo](/posts/building-aguila-tattoo).
 
-Richelle wanted the client to scan a QR code and start on their own phone, straight away. That request shaped the whole system. The studio needs a private workspace. The client needs access to one appointment, including a way to pick up where they left off. When they sign, that access ends and the studio has a record of exactly what they agreed to.
+## Building it with a coding agent
 
-## One appointment, two kinds of access
+Codex drove the implementation end to end, from the React screens to the database layer, PDF generation, and tests. I set the requirements, checked the behavior in the browser, and reviewed the changes. When something failed, I'd bring the agent back to the exact step where the behavior diverged and use that to define the next test.
 
-I built the staff dashboard and the mobile form in the same **Next.js App Router** application, using React, TypeScript, and Tailwind CSS. It runs on Vercel, with Neon PostgreSQL accessed through `pg`. NextAuth handles Google sign-in for staff. Every staff API operation checks the signed-in identity against the studio's allowlist.
+One requirement sounded small. A client should be able to scan the QR code on a phone with no account, finish later in another browser, and lose access when they sign. The useful part of having Codex work in the repository was that one requirement could turn into changes across the form, API, database, and browser tests in the same iteration.
+
+## The stack
+
+The staff dashboard and mobile form share a **Next.js App Router** app built with React, TypeScript, and Tailwind CSS. It runs on Vercel, with Neon PostgreSQL accessed through `pg`. NextAuth handles Google sign-in for staff, and each staff API operation checks access on the server. The client gets an invitation scoped to one appointment.
 
 <Image
   src="/images/building-consent-desk/studio-handoff.webp"
@@ -20,17 +24,21 @@ I built the staff dashboard and the mobile form in the same **Next.js App Router
   alt="Illustrated staff view of a sample appointment awaiting signature, beside a QR code that opens the client form on a phone"
 />
 
-_The studio handoff. Both screens in this post use sample data._
+_The staff handoff. Both screens in this post use sample data._
 
-The studio opens a session and shows the client a QR code. I shortened the visible reference to four easy-to-read characters. It identifies the invitation. Access comes from a separate random credential carried in the URL fragment. The browser keeps fragments out of the initial page request, so the client exchanges the credential after the page loads. [MDN's guide to URL fragments](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)
+## A guest link has to work in a guest browser
 
-The exchange sets an encrypted `HttpOnly` cookie scoped to that invitation. Drafts are saved on the server, so rescanning an open invitation in another browser restores the draft and invalidates the previous browser's access. Signing, revoking, or expiring the invitation closes access server-side. The database also tracks request limits so they apply across Vercel instances.
+I ran into two layers of sign-in. The client route allowed guests, but a QR generated from a protected Vercel preview could send an unauthenticated phone to Vercel's sign-in page before the app even saw the request. The invitation generator now uses the configured customer-facing origin for real links. I had Codex check the full handoff in a fresh browser session as well as testing the route itself.
 
-## Versioning a consent record
+There was a second problem with treating a QR scan as a one-time event. It worked on the first phone, but the client couldn't pick up a saved draft in a different browser. The QR now carries a credential that can be exchanged for a fresh, encrypted `HttpOnly` cookie while the invitation is open. The exchange invalidates the previous browser's session and the new browser loads the same server-side draft. Signing, revocation, and expiry all close access at the API.
 
-The form runs in German and English on the same invitation. Switching languages preserves what the client entered. Changing an answer or changing languages clears the confirmation and signature, so the client reviews the updated declarations before submitting.
+I also wanted the visible reference to be easy to read aloud. Four characters are enough to locate the invitation. Authorization comes from a separate random credential in the QR's URL fragment. The initial page request leaves that fragment in the browser, which can then exchange it for session access. Request limits live in PostgreSQL so they apply across Vercel instances. [MDN's guide to URL fragments](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)
 
-The model keeps a reusable profile, a dated appointment, and a signed snapshot separate. For a return visit, the form can prefill answers from the most recent signed record after the client agrees to digital processing for the new appointment. The client reviews those answers and signs again. Later edits to the profile leave the previous snapshot intact. Photo permissions are stored separately from consent to the appointment, so the signed record preserves the client's actual choices.
+## A signature needs a version
+
+The form runs in German and English. Switching languages keeps the draft intact, but a change to the language or an answer clears the confirmation and signature. This matters when you put review and signing on the same screen. A signature captured a moment ago can already be stale.
+
+The data model has a reusable profile, an appointment, and a signed snapshot. A return visit can start with previous answers after the client agrees to digital processing for the new appointment. They review the answers and sign again. The resulting snapshot records the exact answers, language, document version, and individual permissions for that appointment.
 
 <Image
   src="/images/building-consent-desk/review-and-sign.webp"
@@ -41,15 +49,13 @@ The model keeps a reusable profile, a dated appointment, and a signed snapshot s
 
 _The client reviews the declarations and scrolls down to sign._
 
-I used the Austrian Federal Economic Chamber's tattooing templates as source material. The code keeps the source documents' hashes and extracted wording in a versioned registry. Consent, photo choices, care instructions, and treatment documentation can then be assembled for the stage of the appointment where they belong. [WKO's tattooing templates](https://www.wko.at/gewerbe-handwerk/fusspfleger-kosmetiker-masseure/einwilligungserklaerung-neu)
+The client reviews the declarations inline and either draws a signature or types their name. On submit, the server validates the answers and renders a source PDF from the snapshot with `pdf-lib`. The renderer measures text for wrapping and page breaks. The declaration wording is versioned independently so a form edit can be traced back to the template it came from.
 
-## Turning a submission into a signed PDF
+The preparation step hashes the source PDF. Before finalizing, the server rereads those bytes and verifies the hash and prepared version. It records the signature method, time, and declarations confirmed alongside the source and final PDF hashes. I used pinned SignuDoc code to apply a certificate-based seal to the finished PDF. The drawn or typed signature captures the client's confirmation. The seal provides tamper evidence for the file. [SignuDoc](https://github.com/NYLLON-SOFTWARE/SignuDoc)
 
-The client reviews the declarations inline and draws a signature or types their name. On submit, the server validates the answers and builds a snapshot of the session, choices, language, and document version. It renders a source PDF with `pdf-lib`. The renderer measures text for wrapping and page breaks, and adds navigation bookmarks to longer documents.
+## The PDF and the signature commit together
 
-Preparation produces a hash of the source PDF. Finalization checks the prepared version and reads those same source bytes back before adding the signature. The saved evidence binds the snapshot, signature method and time, and the declarations the client confirmed. The system keeps the source and final PDF hashes alongside the record. For the cryptographic seal I incorporated pinned SignuDoc code. The seal is applied with the installation's certificate and provides tamper evidence for the PDF. The drawn or typed signature records the client's confirmation. [SignuDoc](https://github.com/NYLLON-SOFTWARE/SignuDoc)
-
-The server finalizes the signature in one database transaction.
+In an earlier version, private file writes and the record update committed separately. A failure halfway through could leave a PDF without its matching record, and recovery depended on cleanup code running. The straightforward fix was to put the encrypted files and the consent state in the same PostgreSQL transaction.
 
 ```text
 Lock the installation's consent state
@@ -59,18 +65,18 @@ Lock the installation's consent state
 Commit
 ```
 
-PostgreSQL locks the installation's state row with `SELECT … FOR UPDATE`. The private files live in a companion table, so the PDF writes join the same transaction. If a write fails, the whole transaction rolls back. If two submissions arrive, the lock lets one commit and the other sees the consumed invitation. Serializing writes within one studio was a tradeoff I could make for a small workload and a straightforward commit boundary.
+PostgreSQL locks the installation's state row with `SELECT … FOR UPDATE`. Files go into a companion table through the same transaction. If a write fails before commit, it rolls back with the rest of the operation. If two submissions arrive together, the second waits for the lock and then sees the consumed invitation. That serializes writes within an installation, a tradeoff that fits the workload and gives signing one place to succeed or fail.
 
-## Follow-up records have their own lifecycle
+Follow-up documents follow the same principle. A record of the completed work references the original signed PDF by its hash. A separate receipt points to the exact files the client confirms receiving. A later note becomes a dated amendment, preserving the original signed bytes.
 
-The treatment record is a separate PDF that references the signed consent by its hash. If the studio adds a note later, it becomes a dated amendment. The original signed PDF stays byte-for-byte the same.
+## What the tests had to prove
 
-The client acknowledges receipt of the aftercare instructions and completed work record in a separate step. That acknowledgment generates its own PDF, with the hashes of the files the client received. The studio can track the consent, treatment, and receipt independently.
+The app encrypts both the structured records and private files with AES-GCM before writing them to PostgreSQL. Images are compressed in the browser and re-encoded with Sharp on the server to strip metadata before storage. Synthetic environments use their own storage and keys, which gave Codex a safe way to run the full workflow with fictional appointments.
 
-## Keeping the data private
+I ran the project checks with Bun. Storybook holds isolated form states, Vitest covers logic and PDF generation, and HTTP tests exercise the real API. Playwright follows the invitation link, resumes the draft in a fresh browser context, and checks that a signed invitation stays closed.
 
-The app encrypts the structured consent state and the private files with AES-GCM before writing them to PostgreSQL. Uploaded images are compressed in the browser, then decoded and normalized again with Sharp on the server to strip metadata before storage. Staff review identity in person, after which the app queues those photos for deletion. Synthetic previews use separate storage and keys.
+The PostgreSQL suite uses independent connections and deliberately drops one after a PDF insert. It checks that both the file and signature roll back and a retry succeeds. A separate test loses the acknowledgement of a successful commit and checks that the file and its reference both survived. The PDF suite changes a byte and checks that verification fails.
 
-I used fictional appointments to test opening the form on a phone, resuming in a second browser, and signing. The browser tests check that the invitation closes after signing. Service and HTTP tests exercise validation and persistence, and PDF tests check that modifying signed bytes invalidates the seal.
+Those are the checks that made this practical to build with an agent. I could ask Codex to reproduce a browser failure or a partial database write, then review the fix against something repeatable. A finished-looking form was easy to show early. The tests made it possible to review the behavior behind it.
 
-I built this around how one studio works. I'd like to make it available to other studios too. The direction I want to keep is one installation per studio, with its own sign-in, database access, and encryption keys. The studios could share the software while keeping control of their own records.
+I'd like to make Consent Desk available beyond the first studio. My intended setup is one installation per organization, with its own sign-in, database access, and encryption keys. The software can be shared while each organization controls its own records.
