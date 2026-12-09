@@ -118,13 +118,18 @@ function ChapterLinks({
               {primaryBar && (current || ancestor) ? (
                 <m.span
                   aria-hidden="true"
-                  className="bg-foreground/5 pointer-events-none absolute inset-0 -z-10 rounded-full"
+                  className="bg-foreground/5 pointer-events-none absolute inset-0 -z-10"
                   initial={false}
                   layoutId="primary-nav-indicator"
+                  style={{ borderRadius: 9999 }}
                   transition={
                     reducedMotion
                       ? { duration: 0 }
-                      : { type: 'spring', stiffness: 440, damping: 38 }
+                      : {
+                          type: 'tween',
+                          duration: 0.24,
+                          ease: [0.22, 1, 0.36, 1],
+                        }
                   }
                 />
               ) : null}
