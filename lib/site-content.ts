@@ -60,17 +60,20 @@ export const projects = [
     title: 'Generative UI with MCP',
     description: 'React, MCP, and interfaces inside conversations.',
     href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
+    action: 'View on GitHub',
   },
   {
     slug: 'tuner',
     title: 'Tuner',
     description: 'Sound, made visible in the browser.',
     href: '/posts/tuner',
+    action: 'Read the write-up',
   },
   {
     slug: 'aguila',
     title: 'AGUILA Tattoo',
     description: 'A digital home for a tattoo studio.',
     href: '/posts/building-aguila-tattoo',
+    action: 'Read the build story',
   },
 ];
