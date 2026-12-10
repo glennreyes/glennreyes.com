@@ -243,17 +243,24 @@ header[data-scrolled='true'] .nav-glass ~ * {
   ) {
   font-size: 1rem;
 }
-.prose :where(h1, h2, h3, h4, h5, h6) {
-  font-weight: 500;
-}
 @layer components {
+  .prose :where(h1, h2, h3, h4, h5, h6) {
+    font-weight: 500;
+  }
   .prose :where(img, video) {
     @apply rounded-xl;
   }
-}
-.prose :where(a) {
-  text-decoration: underline;
-  text-underline-offset: 0.25em;
+  .prose
+    :where(a):not(
+      :where(
+        [class~='not-prose'],
+        [class~='not-prose'] *,
+        [data-heading-anchor]
+      )
+    ) {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
