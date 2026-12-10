@@ -22,8 +22,8 @@ export function Footer() {
               Let’s build something together.
             </h2>
             <p className="text-muted-foreground">
-              Have a project, an idea worth exploring, or a stage to share?
-              I’d love to hear about it.
+              Have a project, an idea worth exploring, or a stage to share? I’d
+              love to hear about it.
             </p>
           </div>
           <Link
