@@ -43,7 +43,7 @@ function PreviewEntry({
   return (
     <Link
       aria-labelledby={titleId}
-      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 gap-2.5 rounded-xl p-4 wrap-anywhere transition-colors lg:p-5"
+      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 gap-2.5 rounded-2xl p-4 wrap-anywhere transition-colors lg:p-5"
       href={href}
       prefetch={false}
     >
@@ -101,7 +101,7 @@ function CollectionPreview({
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-accent/25 grid min-w-0 gap-1 rounded-3xl border p-2"
+      className="bg-accent/25 grid min-w-0 gap-2 rounded-3xl border p-2"
     >
       <Link
         className="hover:bg-accent focus-visible:bg-accent grid content-start gap-2 rounded-2xl p-4 transition-colors lg:p-5"
@@ -117,17 +117,17 @@ function CollectionPreview({
         <p className="text-muted-foreground md:min-h-[2lh]">{description}</p>
       </Link>
       {visibleGroups.length > 0 ? (
-        <div className="divide-border border-border divide-y border-t">
+        <div className="border-border grid gap-2 border-t pt-2">
           {visibleGroups.map((group) => (
-            <div key={group.title ?? href}>
+            <div className="grid gap-2" key={group.title ?? href}>
               {group.title !== undefined ? (
                 <h3 className="px-4 pt-4 font-medium text-teal-700 lg:px-5 dark:text-teal-300">
                   {group.title}
                 </h3>
               ) : null}
-              <ol className="divide-border divide-y">
+              <ol className="grid gap-2">
                 {group.items.map((item) => (
-                  <li className="py-1" key={item.href}>
+                  <li key={item.href}>
                     <PreviewEntry {...item} />
                   </li>
                 ))}
