@@ -39,7 +39,7 @@ export function SiteCards({ headingLevel: Heading, items }: SiteCardsProps) {
               <div className="bg-muted relative aspect-video border-b">
                 <Image
                   alt={image.alt}
-                  className="object-cover"
+                  className="object-cover grayscale"
                   fill
                   sizes={imageSizes}
                   src={image.src}
