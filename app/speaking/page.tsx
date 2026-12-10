@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import speaking from '@/assets/images/photo-speaking.jpg';
+import workshop from '@/assets/images/react-alicante-workshop-2025.webp';
 import { SiteCards } from '@/components/site/site-cards';
 import { Page } from '@/components/ui/layout/page';
 
@@ -20,8 +21,8 @@ const collections = [
     description: 'Hands-on sessions for people building for the web.',
     action: 'View workshops',
     image: {
-      src: '/images/2019/workshop.jpg',
-      alt: 'Workshop participants at React Alicante',
+      src: workshop,
+      alt: 'Participants working at laptops during a React Alicante workshop',
     },
   },
   {
