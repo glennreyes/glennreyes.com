@@ -1,0 +1,156 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-label="End-to-end architecture from QR handoff to guest mobile form, single PostgreSQL transaction, and tamper-evident sealed PDF">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D0E"/>
+      <stop offset="100%" stop-color="#0F171A"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="0%" r="75%">
+      <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#14B8A6" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1280" height="640" fill="url(#bg)"/>
+  <rect width="1280" height="640" fill="url(#dots)"/>
+  <rect width="1280" height="640" fill="url(#glow)"/>
+
+  <!-- Header -->
+  <text x="64" y="68" class="mono" font-size="13" font-weight="600" letter-spacing="1.6" fill="#2DD4BF">END-TO-END FLOW</text>
+  <text x="64" y="106" class="sans" font-size="30" font-weight="600" letter-spacing="-0.6" fill="#F8FAFC">From QR scan to a sealed PDF record</text>
+
+  <!-- Top-right subtle badge -->
+  <rect x="946" y="48" width="270" height="36" rx="18" fill="#132226" stroke="#1E3A3F" stroke-width="1"/>
+  <circle cx="968" cy="66" r="4.5" fill="#2DD4BF"/>
+  <text x="982" y="71" class="mono" font-size="12.5" fill="#99F6E4">Next.js · Neon PG · pdf-lib</text>
+
+  <!-- Step 1 Card -->
+  <g transform="translate(64, 152)">
+    <rect width="262" height="344" rx="20" fill="#11181B" stroke="#223036" stroke-width="1.2"/>
+    <rect x="24" y="24" width="32" height="32" rx="10" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+    <text x="40" y="45" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#2DD4BF">01</text>
+    <text x="70" y="45" class="mono" font-size="12" font-weight="600" letter-spacing="1" fill="#64748B">STAFF DESK</text>
+
+    <text x="24" y="96" class="sans" font-size="22" font-weight="600" fill="#F8FAFC">QR Handoff</text>
+    <text x="24" y="124" class="sans" font-size="14.5" fill="#94A3B8">Staff open an appointment</text>
+    <text x="24" y="145" class="sans" font-size="14.5" fill="#94A3B8">and show a guest QR code.</text>
+
+    <!-- Mini URL pill -->
+    <rect x="24" y="176" width="214" height="58" rx="12" fill="#0B1114" stroke="#1E2C32" stroke-width="1"/>
+    <text x="38" y="198" class="mono" font-size="11" fill="#64748B">SHORT CODE + FRAGMENT</text>
+    <text x="38" y="220" class="mono" font-size="13.5" fill="#E2E8F0">/c/<tspan fill="#2DD4BF" font-weight="600">K7M2</tspan><tspan fill="#94A3B8">#t9x...</tspan></text>
+
+    <!-- Bullets -->
+    <circle cx="32" cy="264" r="3" fill="#2DD4BF"/>
+    <text x="44" y="269" class="sans" font-size="13.5" fill="#CBD5E1">4-char lookup, easy to read</text>
+    <circle cx="32" cy="292" r="3" fill="#2DD4BF"/>
+    <text x="44" y="297" class="sans" font-size="13.5" fill="#CBD5E1">Token stays in #fragment</text>
+    <circle cx="32" cy="320" r="3" fill="#2DD4BF"/>
+    <text x="44" y="325" class="sans" font-size="13.5" fill="#CBD5E1">Public origin, no Vercel gate</text>
+  </g>
+
+  <!-- Arrow 1 -> 2 -->
+  <line x1="330" y1="324" x2="356" y2="324" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 2 Card -->
+  <g transform="translate(362, 152)">
+    <rect width="262" height="344" rx="20" fill="#11181B" stroke="#223036" stroke-width="1.2"/>
+    <rect x="24" y="24" width="32" height="32" rx="10" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+    <text x="40" y="45" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#2DD4BF">02</text>
+    <text x="70" y="45" class="mono" font-size="12" font-weight="600" letter-spacing="1" fill="#64748B">CLIENT PHONE</text>
+
+    <text x="24" y="96" class="sans" font-size="22" font-weight="600" fill="#F8FAFC">Guest Form</text>
+    <text x="24" y="124" class="sans" font-size="14.5" fill="#94A3B8">No account needed. Works</text>
+    <text x="24" y="145" class="sans" font-size="14.5" fill="#94A3B8">across browsers until signed.</text>
+
+    <!-- Mini cookie box -->
+    <rect x="24" y="176" width="214" height="58" rx="12" fill="#0B1114" stroke="#1E2C32" stroke-width="1"/>
+    <text x="38" y="198" class="mono" font-size="11" fill="#64748B">SESSION EXCHANGE</text>
+    <text x="38" y="220" class="mono" font-size="12.5" fill="#99F6E4">HttpOnly encrypted cookie</text>
+
+    <!-- Bullets -->
+    <circle cx="32" cy="264" r="3" fill="#2DD4BF"/>
+    <text x="44" y="269" class="sans" font-size="13.5" fill="#CBD5E1">DE / EN, shared draft state</text>
+    <circle cx="32" cy="292" r="3" fill="#2DD4BF"/>
+    <text x="44" y="297" class="sans" font-size="13.5" fill="#CBD5E1">Edits clear stale signatures</text>
+    <circle cx="32" cy="320" r="3" fill="#2DD4BF"/>
+    <text x="44" y="325" class="sans" font-size="13.5" fill="#CBD5E1">Rescan revokes old session</text>
+  </g>
+
+  <!-- Arrow 2 -> 3 -->
+  <line x1="628" y1="324" x2="654" y2="324" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 3 Card (Highlighted) -->
+  <g transform="translate(660, 152)">
+    <rect width="262" height="344" rx="20" fill="#0E1D1F" stroke="#1F5E5B" stroke-width="1.5"/>
+    <rect x="24" y="24" width="32" height="32" rx="10" fill="#14B8A6"/>
+    <text x="40" y="45" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#041514">03</text>
+    <text x="70" y="45" class="mono" font-size="12" font-weight="600" letter-spacing="1" fill="#5EEAD4">POSTGRESQL</text>
+
+    <text x="24" y="96" class="sans" font-size="22" font-weight="600" fill="#FFFFFF">Atomic Commit</text>
+    <text x="24" y="124" class="sans" font-size="14.5" fill="#99F6E4" fill-opacity="0.8">Record and encrypted PDF</text>
+    <text x="24" y="145" class="sans" font-size="14.5" fill="#99F6E4" fill-opacity="0.8">land in one DB transaction.</text>
+
+    <!-- Mini SQL box -->
+    <rect x="24" y="176" width="214" height="58" rx="12" fill="#081214" stroke="#1B4D4B" stroke-width="1"/>
+    <text x="38" y="198" class="mono" font-size="11" fill="#5EEAD4">ROW LOCK</text>
+    <text x="38" y="220" class="mono" font-size="13" fill="#F8FAFC">SELECT … FOR UPDATE</text>
+
+    <!-- Bullets -->
+    <circle cx="32" cy="264" r="3" fill="#2DD4BF"/>
+    <text x="44" y="269" class="sans" font-size="13.5" fill="#E2E8F0">AES-GCM state &amp; files</text>
+    <circle cx="32" cy="292" r="3" fill="#2DD4BF"/>
+    <text x="44" y="297" class="sans" font-size="13.5" fill="#E2E8F0">Invite closes on commit</text>
+    <circle cx="32" cy="320" r="3" fill="#2DD4BF"/>
+    <text x="44" y="325" class="sans" font-size="13.5" fill="#E2E8F0">No orphan PDFs on failure</text>
+  </g>
+
+  <!-- Arrow 3 -> 4 -->
+  <line x1="926" y1="324" x2="952" y2="324" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- Step 4 Card -->
+  <g transform="translate(958, 152)">
+    <rect width="258" height="344" rx="20" fill="#11181B" stroke="#223036" stroke-width="1.2"/>
+    <rect x="24" y="24" width="32" height="32" rx="10" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+    <text x="40" y="45" text-anchor="middle" class="mono" font-size="14" font-weight="700" fill="#2DD4BF">04</text>
+    <text x="70" y="45" class="mono" font-size="12" font-weight="600" letter-spacing="1" fill="#64748B">ARCHIVE</text>
+
+    <text x="24" y="96" class="sans" font-size="22" font-weight="600" fill="#F8FAFC">Sealed Record</text>
+    <text x="24" y="124" class="sans" font-size="14.5" fill="#94A3B8">Signed bytes stay untouched.</text>
+    <text x="24" y="145" class="sans" font-size="14.5" fill="#94A3B8">Later docs link by hash.</text>
+
+    <!-- Mini hash box -->
+    <rect x="24" y="176" width="210" height="58" rx="12" fill="#0B1114" stroke="#1E2C32" stroke-width="1"/>
+    <text x="38" y="198" class="mono" font-size="11" fill="#64748B">TAMPER-EVIDENT SEAL</text>
+    <text x="38" y="220" class="mono" font-size="13" fill="#E2E8F0">SHA-256 <tspan fill="#2DD4BF">+ SignuDoc</tspan></text>
+
+    <!-- Bullets -->
+    <circle cx="32" cy="264" r="3" fill="#2DD4BF"/>
+    <text x="44" y="269" class="sans" font-size="13.5" fill="#CBD5E1">Versioned form template</text>
+    <circle cx="32" cy="292" r="3" fill="#2DD4BF"/>
+    <text x="44" y="297" class="sans" font-size="13.5" fill="#CBD5E1">Separate follow-up &amp; receipt</text>
+    <circle cx="32" cy="320" r="3" fill="#2DD4BF"/>
+    <text x="44" y="325" class="sans" font-size="13.5" fill="#CBD5E1">1 flipped byte breaks seal</text>
+  </g>
+
+  <!-- Footer Strip -->
+  <rect x="64" y="528" width="1152" height="56" rx="14" fill="#0D1417" stroke="#1C292E" stroke-width="1"/>
+  <text x="90" y="561" class="mono" font-size="12.5" font-weight="600" fill="#2DD4BF">VERIFIED BY</text>
+  <text x="206" y="561" class="sans" font-size="14" fill="#CBD5E1">Storybook states</text>
+  <text x="344" y="561" class="sans" font-size="14" fill="#64748B">·</text>
+  <text x="364" y="561" class="sans" font-size="14" fill="#CBD5E1">Vitest PDF byte-tamper checks</text>
+  <text x="594" y="561" class="sans" font-size="14" fill="#64748B">·</text>
+  <text x="614" y="561" class="sans" font-size="14" fill="#CBD5E1">Playwright multi-browser handoff</text>
+  <text x="866" y="561" class="sans" font-size="14" fill="#64748B">·</text>
+  <text x="886" y="561" class="sans" font-size="14" fill="#CBD5E1">Postgres disconnect &amp; race tests</text>
+</svg>

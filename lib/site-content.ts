@@ -285,6 +285,17 @@ export const nowSnapshot: readonly NowItem[] = [
 
 export const projects = [
   {
+    slug: 'consentfile',
+    title: 'ConsentFile',
+    description: 'QR invitations, mobile consent, and signed PDFs.',
+    href: '/posts/coding-agent-consent-system',
+    action: 'Read the write-up',
+    image: {
+      src: '/images/coding-agent-consent-system/handoff-and-mobile.webp',
+      alt: 'Staff QR handoff view beside a mobile client consent and signature screen',
+    },
+  },
+  {
     slug: 'aguila',
     title: 'AGUILA Tattoo',
     description: 'A digital home for a tattoo studio.',

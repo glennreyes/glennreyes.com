@@ -146,7 +146,7 @@ test('project hover fills the card', async ({ page }) => {
   const card = page
     .getByRole('region', { name: 'Selected projects' })
     .getByRole('link')
-    .filter({ has: page.getByRole('heading', { name: 'AGUILA Tattoo' }) });
+    .filter({ has: page.getByRole('heading', { name: 'ConsentFile' }) });
   await expect(card.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   const resting = await card.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
@@ -181,18 +181,20 @@ test('homepage cards align across breakpoints', async ({ page }) => {
   const sectionLinks = sections.getByRole('link');
 
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
+    'ConsentFile',
     'AGUILA Tattoo',
     'Generative UI with MCP',
   ]);
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
+    [projects, 'ConsentFile', '/posts/coding-agent-consent-system'],
+    [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [
       projects,
       'Generative UI with MCP',
       'https://github.com/glennreyes/generative-ui-mcp-workshop',
     ],
-    [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [sections, 'Writing', '/posts'],
     [sections, 'Speaking', '/speaking'],
     [sections, 'Teaching', '/workshops'],
@@ -215,9 +217,11 @@ test('homepage cards align across breakpoints', async ({ page }) => {
     throw new Error('Selected projects is missing its heading or cards');
   }
   expect(heading.y + heading.height).toBeLessThan(firstProject.y);
-  expect(new Set(projectRow.map(({ x }) => x)).size).toBe(2);
+  expect(new Set(projectRow.map(({ x }) => x)).size).toBe(3);
   expect(new Set(sectionRow.map(({ x }) => x)).size).toBe(3);
   for (const row of [projectRow, sectionRow]) {
+    const columns = row.map(({ x }) => x);
+    expect(columns).toEqual(columns.toSorted((left, right) => left - right));
     expect(new Set(row.map(({ y }) => y)).size).toBe(1);
     expect(new Set(row.map(({ width }) => Math.round(width))).size).toBe(1);
   }
@@ -241,10 +245,12 @@ test('projects use the landing page cards with images', async ({ page }) => {
   await page.goto('/projects');
   const cards = page.getByRole('main').getByRole('list').getByRole('link');
   await expect(cards.getByRole('heading')).toHaveText([
+    'ConsentFile',
     'AGUILA Tattoo',
     'Generative UI with MCP',
   ]);
   const destinations = [
+    '/posts/coding-agent-consent-system',
     '/posts/building-aguila-tattoo',
     'https://github.com/glennreyes/generative-ui-mcp-workshop',
   ];

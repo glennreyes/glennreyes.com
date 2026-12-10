@@ -1,0 +1,81 @@
+---
+title: Letting a Coding Agent Build a Tamper-Evident Consent System
+description: How I built a QR-to-sealed-PDF consent workflow with Codex—the stack, the bugs that bit us, and the tests that made it safe to ship.
+publishedAt: 2026-12-09
+lead: Getting a coding agent to build a nice form takes minutes. Getting it to handle guest sessions, atomic database writes, and sealed PDFs is the interesting part.
+---
+
+I recently let **Codex** drive an entire consent workflow from scratch—React UI, API routes, PostgreSQL transactions, PDF sealing, and tests.
+
+The idea is simple on paper: a client scans a QR code at an appointment, reviews and signs a form on their phone without creating an account, and staff get a sealed record of exactly what was signed. I first built this for [AGUILA Tattoo](/posts/building-aguila-tattoo), and it's now turning into a standalone product called **ConsentFile**.
+
+<Image
+  src="/images/coding-agent-consent-system/workflow-overview.svg"
+  width={1280}
+  height={640}
+  alt="End-to-end architecture diagram showing QR handoff, guest mobile form, single PostgreSQL transaction, and tamper-evident sealed PDF record"
+/>
+
+## How the agent loop worked
+
+I didn't hand-code much of this myself. I set the rules, clicked through the real flow in a browser, and pushed Codex back to the exact step whenever something broke.
+
+What made working with an agent so effective here is how cross-cutting small product rules are. Saying _"a guest should be able to scan on a phone, finish later in another browser, and lose access the moment they sign"_ sounds tiny, yet it touches the UI, cookies, API routes, Postgres, and Playwright all at once.
+
+Instead of spending an evening wiring all those layers by hand, I could describe the failure, watch Codex update the code and add a test for it, and verify the behavior again.
+
+## The stack
+
+Nothing exotic—just pieces that are easy to reason about and test:
+
+- **Next.js App Router**, React, TypeScript, and Tailwind CSS on Vercel
+- **Neon PostgreSQL** via `pg`, with **AES-GCM** encryption for both records and private files
+- **NextAuth** (Google) for staff sign-in, and zero accounts for clients
+- **`pdf-lib`** + pinned [SignuDoc](https://github.com/NYLLON-SOFTWARE/SignuDoc) to render and certificate-seal PDFs, plus **Sharp** to strip photo metadata
+
+<Image
+  src="/images/coding-agent-consent-system/handoff-and-mobile.webp"
+  width={1280}
+  height={740}
+  alt="Staff view showing an appointment QR handoff with a four-character reference code beside a mobile client review and signature screen"
+/>
+
+_The staff QR handoff and mobile signing flow (using sample data)._
+
+## The pitfalls that actually bit us
+
+Most of the real engineering wasn't the happy path—it was catching subtle assumptions the agent (and I) made early on.
+
+**Guest links hit Vercel's login wall.** Our app route allowed guests, but QR codes generated from a protected Vercel preview sent phones straight to Vercel's sign-in screen before the app ever saw the request. The fix was simple: always build real invite URLs from the public origin, and test the handoff in a completely clean browser context.
+
+**One-time QR codes broke resuming.** Treating a QR scan as single-use worked on one phone, then immediately fell apart if someone switched browsers mid-form. Now the QR carries a short 4-character lookup code (easy to read aloud) plus a random secret in the URL `#fragment`, which never leaves the browser on the first request ([MDN on URL fragments](https://developer.mozilla.org/en-US/docs/Web/URI/Reference/Fragment)). While the invite is open, scanning exchanges that secret for an encrypted `HttpOnly` cookie, invalidates the old session, and loads the same draft. Once signed, expired, or revoked, access closes at the API—with rate limits stored in Postgres across instances.
+
+**Review and sign on one screen can go stale.** The form runs in German and English, and putting review and signing on a single page feels much smoother. The catch: if someone edits an answer or switches languages after signing, that signature is immediately stale—so any change clears the confirmation and signature automatically. Return visits can also prefill from a previous visit, but only after a fresh confirmation, and every signed snapshot freezes the exact answers, language, and template version.
+
+**PDFs and database state couldn't commit separately.** Earlier on, writing the file and updating the consent record happened in two steps. If something failed halfway through, you were left with an orphan PDF and cleanup code hoping to catch it later.
+
+<Image
+  src="/images/coding-agent-consent-system/atomic-commit.svg"
+  width={1280}
+  height={620}
+  alt="Diagram showing a single PostgreSQL transaction locking the state row, verifying hashes, writing encrypted PDF bytes, and closing the invite—plus rollback on disconnect and hash-linked follow-up records"
+/>
+
+Putting encrypted files into a companion Postgres table fixed that cleanly. On submit, the server re-verifies the prepared source PDF hash, seals it with a certificate, and commits the file, audit evidence, snapshot, and consumed invite inside one `SELECT … FOR UPDATE` transaction. If a connection drops, everything rolls back and the client can retry. If two submits race, the second one waits on the lock and sees the closed invite.
+
+Follow-up work records, later notes, and client receipts stay separate PDFs that reference the original consent by SHA-256 hash—so the original signed bytes never change.
+
+## Why the tests mattered more than the UI
+
+With a coding agent, getting a polished-looking form is the easy part. Knowing you can trust what happens underneath is what takes discipline.
+
+I ran the checks with Bun across a few layers—using synthetic environments with separate keys and fictional data so Codex could run the full loop safely:
+
+- **Storybook** for isolated form and dashboard states
+- **Vitest** for validation and PDF checks (including flipping a single byte in a sealed PDF to verify the seal breaks)
+- **Playwright** for the real guest flow: scan QR, resume in a second browser context, sign, and confirm the invite stays locked
+- **PostgreSQL failure tests** using real independent connections that deliberately drop mid-write to verify full rollback, clean retries, and surviving commits
+
+Whenever I found a bug, I'd have Codex write the failing test first and fix it against that. A good-looking UI is easy to demo early; repeatable failure tests are what made it possible to review an agent-built system with confidence.
+
+I'm now turning this architecture into **ConsentFile** (`consentfile.com`) so other studios and organizations can use it too—built around one isolated installation per organization, each with its own sign-in, database, and encryption keys.
