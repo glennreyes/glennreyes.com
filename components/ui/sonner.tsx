@@ -16,7 +16,7 @@ function Toaster({ ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            'group toast group-[.toaster]:bg-white group-[.toaster]:text-neutral-900 group-[.toaster]:border-neutral-200 group-[.toaster]:shadow-lg group-[.toaster]:rounded-2xl dark:group-[.toaster]:bg-black dark:group-[.toaster]:text-neutral-100 dark:group-[.toaster]:border-neutral-800',
+            'group toast group-[.toaster]:bg-white group-[.toaster]:text-neutral-900 group-[.toaster]:border-neutral-200 group-[.toaster]:shadow-lg group-[.toaster]:rounded-xl dark:group-[.toaster]:bg-black dark:group-[.toaster]:text-neutral-100 dark:group-[.toaster]:border-neutral-800',
           description:
             'group-[.toast]:text-neutral-600 dark:group-[.toast]:text-neutral-400',
           actionButton:

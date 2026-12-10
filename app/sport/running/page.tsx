@@ -25,7 +25,7 @@ export default function RunningPage() {
         <SectionLink href={stravaProfile}>My runs on Strava</SectionLink>
       </header>
       <section className="grid gap-8 md:grid-cols-2">
-        <div className="aspect-portrait relative overflow-hidden rounded-md">
+        <div className="aspect-portrait relative overflow-hidden rounded-xl">
           <Image
             alt="Glenn running alongside the river in Vienna"
             className="object-cover"

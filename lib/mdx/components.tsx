@@ -38,7 +38,7 @@ function MDXImage({ alt, className, loading, ...props }: MDXImageProps) {
   return (
     <img
       alt={alt}
-      className={cn('h-auto w-full rounded-3xl', className)}
+      className={cn('h-auto w-full rounded-xl', className)}
       loading={loading ?? 'lazy'}
       {...props}
     />
@@ -117,11 +117,11 @@ function MDXFigure({ children, className, raw, ...props }: FigureProps) {
 
     return (
       <figure
-        className="group relative my-[1.7142857em] overflow-hidden rounded-3xl border border-slate-300/25 dark:border-slate-500/25 [&_pre]:my-0 [&+pre]:rounded-t-none"
+        className="group relative my-[1.7142857em] overflow-hidden rounded-xl border border-slate-300/25 dark:border-slate-500/25 [&_pre]:my-0 [&_pre]:rounded-none [&+pre]:rounded-t-none"
         {...props}
       >
         {hasFigcaption ? (
-          <div className="relative flex items-center justify-end gap-2 rounded-t-3xl bg-slate-900 px-4 py-1 text-slate-400 sm:px-6 dark:bg-slate-950 dark:text-slate-500">
+          <div className="relative flex items-center justify-end gap-2 bg-slate-900 px-4 py-1 text-slate-400 sm:px-6 dark:bg-slate-950 dark:text-slate-500">
             <div className="-me-2 flex-none">
               <CopyToClipboard value={raw ?? ''} />
             </div>
@@ -195,7 +195,7 @@ type PreProps = ComponentPropsWithoutRef<'pre'>;
 function MDXPre({ ...props }: PreProps) {
   return (
     <pre
-      className="relative block rounded-3xl px-0 py-6 selection:bg-white/10 dark:bg-black/75 [&>code]:grid"
+      className="relative block rounded-xl px-0 py-6 selection:bg-white/10 dark:bg-black/75 [&>code]:grid"
       {...props}
     />
   );

@@ -20,7 +20,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
           <div className="grid gap-4">
             <DialogTrigger
               aria-label={'Open ' + media.collection + ': ' + media.caption}
-              className="group aspect-portrait bg-muted relative overflow-hidden rounded-md focus-visible:outline-2 focus-visible:outline-offset-4"
+              className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
               type="button"
             >
               <Image
@@ -49,7 +49,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
             {media.video !== undefined ? (
               <video
                 aria-label={media.alt}
-                className="max-h-gallery w-full rounded-md bg-black"
+                className="max-h-gallery w-full rounded-xl bg-black"
                 controls
                 playsInline
                 poster={media.src}
@@ -62,7 +62,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
               <div className="sm:h-gallery relative h-80">
                 <Image
                   alt={media.alt}
-                  className="rounded-md object-contain"
+                  className="rounded-xl object-contain"
                   fill
                   sizes="80vw"
                   src={media.src}
