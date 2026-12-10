@@ -30,6 +30,43 @@ interface PreviewItem {
   tags: string[];
 }
 
+interface TalkTeaser {
+  title: string;
+  description: string;
+}
+
+const talkTeasers: readonly TalkTeaser[] = [
+  {
+    title: 'Give Your Coding Agent a Failing Check',
+    description: 'The agent says it fixed the bug. Then the check runs.',
+  },
+  {
+    title: 'An AI Agent Is a While Loop in a Nice Jacket',
+    description:
+      'What should an agent do when its next move is the one that already failed?',
+  },
+  {
+    title: 'Why Giving Your AI 50 Tools Makes It Worse',
+    description:
+      'What changes when the same model tries the same task with fewer tools?',
+  },
+  {
+    title: 'When Chat Needs a React Component',
+    description:
+      'Sometimes the best reply in a chat is something you can actually click.',
+  },
+  {
+    title: 'It Looked Fine in the Screenshot',
+    description:
+      'The screenshot looked great. Then someone tried using it with just a keyboard.',
+  },
+  {
+    title: 'Please Stop Giving Your Button 26 Props',
+    description:
+      'Every prop solved a problem, so why is the button getting harder to use?',
+  },
+];
+
 function PreviewEntry({
   href,
   title,
@@ -86,7 +123,7 @@ interface CollectionPreviewProps {
   href: string;
   title: string;
   description: string;
-  groups: { title?: string; items: PreviewItem[] }[];
+  groups: { title?: string; items: readonly (PreviewItem | TalkTeaser)[] }[];
 }
 
 function CollectionPreview({
@@ -125,10 +162,19 @@ function CollectionPreview({
                   {group.title}
                 </h3>
               ) : null}
-              <ol className="grid gap-2">
+              <ol aria-label={group.title} className="grid gap-2">
                 {group.items.map((item) => (
-                  <li key={item.href}>
-                    <PreviewEntry {...item} />
+                  <li key={'href' in item ? item.href : item.title}>
+                    {'href' in item ? (
+                      <PreviewEntry {...item} />
+                    ) : (
+                      <div className="grid gap-1 px-4 py-3 wrap-anywhere lg:px-5">
+                        <h4 className="font-medium">{item.title}</h4>
+                        <p className="text-muted-foreground">
+                          {item.description}
+                        </p>
+                      </div>
+                    )}
                   </li>
                 ))}
               </ol>
@@ -206,8 +252,14 @@ export default async function SpeakingPage() {
       </Page.Header>
       <div className="grid items-start gap-6 md:grid-cols-3">
         <CollectionPreview
-          description="Ideas shared on stage, ready to watch."
-          groups={[{ items: previewSessions(talks, '/talks') }]}
+          description="What I’m working on and what you can watch."
+          groups={[
+            { title: 'In the works', items: talkTeasers },
+            {
+              title: 'From the archive',
+              items: previewSessions(talks, '/talks'),
+            },
+          ]}
           href="/talks"
           title="Talks & recordings"
         />

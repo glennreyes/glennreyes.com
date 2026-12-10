@@ -242,6 +242,15 @@ test.describe('Page Smoke Tests', () => {
       await expect(talk.getByText('react', { exact: true })).toBeVisible();
       await expect(main.getByText('More about the talk.')).toHaveCount(0);
 
+      const teasers = main.getByRole('list', { name: 'In the works' });
+      await expect(teasers.getByRole('listitem')).toHaveCount(6);
+      await expect(
+        teasers.getByRole('heading', {
+          name: 'Give Your Coding Agent a Failing Check',
+        }),
+      ).toBeVisible();
+      await expect(teasers.getByRole('link')).toHaveCount(0);
+
       const workshop = main.getByRole('link', {
         name: 'Building Generative UI with MCP in React',
         exact: true,
