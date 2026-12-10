@@ -146,7 +146,7 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
-    [projects, 'ConsentFile', '/posts/from-qr-scan-to-sealed-pdf'],
+    [projects, 'ConsentFile', '/posts/coding-agent-consent-system'],
     [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [
       projects,
