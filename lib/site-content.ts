@@ -56,10 +56,10 @@ export const freedivingMedia = z.array(mediaSchema).parse([
 ]);
 export const projects = [
   {
-    slug: 'consent-desk',
-    title: 'Consent Desk',
+    slug: 'consentfile',
+    title: 'ConsentFile',
     description: 'QR invitations, mobile consent, and signed PDFs.',
-    href: '/posts/building-consent-desk',
+    href: '/posts/building-consentfile',
     action: 'Read the write-up',
   },
   {
