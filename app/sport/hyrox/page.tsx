@@ -22,7 +22,7 @@ export default function HyroxPage() {
         <p className="text-muted-foreground">Running meets strength.</p>
       </header>
       <figure className="grid max-w-xl scroll-mt-28 gap-3" id="sessions">
-        <div className="aspect-portrait relative overflow-hidden rounded-md">
+        <div className="aspect-portrait relative overflow-hidden rounded-xl">
           <Image
             alt="Glenn pushing a weighted sled down the gym track"
             className="object-cover"

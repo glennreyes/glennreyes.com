@@ -16,7 +16,7 @@ export function MediaCard({
   return (
     <figure
       className={cn(
-        'group relative isolate overflow-hidden rounded-md bg-black',
+        'group relative isolate overflow-hidden rounded-xl bg-black',
         className,
       )}
     >
