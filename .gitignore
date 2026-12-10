@@ -49,3 +49,6 @@ storybook-static
 
 # local sqlite used by unit tests
 /test.db
+
+# agent worktrees
+/.claude/worktrees/

@@ -16,6 +16,16 @@
 
 Use the Bun version in [package.json](package.json) and install with `bun install --frozen-lockfile`. For development with Turso, configure `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` and run `bun dev`. The production commands are `bun run build` and `bun start`. For verification from a fresh checkout, follow the [test commands](README.md#verification).
 
+## Worktrees
+
+Several agents work on this repository at the same time. Make every change in its own git worktree and leave the main checkout clean on `main`.
+
+1. Start from the latest `main`: `git fetch origin && git worktree add -b <branch> .claude/worktrees/<name> origin/main`. Run `bun install` inside it.
+2. Edit, verify, commit and push from the worktree only. Never edit files or switch branches in the main checkout.
+3. After the change is merged, deployed or abandoned, remove your worktree and branch with `git worktree remove .claude/worktrees/<name> && git branch -D <branch>`, then run `git pull --ff-only` in the main checkout.
+
+Remove only worktrees you created. Leave other agents' worktrees alone.
+
 ## Code and content
 
 - Keep queries in `lib/`. Routes and components consume domain functions. [Oxlint](.oxlintrc.json) checks imports at that boundary. The HTTP and stdio MCP transports use the same tool definitions.
