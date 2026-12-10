@@ -1,9 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
-import type { ComponentProps, ComponentPropsWithoutRef } from 'react';
+import type { AnchorHTMLAttributes, ComponentPropsWithoutRef } from 'react';
 
 import { FileText } from 'lucide-react';
-import { Suspense } from 'react';
-import { Tweet as TweetEmbed } from 'react-tweet';
 
 import { CopyToClipboard } from '@/components/ui/elements/copy-to-clipboard';
 import { Video } from '@/components/ui/elements/video';
@@ -30,8 +28,6 @@ interface CodeProps extends ComponentPropsWithoutRef<'code'> {
   'data-language'?: string;
 }
 
-type TweetComponentProps = ComponentProps<typeof TweetEmbed>;
-
 type MDXImageProps = ComponentPropsWithoutRef<'img'>;
 
 function MDXImage({ alt, className, loading, ...props }: MDXImageProps) {
@@ -45,24 +41,10 @@ function MDXImage({ alt, className, loading, ...props }: MDXImageProps) {
   );
 }
 
-function MDXTweet(props: TweetComponentProps) {
-  return (
-    <Suspense
-      fallback={
-        <div className="not-prose text-sm text-gray-500">
-          Loading tweet&hellip;
-        </div>
-      }
-    >
-      <TweetEmbed {...props} />
-    </Suspense>
-  );
-}
-
 function MDXAnchor({
   href,
   ...props
-}: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
+}: AnchorHTMLAttributes<HTMLAnchorElement>) {
   const classes = '[.prose_&]:font-normal';
 
   if (typeof href === 'string' && href.startsWith('#')) {
@@ -192,7 +174,7 @@ function MDXStrong(props: StrongProps) {
 
 type PreProps = ComponentPropsWithoutRef<'pre'>;
 
-function MDXPre({ ...props }: PreProps) {
+function MDXPre(props: PreProps) {
   return (
     <pre
       className="relative block rounded-xl px-0 py-6 selection:bg-white/10 dark:bg-black/75 [&>code]:grid"
@@ -205,7 +187,6 @@ export const components: MDXComponents = {
   Image: MDXImage,
   Lead,
   Video,
-  Tweet: MDXTweet,
   a: MDXAnchor,
   code: MDXCode,
   figure: MDXFigure,

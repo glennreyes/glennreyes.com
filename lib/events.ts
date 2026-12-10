@@ -8,8 +8,6 @@ const EVENT_URL_OVERRIDES: Record<string, string> = {
     'https://www.meetup.com/reactjs-philippines/events/305645222',
 };
 
-type SimplifiedEvent = Awaited<ReturnType<typeof getAllEvents>>[number];
-
 export const getAllEvents = cache(
   unstable_cache(
     async () => {
@@ -56,7 +54,7 @@ export const getAllEvents = cache(
   ),
 );
 
-interface FeedEventSource {
+export interface FeedEventSource {
   location: {
     city: string | null;
     country: string | null;
@@ -94,10 +92,6 @@ export function toFeedEvent(event: FeedEventSource): FeedEvent {
     slug: event.slug,
     startDate: startDate.toISOString(),
   };
-}
-
-export function mapEventsToFeed(events: SimplifiedEvent[]): FeedEvent[] {
-  return events.map(toFeedEvent);
 }
 
 export const getEventBySlug = cache(async (slug: string) => {

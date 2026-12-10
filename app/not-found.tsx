@@ -1,31 +1,10 @@
-import type { Metadata } from 'next';
+import { ContentPage } from '@/components/pages/content-page';
+import { getPageBySlug, getPageMetadata } from '@/lib/pages';
 
-import { Page } from '@/components/ui/layout/page';
-import { getPageBySlug } from '@/lib/pages';
+export const generateMetadata = () => getPageMetadata('not-found');
 
-export const generateMetadata = async (): Promise<Metadata> => {
+export default async function NotFound() {
   const page = await getPageBySlug('not-found');
 
-  return {
-    title: page?.frontmatter.title ?? 'Not Found',
-  };
-};
-
-const NotFound = async () => {
-  const page = await getPageBySlug('not-found');
-
-  if (!page) {
-    return null;
-  }
-
-  const { content, frontmatter } = page;
-
-  return (
-    <Page>
-      <Page.Header lead={frontmatter.lead}>{frontmatter.heading}</Page.Header>
-      <Page.Body>{content}</Page.Body>
-    </Page>
-  );
-};
-
-export default NotFound;
+  return page ? <ContentPage page={page} /> : null;
+}

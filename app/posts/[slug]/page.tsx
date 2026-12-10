@@ -4,8 +4,6 @@ import { formatISO } from 'date-fns';
 import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-import type { PageProps } from '@/types/next';
-
 import { PostFooter } from '@/components/posts/post-footer';
 import { DateDisplay } from '@/components/ui/elements/date-display';
 import { IconButton } from '@/components/ui/elements/icon-button';
@@ -13,48 +11,46 @@ import { Article } from '@/components/ui/layout/article';
 import { name, origin } from '@/lib/constants';
 import { getAllPublishedPosts, getPostBySlug } from '@/lib/posts';
 
-export const generateMetadata = async (
+export async function generateMetadata(
   props: PageProps<'/posts/[slug]'>,
-): Promise<Metadata> => {
-  const params = await props.params;
-  const post = await getPostBySlug(params.slug);
+): Promise<Metadata> {
+  const { slug } = await props.params;
+  const posts = await getAllPublishedPosts();
+  const post = posts.find((candidate) => candidate.slug === slug);
 
   if (!post) {
     return {};
   }
 
-  const { frontmatter, slug } = post;
-  const url = `${origin}/posts/${slug}`;
+  const { description, publishedAt, title } = post.frontmatter;
 
   return {
-    description: frontmatter.description,
+    description,
     openGraph: {
-      description: frontmatter.description,
-      locale: 'en-US',
-      siteName: frontmatter.title,
-      title: frontmatter.title,
-      type: 'article',
       authors: name,
-      publishedTime: formatISO(frontmatter.publishedAt),
-      url,
+      description,
+      locale: 'en-US',
+      publishedTime: formatISO(publishedAt),
+      siteName: title,
+      title,
+      type: 'article',
+      url: `${origin}/posts/${slug}`,
     },
-    title: frontmatter.title,
+    title,
   };
-};
+}
 
-export const generateStaticParams = async () => {
-  const allPosts = await getAllPublishedPosts();
+export async function generateStaticParams() {
+  const posts = await getAllPublishedPosts();
 
-  return allPosts
-    .filter((post) => post.frontmatter.publishedAt)
-    .map((post) => ({ slug: post.slug }));
-};
+  return posts.map(({ slug }) => ({ slug }));
+}
 
-async function PostPage(props: PageProps<'/posts/[slug]'>) {
-  const params = await props.params;
-  const post = await getPostBySlug(params.slug);
+export default async function PostPage(props: PageProps<'/posts/[slug]'>) {
+  const { slug } = await props.params;
+  const post = await getPostBySlug(slug);
 
-  if (!post?.content) {
+  if (!post) {
     notFound();
   }
 
@@ -87,5 +83,3 @@ async function PostPage(props: PageProps<'/posts/[slug]'>) {
     </Article>
   );
 }
-
-export default PostPage;

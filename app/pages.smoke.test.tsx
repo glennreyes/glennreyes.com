@@ -51,8 +51,7 @@ vi.mock('@/lib/events', () => ({
     },
     appearances: [],
   }),
-  mapEventsToFeed: (events: unknown[]) => events,
-  getCurrentTimestamp: async () => new Date('2024-01-01').getTime(),
+  toFeedEvent: (event: unknown) => event,
 }));
 
 vi.mock('@/lib/talks', () => ({
@@ -93,43 +92,26 @@ vi.mock('@/lib/workshops', () => ({
   }),
 }));
 
-vi.mock('@/lib/posts', () => ({
-  getAllPosts: async () => [
-    {
-      frontmatter: {
-        title: 'Test Post',
-        description: 'Test description',
-        date: '2025-01-01',
-        publishedAt: '2025-01-01',
-      },
-      slug: 'test-post',
-      content: <div>Test content</div>,
-      readingTime: 5,
-    },
-  ],
-  getAllPublishedPosts: async () => [
-    {
-      frontmatter: {
-        title: 'Test Post',
-        description: 'Test description',
-        date: '2025-01-01',
-      },
-      slug: 'test-post',
-      content: <div>Test content</div>,
-    },
-  ],
-  getPostBySlug: async () => ({
+vi.mock('@/lib/posts', () => {
+  const summary = {
     frontmatter: {
-      title: 'Test Post',
       description: 'Test description',
-      slug: 'test-post',
-      date: '2025-01-01',
-      image: '/test.png',
+      draft: false,
+      publishedAt: '2025-01-01',
+      title: 'Test Post',
     },
-    content: <div>Test content</div>,
-    readingTime: 5,
-  }),
-}));
+    slug: 'test-post',
+  };
+
+  return {
+    getAllPosts: () => [summary],
+    getAllPublishedPosts: async () => [summary],
+    getPostBySlug: async () => ({
+      ...summary,
+      content: <div>Test content</div>,
+    }),
+  };
+});
 
 vi.mock('content-collections', () => ({
   allPosts: [
@@ -177,8 +159,8 @@ vi.mock('content-collections', () => ({
   ],
 }));
 
-vi.mock('@/lib/mdx/read-mdx-file', () => ({
-  mdxRemoteOptions: {},
+vi.mock('@/lib/mdx/options', () => ({
+  mdxOptions: {},
 }));
 
 vi.mock('next/image', () => ({

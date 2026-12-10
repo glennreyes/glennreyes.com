@@ -1,10 +1,10 @@
-import type React from 'react';
+import type { Metadata } from 'next';
+import type { ReactElement } from 'react';
 
 import { allPages } from 'content-collections';
-import { compileMDX } from 'next-mdx-remote/rsc';
+import { cache } from 'react';
 
-import { components } from './mdx/components';
-import { mdxRemoteOptions } from './mdx/read-mdx-file';
+import { compileMdx } from './mdx/compile';
 
 export interface PageFrontmatter {
   heading?: string;
@@ -12,35 +12,34 @@ export interface PageFrontmatter {
   title?: string;
 }
 
-interface Page {
-  content: React.ReactElement;
+export interface MdxPage {
+  content: ReactElement;
   frontmatter: PageFrontmatter;
   slug: string;
 }
 
-export const getPageBySlug = async (
-  slug: string,
-): Promise<Page | undefined> => {
-  const pages = allPages;
-  const page = pages.find((p) => p.slug === slug);
+/** A page from content/pages with its MDX compiled. */
+export const getPageBySlug = cache(
+  async (slug: string): Promise<MdxPage | undefined> => {
+    const page = allPages.find((candidate) => candidate.slug === slug);
 
-  if (!page) {
-    return undefined;
-  }
+    if (page === undefined) {
+      return undefined;
+    }
 
-  const content = await compileMDX({
-    components,
-    options: mdxRemoteOptions,
-    source: page.body,
-  });
+    const { heading, lead, title } = page;
 
-  return {
-    content: content.content,
-    frontmatter: {
-      heading: page.heading,
-      lead: page.lead,
-      title: page.title,
-    },
-    slug: page.slug,
-  };
-};
+    return {
+      content: await compileMdx(page.body),
+      frontmatter: { heading, lead, title },
+      slug,
+    };
+  },
+);
+
+/** Page metadata from frontmatter alone, without compiling the MDX. */
+export function getPageMetadata(slug: string): Metadata {
+  const page = allPages.find((candidate) => candidate.slug === slug);
+
+  return { title: page?.title };
+}

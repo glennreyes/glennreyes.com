@@ -10,7 +10,6 @@ import { Navbar } from '@/components/navigation/navbar';
 import { Body } from '@/components/ui/layout/body';
 import { Html } from '@/components/ui/layout/html';
 import { Main } from '@/components/ui/layout/main';
-import { Toaster } from '@/components/ui/sonner';
 import { description, name, origin, x } from '@/lib/constants';
 
 import { Providers, SiteTelemetry } from './providers';
@@ -67,7 +66,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
               {children}
             </Suspense>
           </Main>
-          <Toaster />
           <Footer />
         </Providers>
         <Suspense fallback={null}>

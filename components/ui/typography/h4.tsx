@@ -1,8 +1,8 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-import { cloneElement, isValidElement } from 'react';
-
 import { cn } from '@/lib/utils';
+
+import { Slot } from '../slot';
 
 interface H4Props extends ComponentPropsWithoutRef<'h4'> {
   asChild?: boolean;
@@ -14,20 +14,9 @@ export function H4({ asChild, className, ...props }: H4Props) {
     className,
   );
 
-  if (!asChild) {
-    return <h4 className={classes} {...props} />;
+  if (asChild) {
+    return <Slot className={classes} {...props} />;
   }
 
-  const { children, ...rest } = props;
-
-  if (
-    !isValidElement<Record<string, unknown> & { className?: string }>(children)
-  ) {
-    return null;
-  }
-
-  return cloneElement(children, {
-    ...rest,
-    className: cn(classes, children.props.className),
-  });
+  return <h4 className={classes} {...props} />;
 }

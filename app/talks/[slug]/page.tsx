@@ -1,42 +1,31 @@
 import type { Metadata } from 'next';
 
-import type { PageProps } from '@/types/next';
-
-import { AppearancesFeed } from '@/components/appearances/appearances-feed';
-import { Divider } from '@/components/ui/elements/divider';
+import { SessionAppearances } from '@/components/appearances/session-appearances';
 import { TagCloud } from '@/components/ui/elements/tag-cloud';
-import { getTimestamp } from '@/lib/time';
 import { Page } from '@/components/ui/layout/page';
-import { ActionLink } from '@/components/ui/link/action-link';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
-import { H2 } from '@/components/ui/typography/h2';
-import { toFeedEvent } from '@/lib/events';
 import { getAllTalks, getTalkBySlug } from '@/lib/talks';
+import { getTimestamp } from '@/lib/time';
 
-export const generateMetadata = async (
-  props: PageProps<'/talks/[slug]'>,
-): Promise<Metadata> => {
-  const params = await props.params;
-  const talk = await getTalkBySlug(params.slug);
+export async function generateMetadata({
+  params,
+}: PageProps<'/talks/[slug]'>): Promise<Metadata> {
+  const { slug } = await params;
+  const talk = await getTalkBySlug(slug);
 
-  return {
-    title: talk.title,
-  };
-};
+  return { title: talk.title };
+}
 
-export const generateStaticParams = async () => {
-  const allTalks = await getAllTalks();
+export async function generateStaticParams() {
+  const talks = await getAllTalks();
 
-  return allTalks.map((talk) => ({ slug: talk.slug }));
-};
+  return talks.map(({ slug }) => ({ slug }));
+}
 
-const TalkPage = async (props: PageProps<'/talks/[slug]'>) => {
-  const params = await props.params;
-  const talk = await getTalkBySlug(params.slug);
+export default async function TalkPage({ params }: PageProps<'/talks/[slug]'>) {
+  const { slug } = await params;
+  const talk = await getTalkBySlug(slug);
   const now = await getTimestamp();
-  const events = talk.appearances.map((appearance) =>
-    toFeedEvent(appearance.event),
-  );
 
   return (
     <Page>
@@ -45,18 +34,8 @@ const TalkPage = async (props: PageProps<'/talks/[slug]'>) => {
       </Page.Header>
       <Page.Body>
         <MDXContent source={talk.abstract} />
-        {events.length > 0 ? (
-          <>
-            <Divider />
-            <H2>Appearances</H2>
-            <AppearancesFeed events={events} now={now}>
-              <ActionLink href="/appearances">All Appearances</ActionLink>
-            </AppearancesFeed>
-          </>
-        ) : null}
+        <SessionAppearances appearances={talk.appearances} now={now} />
       </Page.Body>
     </Page>
   );
-};
-
-export default TalkPage;
+}

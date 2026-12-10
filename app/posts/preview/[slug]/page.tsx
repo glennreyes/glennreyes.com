@@ -5,62 +5,53 @@ import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 
-import type { PageProps } from '@/types/next';
-
 import { PostFooter } from '@/components/posts/post-footer';
 import { DateDisplay } from '@/components/ui/elements/date-display';
 import { IconButton } from '@/components/ui/elements/icon-button';
 import { Article } from '@/components/ui/layout/article';
 import { name, origin } from '@/lib/constants';
-import { getAllPosts } from '@/lib/posts';
+import { getAllPosts, getPostBySlug } from '@/lib/posts';
 
-export const generateMetadata = async (
+export async function generateMetadata(
   props: PageProps<'/posts/preview/[slug]'>,
-): Promise<Metadata> => {
+): Promise<Metadata> {
   await connection();
 
-  const params = await props.params;
-  const allPosts = await getAllPosts();
-  const post = allPosts.find(({ slug }) => slug === params.slug);
+  const { slug } = await props.params;
+  const post = getAllPosts().find((candidate) => candidate.slug === slug);
 
   if (!post) {
     return {};
   }
 
-  const { frontmatter, slug } = post;
-  const url = `${origin}/posts/preview/${slug}`;
+  const { description, draft, publishedAt, title } = post.frontmatter;
 
   return {
-    description: frontmatter.description,
+    description,
     openGraph: {
-      description: frontmatter.description,
-      locale: 'en-US',
-      siteName: frontmatter.title,
-      title: frontmatter.title,
-      type: 'article',
       authors: name,
-      publishedTime:
-        frontmatter.draft === true
-          ? undefined
-          : formatISO(frontmatter.publishedAt),
-      url,
+      description,
+      locale: 'en-US',
+      publishedTime: draft ? undefined : formatISO(publishedAt),
+      siteName: title,
+      title,
+      type: 'article',
+      url: `${origin}/posts/preview/${slug}`,
     },
-    robots: {
-      follow: false,
-      index: false,
-    },
-    title: `${frontmatter.title} (Preview)`,
+    robots: { follow: false, index: false },
+    title: `${title} (Preview)`,
   };
-};
+}
 
-async function PreviewPostPage(props: PageProps<'/posts/preview/[slug]'>) {
+export default async function PreviewPostPage(
+  props: PageProps<'/posts/preview/[slug]'>,
+) {
   await connection();
 
-  const params = await props.params;
-  const allPosts = await getAllPosts();
-  const post = allPosts.find(({ slug }) => slug === params.slug);
+  const { slug } = await props.params;
+  const post = await getPostBySlug(slug, { includeUnpublished: true });
 
-  if (!post?.content) {
+  if (!post) {
     notFound();
   }
 
@@ -78,7 +69,7 @@ async function PreviewPostPage(props: PageProps<'/posts/preview/[slug]'>) {
       <Article.Header
         lead={post.frontmatter.lead}
         meta={
-          post.frontmatter.draft === true ? undefined : (
+          post.frontmatter.draft ? undefined : (
             <DateDisplay
               className="text-gray-600 dark:text-gray-400"
               value={post.frontmatter.publishedAt}
@@ -95,5 +86,3 @@ async function PreviewPostPage(props: PageProps<'/posts/preview/[slug]'>) {
     </Article>
   );
 }
-
-export default PreviewPostPage;

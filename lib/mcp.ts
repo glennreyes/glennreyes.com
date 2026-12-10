@@ -1,4 +1,4 @@
-import React from 'react';
+import type { PostSummary } from '@/lib/posts';
 
 import { getAllEvents } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
@@ -34,17 +34,6 @@ interface MCPResponse {
 }
 
 // Types for searchable content
-interface SearchablePost {
-  frontmatter: {
-    title: string;
-    description: string;
-    lead?: string;
-    publishedAt: string;
-  };
-  slug: string;
-  content: React.ReactElement;
-}
-
 interface SearchableTalk {
   title: string;
   abstract: string;
@@ -78,7 +67,7 @@ interface SearchableEvent {
 
 // Union type for all searchable content
 type SearchableContent =
-  SearchablePost | SearchableTalk | SearchableWorkshop | SearchableEvent;
+  PostSummary | SearchableTalk | SearchableWorkshop | SearchableEvent;
 
 export interface MCPDataSources {
   getAllEvents: () => PromiseLike<Awaited<ReturnType<typeof getAllEvents>>>;

@@ -1,9 +1,5 @@
 {
-  "ignore": [
-    "content/**/*.mdx",
-    "content-collections.config.ts",
-    "content-collections.ts"
-  ],
+  "ignore": ["content/**/*.mdx", "content-collections.ts"],
   "ignoreDependencies": ["@content-collections/mdx"],
   "ignoreExportsUsedInFile": true
 }
