@@ -30,7 +30,7 @@ interface PreviewItem {
   tags: string[];
 }
 
-function PreviewCard({
+function PreviewEntry({
   href,
   title,
   description,
@@ -43,7 +43,7 @@ function PreviewCard({
   return (
     <Link
       aria-labelledby={titleId}
-      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 gap-2.5 rounded-2xl border p-4 wrap-anywhere transition-colors lg:p-5"
+      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 gap-2.5 rounded-xl p-4 wrap-anywhere transition-colors lg:p-5"
       href={href}
       prefetch={false}
     >
@@ -101,10 +101,10 @@ function CollectionPreview({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid min-w-0 content-start gap-4 md:row-span-2 md:grid-rows-subgrid"
+      className="bg-accent/25 grid min-w-0 gap-1 rounded-3xl border p-2"
     >
       <Link
-        className="hover:bg-accent focus-visible:bg-accent grid content-start gap-2 rounded-xl p-3 transition-colors"
+        className="hover:bg-accent focus-visible:bg-accent grid content-start gap-2 rounded-2xl p-4 transition-colors lg:p-5"
         href={href}
       >
         <h2 className="flex items-center justify-between gap-2" id={headingId}>
@@ -114,21 +114,21 @@ function CollectionPreview({
             className="text-muted-foreground size-4 shrink-0"
           />
         </h2>
-        <p className="text-muted-foreground">{description}</p>
+        <p className="text-muted-foreground md:min-h-[2lh]">{description}</p>
       </Link>
       {visibleGroups.length > 0 ? (
-        <div className="grid gap-6 self-start">
+        <div className="divide-border border-border divide-y border-t">
           {visibleGroups.map((group) => (
-            <div className="grid gap-3" key={group.title ?? href}>
+            <div key={group.title ?? href}>
               {group.title !== undefined ? (
-                <h3 className="px-3 font-medium text-teal-700 dark:text-teal-300">
+                <h3 className="px-4 pt-4 font-medium text-teal-700 lg:px-5 dark:text-teal-300">
                   {group.title}
                 </h3>
               ) : null}
-              <ol className="grid gap-4">
+              <ol className="divide-border divide-y">
                 {group.items.map((item) => (
-                  <li key={item.href}>
-                    <PreviewCard {...item} />
+                  <li className="py-1" key={item.href}>
+                    <PreviewEntry {...item} />
                   </li>
                 ))}
               </ol>
@@ -204,7 +204,7 @@ export default async function SpeakingPage() {
       <Page.Header lead="Sharing what I learn, on stage and in the room.">
         Speaking & teaching.
       </Page.Header>
-      <div className="grid gap-x-6 gap-y-10 md:grid-cols-3 md:gap-y-4">
+      <div className="grid items-start gap-6 md:grid-cols-3">
         <CollectionPreview
           description="Ideas shared on stage, ready to watch."
           groups={[{ items: previewSessions(talks, '/talks') }]}
