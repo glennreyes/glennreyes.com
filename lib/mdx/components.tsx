@@ -1,7 +1,7 @@
 import type { MDXComponents } from 'mdx/types';
 import type { AnchorHTMLAttributes, ComponentPropsWithoutRef } from 'react';
 
-import { FileText } from 'lucide-react';
+import { FileText, Link2 } from 'lucide-react';
 import NextImage from 'next/image';
 
 import { CopyToClipboard } from '@/components/ui/elements/copy-to-clipboard';
@@ -104,6 +104,7 @@ interface MDXAnchorProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
 }
 
 function MDXAnchor({
+  children,
   className,
   'data-heading-anchor': headingAnchor,
   href,
@@ -117,13 +118,20 @@ function MDXAnchor({
     return (
       <Link
         className={cn(
-          "md:before:text-muted-foreground rounded-sm text-inherit no-underline md:before:pointer-events-none md:before:absolute md:before:top-0 md:before:right-full md:before:translate-x-1 md:before:pr-2 md:before:font-normal md:before:opacity-0 md:before:transition md:before:content-['#'] md:hover:before:translate-x-0 md:hover:before:opacity-100 md:focus-visible:before:translate-x-0 md:focus-visible:before:opacity-100",
+          'group/heading-link rounded-sm text-inherit no-underline',
           className,
         )}
         data-heading-anchor={headingAnchor}
         href={href}
         {...props}
-      />
+      >
+        {children}
+        <Link2
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute end-full top-[0.5lh] me-2 hidden size-4 -translate-y-1/2 opacity-0 transition-opacity group-hover/heading-link:opacity-100 group-focus-visible/heading-link:opacity-100 md:block"
+          focusable="false"
+        />
+      </Link>
     );
   }
 
@@ -132,7 +140,9 @@ function MDXAnchor({
       className={cn('[.prose_&]:font-normal', className)}
       href={href}
       {...props}
-    />
+    >
+      {children}
+    </InlineLink>
   );
 }
 
@@ -243,7 +253,7 @@ function MDXH2({ className, ...props }: H2Props) {
   return (
     <H2
       className={cn(
-        'not-prose text-foreground dark:text-foreground relative mt-10 mb-3 scroll-mt-28 font-semibold first:mt-0',
+        'not-prose text-foreground dark:text-foreground relative mt-10 mb-3 scroll-mt-28 first:mt-0',
         className,
       )}
       {...props}

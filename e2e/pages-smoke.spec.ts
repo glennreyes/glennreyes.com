@@ -134,6 +134,7 @@ test.describe('Page Smoke Tests', () => {
       const article = page.getByRole('article');
       const h2 = article.locator('h2').first();
       const h2Anchor = h2.locator('a[data-heading-anchor]');
+      const permalinkIcon = h2Anchor.locator('svg');
       const h3Anchor = article.locator('h3 a[data-heading-anchor]').first();
       const paragraph = article.locator('p').first();
 
@@ -147,7 +148,6 @@ test.describe('Page Smoke Tests', () => {
 
         return {
           anchorDecoration: anchorStyle?.textDecorationLine ?? null,
-          headingFontWeight: Number(headingStyle.fontWeight),
           headingMarginBottom: Number.parseFloat(headingStyle.marginBottom),
           headingMarginTop: Number.parseFloat(headingStyle.marginTop),
         };
@@ -156,8 +156,8 @@ test.describe('Page Smoke Tests', () => {
       const h3Decoration = await h3Anchor.evaluate(
         (anchor) => getComputedStyle(anchor).textDecorationLine,
       );
-      const paragraphWeight = await paragraph.evaluate((element) =>
-        Number(getComputedStyle(element).fontWeight),
+      const paragraphFontSize = await paragraph.evaluate(
+        (element) => getComputedStyle(element).fontSize,
       );
 
       expect(styles.anchorDecoration).toBe('none');
@@ -165,7 +165,20 @@ test.describe('Page Smoke Tests', () => {
       expect(styles.headingMarginTop).toBeGreaterThan(
         styles.headingMarginBottom,
       );
-      expect(styles.headingFontWeight).toBeGreaterThan(paragraphWeight);
+      await expect(paragraph).toHaveCSS('font-weight', '400');
+      await expect(h2Anchor).toHaveCSS('font-weight', '500');
+      await expect(h3Anchor).toHaveCSS('font-weight', '500');
+      await expect(h2Anchor).toHaveCSS('font-size', paragraphFontSize);
+
+      await expect(permalinkIcon).toHaveAttribute('aria-hidden', 'true');
+      await expect(permalinkIcon).toHaveCSS('opacity', '0');
+      await h2Anchor.focus();
+      await expect(permalinkIcon).toBeVisible();
+      await expect(permalinkIcon).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Tab');
+      await expect(permalinkIcon).toHaveCSS('opacity', '0');
+      await h2Anchor.hover({ position: { x: 8, y: 8 } });
+      await expect(permalinkIcon).toHaveCSS('opacity', '1');
 
       await page.goto('/about');
       const inlineProseLink = page

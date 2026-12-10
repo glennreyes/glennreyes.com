@@ -78,7 +78,7 @@ describe('MDX headings and links', () => {
 
     expect(h2).toHaveClass(
       'not-prose',
-      'font-semibold',
+      'font-medium',
       'text-foreground',
       'mt-10',
       'mb-3',
