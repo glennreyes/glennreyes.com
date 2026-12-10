@@ -42,12 +42,6 @@ export function Footer() {
             aria-label="Footer navigation"
             className="flex flex-wrap items-center gap-x-6 gap-y-2"
           >
-            <Link className="inline-flex min-h-11 items-center" href="/posts">
-              Writing
-            </Link>
-            <Link className="inline-flex min-h-11 items-center" href="/uses">
-              Uses
-            </Link>
             <Link className="inline-flex min-h-11 items-center" href="/privacy">
               Privacy
             </Link>
