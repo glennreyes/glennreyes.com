@@ -23,6 +23,22 @@ async function fetchAllWorkshops() {
   });
 }
 
+async function fetchWorkshopPreviews(limit: number) {
+  'use cache';
+  cacheForHours('workshops');
+
+  return db.query.workshops.findMany({
+    columns: {
+      slug: true,
+      summary: true,
+      tags: true,
+      title: true,
+    },
+    limit,
+    orderBy: (workshops, { asc }) => [asc(workshops.status)],
+  });
+}
+
 async function fetchWorkshopBySlug(slug: string) {
   'use cache';
   cacheForHours('workshops', `workshop-${slug}`);
@@ -47,5 +63,7 @@ async function fetchWorkshopBySlug(slug: string) {
 }
 
 export const getAllWorkshops = cache(fetchAllWorkshops);
+
+export const getWorkshopPreviews = cache(fetchWorkshopPreviews);
 
 export const getWorkshopBySlug = cache(fetchWorkshopBySlug);

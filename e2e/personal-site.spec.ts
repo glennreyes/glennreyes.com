@@ -237,43 +237,32 @@ test('homepage cards align across breakpoints', async ({ page }) => {
   }
 });
 
-test('projects and speaking use the landing page cards with images', async ({
-  page,
-}) => {
-  for (const [route, headings, destinations] of [
-    [
-      '/projects',
-      ['AGUILA Tattoo', 'Generative UI with MCP'],
-      [
-        '/posts/building-aguila-tattoo',
-        'https://github.com/glennreyes/generative-ui-mcp-workshop',
-      ],
-    ],
-    [
-      '/speaking',
-      ['Talks & recordings', 'Workshops', 'Appearances'],
-      ['/talks', '/workshops', '/appearances'],
-    ],
-  ] as const) {
-    await page.goto(route);
-    const cards = page.getByRole('main').getByRole('list').getByRole('link');
-    await expect(cards.getByRole('heading')).toHaveText([...headings]);
+test('projects use the landing page cards with images', async ({ page }) => {
+  await page.goto('/projects');
+  const cards = page.getByRole('main').getByRole('list').getByRole('link');
+  await expect(cards.getByRole('heading')).toHaveText([
+    'AGUILA Tattoo',
+    'Generative UI with MCP',
+  ]);
+  const destinations = [
+    '/posts/building-aguila-tattoo',
+    'https://github.com/glennreyes/generative-ui-mcp-workshop',
+  ];
 
-    for (const [index, href] of destinations.entries()) {
-      const card = cards.nth(index);
-      const image = card.getByRole('img');
-      await expect(card).toHaveAttribute('href', href);
-      await expect(card).toHaveCSS('border-radius', surfaceRadius);
-      await image.scrollIntoViewIfNeeded();
-      await expect
-        .poll(() =>
-          image.evaluate(
-            (element) =>
-              element instanceof HTMLImageElement && element.naturalWidth > 0,
-          ),
-        )
-        .toBe(true);
-    }
+  for (const [index, href] of destinations.entries()) {
+    const card = cards.nth(index);
+    const image = card.getByRole('img');
+    await expect(card).toHaveAttribute('href', href);
+    await expect(card).toHaveCSS('border-radius', surfaceRadius);
+    await image.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() =>
+        image.evaluate(
+          (element) =>
+            element instanceof HTMLImageElement && element.naturalWidth > 0,
+        ),
+      )
+      .toBe(true);
   }
 
   await page.goto('/posts/tuner');

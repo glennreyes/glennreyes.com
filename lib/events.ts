@@ -89,6 +89,23 @@ export function toFeedEvent(event: FeedEventSource): FeedEvent {
   };
 }
 
+export function groupFeedEventsByDate<T extends FeedEvent>(
+  events: readonly T[],
+  now: number,
+) {
+  const byStartDate = events.toSorted(
+    (first, second) =>
+      Date.parse(first.startDate) - Date.parse(second.startDate),
+  );
+
+  return {
+    upcoming: byStartDate.filter((event) => Date.parse(event.startDate) > now),
+    past: byStartDate
+      .filter((event) => Date.parse(event.startDate) <= now)
+      .toReversed(),
+  };
+}
+
 async function fetchEventBySlug(slug: string) {
   'use cache';
   cacheForHours('events', `event-${slug}`);

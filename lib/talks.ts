@@ -23,6 +23,25 @@ async function fetchAllTalks() {
   });
 }
 
+async function fetchTalkPreviews(limit: number) {
+  'use cache';
+  cacheForHours('talks');
+
+  return db.query.talks.findMany({
+    columns: {
+      abstract: true,
+      slug: true,
+      tags: true,
+      title: true,
+    },
+    limit,
+    orderBy: (talks, { asc, desc }) => [
+      asc(talks.status),
+      desc(talks.createdAt),
+    ],
+  });
+}
+
 async function fetchTalkBySlug(slug: string) {
   'use cache';
   cacheForHours('talks', `talk-${slug}`);
@@ -47,5 +66,7 @@ async function fetchTalkBySlug(slug: string) {
 }
 
 export const getAllTalks = cache(fetchAllTalks);
+
+export const getTalkPreviews = cache(fetchTalkPreviews);
 
 export const getTalkBySlug = cache(fetchTalkBySlug);

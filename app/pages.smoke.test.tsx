@@ -22,7 +22,8 @@ vi.mock('@/lib/time', () => ({
   getTimestamp: async () => new Date('2024-01-01').getTime(),
 }));
 
-vi.mock('@/lib/events', () => ({
+vi.mock('@/lib/events', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/events')>()),
   getAllEvents: async () => [
     {
       name: 'Test Event',
@@ -51,7 +52,6 @@ vi.mock('@/lib/events', () => ({
     },
     appearances: [],
   }),
-  toFeedEvent: (event: unknown) => event,
 }));
 
 vi.mock('@/lib/talks', () => ({
