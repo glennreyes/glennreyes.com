@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 620" width="1280" height="620" role="img" aria-label="Diagram of the single PostgreSQL transaction for signing, rollback on disconnect, and hash-linked follow-up documents">
+  <defs>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#090D0E"/>
+      <stop offset="100%" stop-color="#0F171A"/>
+    </linearGradient>
+    <pattern id="dots2" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1" fill="#FFFFFF" fill-opacity="0.06"/>
+    </pattern>
+    <marker id="arrowTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#2DD4BF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#F87171" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <marker id="arrowMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M1.5 1.5L8.5 5L1.5 8.5" fill="none" stroke="#64748B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Inter, Helvetica, Arial, sans-serif; }
+      .mono { font-family: ui-monospace, 'SF Mono', Menlo, Monaco, Consolas, monospace; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="620" fill="url(#bg2)"/>
+  <rect width="1280" height="620" fill="url(#dots2)"/>
+
+  <!-- Title -->
+  <text x="64" y="64" class="mono" font-size="13" font-weight="600" letter-spacing="1.6" fill="#2DD4BF">COMMIT BOUNDARY</text>
+  <text x="64" y="102" class="sans" font-size="29" font-weight="600" letter-spacing="-0.6" fill="#F8FAFC">One transaction for the file, record, and invite</text>
+
+  <!-- Left container: Single PostgreSQL Transaction -->
+  <rect x="64" y="138" width="676" height="422" rx="22" fill="#0D171A" stroke="#1F5E5B" stroke-width="1.5" stroke-dasharray="6 5"/>
+  <rect x="88" y="124" width="290" height="28" rx="14" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+  <text x="233" y="142" text-anchor="middle" class="mono" font-size="12" font-weight="600" fill="#5EEAD4">BEGIN · SINGLE POSTGRES TRANSACTION</text>
+
+  <!-- Step rows inside transaction -->
+  <!-- Row 1 -->
+  <rect x="92" y="176" width="620" height="66" rx="14" fill="#111C20" stroke="#22353B" stroke-width="1"/>
+  <rect x="108" y="193" width="32" height="32" rx="8" fill="#14B8A6"/>
+  <text x="124" y="214" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#041514">1</text>
+  <text x="156" y="206" class="sans" font-size="16" font-weight="600" fill="#F8FAFC">Lock state row</text>
+  <text x="156" y="228" class="mono" font-size="12.5" fill="#94A3B8">SELECT … FOR UPDATE <tspan fill="#64748B">— serializes concurrent submits</tspan></text>
+
+  <!-- Connector 1-2 -->
+  <line x1="124" y1="242" x2="124" y2="262" stroke="#2DD4BF" stroke-width="1.6"/>
+
+  <!-- Row 2 -->
+  <rect x="92" y="264" width="620" height="66" rx="14" fill="#111C20" stroke="#22353B" stroke-width="1"/>
+  <rect x="108" y="281" width="32" height="32" rx="8" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+  <text x="124" y="302" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#2DD4BF">2</text>
+  <text x="156" y="294" class="sans" font-size="16" font-weight="600" fill="#F8FAFC">Recheck invite &amp; source PDF hash</text>
+  <text x="156" y="316" class="sans" font-size="13.5" fill="#94A3B8">Refuses expired, already-signed, or modified prepared bytes</text>
+
+  <!-- Connector 2-3 -->
+  <line x1="124" y1="330" x2="124" y2="350" stroke="#2DD4BF" stroke-width="1.6"/>
+
+  <!-- Row 3 -->
+  <rect x="92" y="352" width="620" height="66" rx="14" fill="#111C20" stroke="#22353B" stroke-width="1"/>
+  <rect x="108" y="369" width="32" height="32" rx="8" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+  <text x="124" y="390" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#2DD4BF">3</text>
+  <text x="156" y="382" class="sans" font-size="16" font-weight="600" fill="#F8FAFC">Write encrypted sealed PDF + audit evidence</text>
+  <text x="156" y="404" class="sans" font-size="13.5" fill="#94A3B8">AES-GCM file rows join the same transaction table</text>
+
+  <!-- Connector 3-4 -->
+  <line x1="124" y1="418" x2="124" y2="438" stroke="#2DD4BF" stroke-width="1.6"/>
+
+  <!-- Row 4 -->
+  <rect x="92" y="440" width="620" height="66" rx="14" fill="#111C20" stroke="#22353B" stroke-width="1"/>
+  <rect x="108" y="457" width="32" height="32" rx="8" fill="#0F2928" stroke="#1F5E5B" stroke-width="1"/>
+  <text x="124" y="478" text-anchor="middle" class="mono" font-size="13.5" font-weight="700" fill="#2DD4BF">4</text>
+  <text x="156" y="470" class="sans" font-size="16" font-weight="600" fill="#F8FAFC">Save snapshot &amp; close the invitation</text>
+  <text x="156" y="492" class="sans" font-size="13.5" fill="#94A3B8">Consumes invite token so guest browser loses access immediately</text>
+
+  <!-- Bottom COMMIT label inside container -->
+  <text x="402" y="542" text-anchor="middle" class="mono" font-size="12.5" font-weight="600" letter-spacing="1.2" fill="#2DD4BF">COMMIT — ALL OR NOTHING</text>
+
+  <!-- Right Side Top: Failure / Rollback Path -->
+  <path d="M 740 225 C 775 225, 775 210, 816 210" fill="none" stroke="#F87171" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#arrowRed)"/>
+  <g transform="translate(824, 138)">
+    <rect width="392" height="142" rx="20" fill="#1A1113" stroke="#5B2329" stroke-width="1.2"/>
+    <rect x="24" y="22" width="128" height="24" rx="12" fill="#321519"/>
+    <text x="88" y="38" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#FCA5A5">IF WRITE DROPS</text>
+    <text x="24" y="76" class="sans" font-size="18.5" font-weight="600" fill="#FEE2E2">Full rollback, clean retry</text>
+    <text x="24" y="102" class="sans" font-size="14" fill="#FDA4AF" fill-opacity="0.85">PDF and state vanish together—no orphan files,</text>
+    <text x="24" y="122" class="sans" font-size="14" fill="#FDA4AF" fill-opacity="0.85">and the client can submit again safely.</text>
+  </g>
+
+  <!-- Right Side Bottom: Immutable Hash Chain -->
+  <path d="M 740 420 C 775 420, 775 420, 816 420" fill="none" stroke="#2DD4BF" stroke-width="1.8" marker-end="url(#arrowTeal)"/>
+  <g transform="translate(824, 296)">
+    <rect width="392" height="264" rx="20" fill="#11181B" stroke="#223036" stroke-width="1.2"/>
+    <rect x="24" y="20" width="176" height="24" rx="12" fill="#0F2928"/>
+    <text x="112" y="36" text-anchor="middle" class="mono" font-size="11.5" font-weight="600" fill="#5EEAD4">IMMUTABLE HASH CHAIN</text>
+
+    <!-- Node A: Signed Consent -->
+    <rect x="24" y="58" width="344" height="48" rx="12" fill="#0E1F21" stroke="#1F5E5B" stroke-width="1.2"/>
+    <text x="40" y="79" class="sans" font-size="14.5" font-weight="600" fill="#FFFFFF">Signed consent PDF</text>
+    <text x="40" y="97" class="mono" font-size="11.5" fill="#5EEAD4">sha256: 9f4c…e81a  ·  bytes never altered</text>
+
+    <!-- Arrow down -->
+    <line x1="196" y1="106" x2="196" y2="122" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowMuted)"/>
+
+    <!-- Node B: Treatment / Follow-up -->
+    <rect x="24" y="126" width="344" height="48" rx="12" fill="#0B1114" stroke="#1E2C32" stroke-width="1"/>
+    <text x="40" y="147" class="sans" font-size="14.5" font-weight="600" fill="#E2E8F0">Work record &amp; amendments</text>
+    <text x="40" y="165" class="mono" font-size="11.5" fill="#94A3B8">references consent hash · dated notes</text>
+
+    <!-- Arrow down -->
+    <line x1="196" y1="174" x2="196" y2="190" stroke="#64748B" stroke-width="1.5" marker-end="url(#arrowMuted)"/>
+
+    <!-- Node C: Receipt -->
+    <rect x="24" y="194" width="344" height="48" rx="12" fill="#0B1114" stroke="#1E2C32" stroke-width="1"/>
+    <text x="40" y="215" class="sans" font-size="14.5" font-weight="600" fill="#E2E8F0">Client receipt PDF</text>
+    <text x="40" y="233" class="mono" font-size="11.5" fill="#94A3B8">hashes all delivered files</text>
+  </g>
+</svg>
