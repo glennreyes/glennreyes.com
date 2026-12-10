@@ -4,9 +4,11 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { MCPContent } from '@/components/mcp/mcp-content';
+import { MCPSandbox } from '@/components/mcp/mcp-sandbox';
 import { Page } from '@/components/ui/layout/page';
 import { InlineLink } from '@/components/ui/link/inline-link';
 import { Lead } from '@/components/ui/typography/lead';
+import { handleToolCall } from '@/lib/mcp';
 
 const file = path.join(process.cwd(), 'content/pages/mcp.mdx');
 
@@ -19,7 +21,15 @@ export const metadata: Metadata = {
 const MCPPage = async () => {
   'use cache';
 
-  const source = await readFile(file, 'utf8');
+  const [source, snapshot] = await Promise.all([
+    readFile(file, 'utf8'),
+    handleToolCall('get_profile_snapshot', {}),
+  ]);
+  const initialJson = snapshot.content?.[0]?.text ?? '{}';
+  const initialTitle =
+    typeof snapshot.uiResource?.metadata?.title === 'string'
+      ? snapshot.uiResource.metadata.title
+      : 'Glenn Reyes Profile Snapshot';
 
   return (
     <Page>
@@ -40,6 +50,7 @@ const MCPPage = async () => {
       </Page.Header>
       <Page.Body>
         <div className="mx-auto max-w-4xl space-y-8">
+          <MCPSandbox initialJson={initialJson} initialTitle={initialTitle} />
           <MCPContent source={source} />
         </div>
       </Page.Body>

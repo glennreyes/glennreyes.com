@@ -27,31 +27,70 @@ for (const route of routes) {
     ).toEqual([]);
   });
 }
-test('personal chapters show launch previews without unfinished sections', async ({
+test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
-  for (const route of [
-    '/freediving',
-    '/sport',
-    '/sport/running',
-    '/sport/hyrox',
-  ]) {
-    await page.goto(route);
-    await expect(
-      page.getByText('More of this side of me, soon.'),
-    ).toBeVisible();
-    const photo = page.getByRole('main').getByRole('img');
-    await expect(photo).toBeVisible();
-    await expect(photo.locator('..')).toHaveCSS('border-radius', surfaceRadius);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
-      'content',
-      /noindex/,
-    );
-    await expect(
-      page.getByRole('heading', { name: 'Gallery', exact: true }),
-    ).toHaveCount(0);
-    await expect(page.locator('video')).toHaveCount(0);
+  await page.goto('/freediving');
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-chapter',
+    'freediving',
+  );
+  await expect(
+    page.getByRole('heading', { name: 'Gallery', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Dive log', exact: true }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'One breath', exact: true }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Dive spots' }).click();
+  await expect(page.getByText('Napaling Reef, Panglao')).toBeVisible();
+
+  await page.goto('/sport/hyrox');
+  await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
+  await expect(
+    page.getByRole('heading', { name: '8-station benchmark ledger' }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Next target' }).click();
+  await expect(page.getByText('Target finish')).toBeVisible();
+
+  await page.goto('/sport/running');
+  await expect(
+    page.getByRole('heading', { name: 'Marathon season, 2027.' }),
+  ).toBeVisible();
+  const sampleButton = page.getByRole('button', {
+    name: 'Preview sample rhythm',
+  });
+  if (await sampleButton.isVisible()) {
+    await sampleButton.click();
+    await expect(page.getByText('over 12 weeks')).toBeVisible();
   }
+});
+
+test('intent switcher opens with button and jumps between chapters', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Jump or search' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
+  await expect(dialog).toBeVisible();
+  const input = dialog.getByRole('searchbox', {
+    name: 'Jump to chapter, post, or action',
+  });
+  await input.fill('hyrox');
+  await dialog.getByRole('button', { name: /HYROX 8-station ledger/ }).click();
+  await expect(page).toHaveURL('/sport/hyrox');
+});
+
+test('mcp about page invokes the live MCP sandbox', async ({ page }) => {
+  await page.goto('/mcp/about');
+  await expect(
+    page.getByRole('heading', { name: 'Live MCP sandbox' }),
+  ).toBeVisible();
+  await expect(page.getByText('Glenn Reyes Profile Snapshot')).toBeVisible();
+  await page.getByRole('button', { name: 'get_all_posts' }).click();
+  await expect(page.getByText('Blog Posts')).toBeVisible();
 });
 
 test('maintains one font size, Geist, and no horizontal overflow on mobile', async ({

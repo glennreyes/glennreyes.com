@@ -5,6 +5,7 @@ import '@/app/globals.css';
 import { Suspense } from 'react';
 
 import { Footer } from '@/components/footer/footer';
+import { IntentPaletteLoader } from '@/components/navigation/intent-palette-loader';
 import { Menu } from '@/components/navigation/menu';
 import { Navbar } from '@/components/navigation/navbar';
 import { Body } from '@/components/ui/layout/body';
@@ -51,9 +52,14 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <Body>
         <Providers>
           <Navbar>
-            <Suspense fallback={<span className="min-h-11" />}>
-              <Menu />
-            </Suspense>
+            <div className="flex items-center gap-1">
+              <Suspense fallback={<span className="min-h-11" />}>
+                <Menu />
+              </Suspense>
+              <Suspense fallback={null}>
+                <IntentPaletteLoader />
+              </Suspense>
+            </div>
           </Navbar>
           <Main>
             <Suspense

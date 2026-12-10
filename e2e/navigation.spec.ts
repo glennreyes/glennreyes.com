@@ -198,13 +198,29 @@ test.describe('Navigation', () => {
     }
     await secondary.getByRole('link', { name: 'Freediving' }).click();
     await expect(page).toHaveURL('/freediving');
-    await expect(primary.getByRole('link')).toHaveText(['Freediving']);
+    await expect(primary.getByRole('link')).toHaveText([
+      'Freediving',
+      'Gallery',
+      'Dive log',
+      'One breath',
+      'Unitydive',
+    ]);
     await expect(
       primary.getByRole('link', { name: 'Freediving' }),
     ).toHaveAttribute('aria-current', 'page');
     await secondary.getByRole('link', { name: 'Running & fitness' }).click();
     await expect(page).toHaveURL('/sport');
-    await expect(primary.getByRole('link')).toHaveText(['Running & fitness']);
+    await expect(primary.getByRole('link')).toHaveText([
+      'Overview',
+      'Running',
+      'HYROX',
+    ]);
+    await primary.getByRole('link', { name: 'HYROX' }).click();
+    await expect(page).toHaveURL('/sport/hyrox');
+    await expect(primary.getByRole('link', { name: 'HYROX' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await secondary.getByRole('link', { name: 'Tech', exact: true }).click();
     await expect(page).toHaveURL('/');
   });

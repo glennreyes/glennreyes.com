@@ -72,10 +72,26 @@ describe('MCP core utilities', () => {
     const tools = listTools();
     const names = tools.map((tool) => tool.name);
 
+    expect(names).toContain('get_profile_snapshot');
     expect(names).toContain('get_all_posts');
     expect(names).not.toContain('get_newsletter_stats');
     expect(names).not.toContain('create_newsletter_campaign');
     expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('returns the whole-person profile snapshot across chapters', async () => {
+    const response = await handleToolCall(
+      'get_profile_snapshot',
+      {},
+      createMockSources(),
+    );
+
+    expect(response.isError).toBeUndefined();
+    expect(response.content?.[0]?.text).toContain('Freediving');
+    expect(response.content?.[0]?.text).toContain('Running & fitness');
+    expect(response.uiResource?.metadata?.title).toBe(
+      'Glenn Reyes Profile Snapshot',
+    );
   });
 
   it('returns all posts with UI resource for rich display', async () => {
