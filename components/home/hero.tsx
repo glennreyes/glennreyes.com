@@ -1,7 +1,6 @@
 import Image from 'next/image';
 
 import photo from '@/assets/images/photo.jpg';
-import { SectionLink } from '@/components/site/section-link';
 import { name } from '@/lib/constants';
 
 export function Hero() {
@@ -17,9 +16,6 @@ export function Hero() {
             products, share knowledge at conferences, and help developers create
             better user experiences with modern web technologies.
           </p>
-        </div>
-        <div className="flex flex-wrap gap-x-6">
-          <SectionLink href="/tech/ai">AI & interfaces</SectionLink>
         </div>
       </div>
       <figure className="grid place-items-center pb-7 md:p-10 lg:p-12">
