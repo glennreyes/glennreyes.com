@@ -281,11 +281,13 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger
-        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:bg-foreground/5 hidden min-h-11 items-center rounded-full px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+        className="group hidden min-h-11 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
         title="Open command palette (⌘K)"
         type="button"
       >
-        <kbd className="font-mono">⌘K</kbd>
+        <kbd className="bg-foreground/5 ring-foreground/10 text-muted-foreground group-hover:bg-foreground/10 group-hover:text-foreground rounded-full px-2.5 py-0.5 font-sans text-xs tracking-wide ring-1 transition-colors ring-inset">
+          ⌘K
+        </kbd>
         <span className="sr-only"> Open command palette</span>
       </DialogTrigger>
       <DialogContent className="max-h-dialog gap-0 overflow-hidden p-0 pt-0 sm:max-w-2xl">

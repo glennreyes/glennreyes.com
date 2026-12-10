@@ -52,12 +52,12 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <Body>
         <Providers>
           <Navbar>
-            <div className="flex items-center gap-1">
-              <Suspense fallback={<span className="min-h-11" />}>
-                <Menu />
-              </Suspense>
+            <div className="flex items-center gap-2">
               <Suspense fallback={null}>
                 <IntentPaletteLoader />
+              </Suspense>
+              <Suspense fallback={<span className="min-h-11" />}>
+                <Menu />
               </Suspense>
             </div>
           </Navbar>
