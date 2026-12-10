@@ -69,9 +69,11 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   });
   expect(loadedFonts).toContain('Geist');
 
-  const photo = page.getByRole('img', {
-    name: /freediver silhouetted in blue water/,
-  });
+  const photo = page
+    .getByRole('img', {
+      name: /freediver surrounded by a swirling school of sardines/,
+    })
+    .first();
   await expect(photo).toBeVisible();
   await expect
     .poll(() =>

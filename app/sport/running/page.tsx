@@ -1,12 +1,14 @@
-import { ChapterPreview } from '@/components/site/chapter-preview';
-import { personalChaptersPublished } from '@/lib/constants';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
+
 import { ActivitySummary } from '@/components/site/activity-summary';
+import { ChapterPreview } from '@/components/site/chapter-preview';
+import { RaceCountdown } from '@/components/site/race-countdown';
 import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
-import { stravaProfile } from '@/lib/constants';
+import { personalChaptersPublished, stravaProfile } from '@/lib/constants';
+
 export const metadata: Metadata = {
   robots: personalChaptersPublished
     ? undefined
@@ -14,10 +16,12 @@ export const metadata: Metadata = {
   title: 'Running',
   description: 'The road to marathon season, 2027. Running with Glenn Reyes.',
 };
+
 export default function RunningPage() {
   if (!personalChaptersPublished) {
     return <ChapterPreview chapter="sport" />;
   }
+
   return (
     <Page>
       <header className="flex flex-wrap items-center justify-between gap-4">
@@ -36,18 +40,28 @@ export default function RunningPage() {
           />
         </div>
         <div className="grid scroll-mt-28 content-center gap-8" id="races">
-          <h2>Marathon season, 2027.</h2>
+          <h2 className="font-medium">Marathon season, 2027.</h2>
           <ul className="grid gap-8">
             <li className="grid gap-2 border-b pb-6">
               <h3>
-                <SectionLink href="https://www.vienna-marathon.com/index.html?go=marathon&amp;lang=en">
+                <SectionLink href="https://www.vienna-marathon.com/index.html?go=marathon&lang=en">
                   Vienna City Marathon
                 </SectionLink>
               </h3>
-              <p className="text-muted-foreground">18 April 2027 · Confirmed</p>
+              <p>
+                <Suspense
+                  fallback={
+                    <span className="text-muted-foreground tabular-nums">
+                      18 April 2027 · Confirmed
+                    </span>
+                  }
+                >
+                  <RaceCountdown />
+                </Suspense>
+              </p>
             </li>
             <li className="grid gap-2">
-              <h3>BIM 2027</h3>
+              <h3 className="font-medium">BIM 2027</h3>
               <p className="text-muted-foreground">Confirmed</p>
             </li>
           </ul>
@@ -58,7 +72,10 @@ export default function RunningPage() {
       >
         <ActivitySummary />
       </Suspense>
-      <SectionLink href="/sport">All sport</SectionLink>
+      <div className="flex flex-wrap gap-6 border-t pt-6">
+        <SectionLink href="/sport">Sport overview</SectionLink>
+        <SectionLink href="/sport/hyrox">HYROX</SectionLink>
+      </div>
     </Page>
   );
 }

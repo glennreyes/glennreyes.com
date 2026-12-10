@@ -57,7 +57,7 @@ export async function getRunningActivities() {
       })
       .from(activitySummaries)
       .orderBy(desc(activitySummaries.startedAt))
-      .limit(6);
+      .limit(60);
   } catch {
     return [];
   }

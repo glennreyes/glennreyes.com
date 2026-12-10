@@ -1,7 +1,14 @@
 import type { PostSummary } from '@/lib/posts';
 
+import {
+  description as siteDescription,
+  name as siteName,
+  origin as siteOrigin,
+  personalChaptersPublished,
+} from '@/lib/constants';
 import { getAllEvents } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
+import { nowSnapshot } from '@/lib/site-content';
 import { getAllTalks } from '@/lib/talks';
 import { getAllWorkshops } from '@/lib/workshops';
 
@@ -87,6 +94,15 @@ const defaultDataSources: MCPDataSources = {
   getAllWorkshops,
 };
 const MCP_TOOLS: MCPToolDefinition[] = [
+  {
+    description:
+      'Get a whole-person overview of Glenn Reyes across Tech, Freediving, and Running & fitness',
+    inputSchema: {
+      properties: {},
+      type: 'object',
+    },
+    name: 'get_profile_snapshot',
+  },
   {
     description: 'Get all blog posts with their metadata',
     inputSchema: {
@@ -283,6 +299,26 @@ export async function handleToolCall(
 ): Promise<MCPResponse> {
   try {
     switch (toolName) {
+      case 'get_profile_snapshot': {
+        const snapshot = [
+          {
+            name: siteName,
+            location: 'Vienna, Austria',
+            bio: siteDescription,
+            primaryChapter: 'tech',
+            personalChaptersPublished,
+            chapters: nowSnapshot.map((item) => ({
+              chapter: item.chapter,
+              focus: item.title,
+              detail: item.detail,
+              url: `${siteOrigin}${item.href}`,
+            })),
+          },
+        ];
+
+        return createInteractiveTable(snapshot, 'Glenn Reyes Profile Snapshot');
+      }
+
       case 'get_all_posts': {
         const posts = await dataSources.getAllPublishedPosts();
 

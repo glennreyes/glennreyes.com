@@ -18,6 +18,7 @@ import {
   x,
 } from '@/lib/constants';
 import { getPageBySlug } from '@/lib/pages';
+import { nowSnapshot } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -97,6 +98,31 @@ export default async function AboutPage() {
           </aside>
         </Card>
       </div>
+      <section
+        aria-labelledby="now-heading"
+        className="grid gap-4 border-t pt-8"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-medium" id="now-heading">
+            Right now
+          </h2>
+          <p className="text-muted-foreground">Across all three chapters</p>
+        </div>
+        <ul className="grid gap-3 md:grid-cols-3">
+          {nowSnapshot.map(({ chapter, detail, href, title }) => (
+            <li key={chapter}>
+              <Link
+                className="hover:bg-accent/70 focus-visible:bg-accent/70 grid h-full gap-2 rounded-xl border p-6 transition-colors"
+                href={href}
+              >
+                <span className="text-muted-foreground">{chapter}</span>
+                <h3 className="font-medium">{title}</h3>
+                <p className="text-muted-foreground">{detail}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }
