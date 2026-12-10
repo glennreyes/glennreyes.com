@@ -344,11 +344,10 @@ export function Menu() {
           <SheetTrigger
             aria-expanded={open}
             aria-label="Open Menu"
-            className={buttonVariants({
-              size: 'icon',
-              variant: 'ghost',
-              className: 'relative isolate rounded-full',
-            })}
+            className={cn(
+              buttonVariants({ size: 'icon', variant: 'ghost' }),
+              'relative isolate rounded-full',
+            )}
           >
             <span
               aria-hidden="true"
