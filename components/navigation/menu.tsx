@@ -210,6 +210,7 @@ function ChapterLinks({
       aria-label={secondary ? 'Other chapters' : 'Chapter links'}
       className={cn(
         mobile ? 'grid gap-1' : 'flex items-center gap-1',
+        secondary && 'border-foreground/15',
         secondary && (mobile ? 'border-t pt-4' : 'border-l pl-3'),
       )}
     >
