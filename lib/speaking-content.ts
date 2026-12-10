@@ -1,3 +1,21 @@
+export interface SessionResource {
+  href: string;
+  label: string;
+}
+
+export interface SessionDiagram {
+  caption: string;
+  steps: { title: string; description: string }[];
+}
+
+export interface SessionEditorial {
+  summary: string;
+  highlights: { title: string; description: string }[];
+  repository?: string;
+  resources?: SessionResource[];
+  visual?: SessionDiagram;
+}
+
 const workshopRepository =
   'https://github.com/glennreyes/generative-ui-mcp-workshop';
 
@@ -5,10 +23,6 @@ export const generativeUITalk = {
   slug: 'ui-that-builds-itself',
   summary:
     'How AI conversations can turn the same prompt into different interactive React views, and where MCP fits.',
-  recording: {
-    appearance: '2026-03-dutch-ai-conference-talk',
-    href: 'https://aiconference.nl/session/mcp-ui-and-the-future-of-interactive-conversations/',
-  },
   highlights: [
     {
       title: 'Start with a prompt',

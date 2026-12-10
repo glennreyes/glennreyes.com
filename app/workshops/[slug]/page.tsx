@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 
 import Image from 'next/image';
 
+import type { SessionEditorial } from '@/lib/speaking-content';
+
 import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
 import { SessionAppearances } from '@/components/appearances/session-appearances';
 import { SessionDetail } from '@/components/appearances/session-detail';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
 import { generativeUIWorkshop } from '@/lib/speaking-content';
 import { getTimestamp } from '@/lib/time';
+import { workshopArchiveContent } from '@/lib/workshop-archive-content';
 import { getAllWorkshops, getWorkshopBySlug } from '@/lib/workshops';
 
 export async function generateMetadata({
@@ -33,15 +36,15 @@ export default async function WorkshopPage({
     getWorkshopBySlug(slug),
     getTimestamp(),
   ]);
-  const featured =
-    slug === generativeUIWorkshop.slug ? generativeUIWorkshop : undefined;
+  const isGenerativeUI = slug === generativeUIWorkshop.slug;
+  const editorial: SessionEditorial | undefined = isGenerativeUI
+    ? generativeUIWorkshop
+    : workshopArchiveContent[slug];
   const repository = workshop.repository?.trim() ?? '';
-  const repositoryHref = repository === '' ? featured?.repository : repository;
+  const repositoryHref = repository === '' ? editorial?.repository : repository;
   const slides = workshop.slides?.trim() ?? '';
-  const resources = [...(featured?.resources ?? [])];
-  if (slides !== '' && !resources.some(({ href }) => href === slides)) {
-    resources.unshift({ href: slides, label: 'Slides' });
-  }
+  const slideResource =
+    slides === '' ? undefined : { href: slides, label: 'Slides' };
   const curriculum = workshop.curriculum?.trim() ?? '';
 
   return (
@@ -49,23 +52,22 @@ export default async function WorkshopPage({
       appearances={
         <SessionAppearances appearances={workshop.appearances} now={now} />
       }
-      highlights={
-        featured === undefined
-          ? undefined
-          : { title: 'What you’ll build', items: featured.highlights }
+      editorial={editorial}
+      highlightsTitle={
+        isGenerativeUI ? 'What you’ll build' : 'What you’ll learn'
       }
       kind="Workshop"
       primary={
         repositoryHref === undefined
-          ? undefined
+          ? slideResource
           : { href: repositoryHref, label: 'Workshop code' }
       }
-      resources={resources}
-      summary={featured?.summary ?? workshop.summary}
+      resources={slideResource === undefined ? [] : [slideResource]}
+      summary={workshop.summary}
       tags={workshop.tags}
       title={workshop.title}
       visual={
-        featured === undefined ? undefined : (
+        isGenerativeUI ? (
           <figure className="flex flex-col justify-center gap-3 bg-teal-50/80 p-5 sm:p-8 dark:bg-teal-950/45">
             <Image
               alt="Conference Agenda Assistant comparing three React Alicante sessions by time, room and speaker."
@@ -78,7 +80,7 @@ export default async function WorkshopPage({
               Conference Agenda Assistant · React Alicante
             </figcaption>
           </figure>
-        )
+        ) : undefined
       }
     >
       <MDXContent source={workshop.description} />

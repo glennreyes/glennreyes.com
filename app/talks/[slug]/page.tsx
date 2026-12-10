@@ -1,10 +1,13 @@
 import type { Metadata } from 'next';
 
+import type { SessionEditorial } from '@/lib/speaking-content';
+
 import { GenerativeUITalkVisual } from '@/components/appearances/generative-ui-talk-visual';
 import { SessionAppearances } from '@/components/appearances/session-appearances';
 import { SessionDetail } from '@/components/appearances/session-detail';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
 import { generativeUITalk } from '@/lib/speaking-content';
+import { talkArchiveContent } from '@/lib/talk-archive-content';
 import { getAllTalks, getTalkBySlug } from '@/lib/talks';
 import { getTimestamp } from '@/lib/time';
 
@@ -26,51 +29,34 @@ export async function generateStaticParams() {
 export default async function TalkPage({ params }: PageProps<'/talks/[slug]'>) {
   const { slug } = await params;
   const [talk, now] = await Promise.all([getTalkBySlug(slug), getTimestamp()]);
-  const featured =
-    slug === generativeUITalk.slug ? generativeUITalk : undefined;
-  const appearances = talk.appearances.map((appearance) => {
-    const stored = appearance.recording?.trim();
-    const fallback =
-      featured?.recording.appearance === appearance.slug
-        ? featured.recording.href
-        : null;
-    return {
-      ...appearance,
-      recording: stored === undefined || stored === '' ? fallback : stored,
-    };
-  });
+  const isGenerativeUI = slug === generativeUITalk.slug;
+  const editorial: SessionEditorial | undefined = isGenerativeUI
+    ? generativeUITalk
+    : talkArchiveContent[slug];
   const recording =
-    appearances.find(
-      (appearance) => appearance.slug === featured?.recording.appearance,
-    )?.recording ??
-    appearances.find((appearance) => appearance.recording !== null)
-      ?.recording ??
-    undefined;
+    talk.appearances.find((appearance) => appearance.recording !== null)
+      ?.recording ?? null;
   const slides = talk.slides?.trim() ?? '';
-  const resources = [...(featured?.resources ?? [])];
-  if (slides !== '') {
-    resources.unshift({ href: slides, label: 'Slides' });
-  }
+  const slideResource =
+    slides === '' ? undefined : { href: slides, label: 'Slides' };
 
   return (
     <SessionDetail
-      appearances={<SessionAppearances appearances={appearances} now={now} />}
-      highlights={
-        featured === undefined
-          ? undefined
-          : { title: 'What you’ll see', items: featured.highlights }
+      appearances={
+        <SessionAppearances appearances={talk.appearances} now={now} />
       }
+      editorial={editorial}
+      highlightsTitle="What you’ll see"
       kind="Talk"
       primary={
-        recording === undefined
-          ? undefined
+        recording === null
+          ? slideResource
           : { href: recording, label: 'Watch recording' }
       }
-      resources={resources}
-      summary={featured?.summary}
+      resources={slideResource === undefined ? [] : [slideResource]}
       tags={talk.tags}
       title={talk.title}
-      visual={featured === undefined ? undefined : <GenerativeUITalkVisual />}
+      visual={isGenerativeUI ? <GenerativeUITalkVisual /> : undefined}
     >
       <MDXContent source={talk.abstract} />
     </SessionDetail>

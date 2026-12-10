@@ -198,6 +198,50 @@ test.describe('Page Smoke Tests', () => {
       'Uses the conference in the local test database.',
     );
 
+    test('archived sessions pair their own visual and outcomes with available materials', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      for (const detail of [
+        {
+          route: '/talks/react-fiber',
+          caption: 'How Fiber reorganizes rendering work',
+          action: 'Slides',
+          href: 'https://example.com/fiber-slides',
+          highlights: 'What you’ll see',
+        },
+        {
+          route: '/workshops/advanced-typescript-for-react',
+          caption: 'A typed component API',
+          action: 'Workshop code',
+          href: 'https://github.com/glennreyes/advanced-typescript-workshop',
+          highlights: 'What you’ll learn',
+        },
+      ]) {
+        await page.goto(detail.route);
+        const main = page.getByRole('main');
+        await expect(
+          main.locator('figure').getByText(detail.caption),
+        ).toBeVisible();
+        await expect(
+          main
+            .getByRole('region', { name: detail.highlights })
+            .getByRole('listitem'),
+        ).toHaveCount(3);
+        await expect(
+          main
+            .locator('header')
+            .getByRole('link', { name: detail.action, exact: true }),
+        ).toHaveAttribute('href', detail.href);
+        await expect(
+          main.getByRole('heading', { name: 'Appearances', exact: true }),
+        ).toHaveCount(0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(320);
+      }
+    });
+
     test('talk and workshop feature their resources and actual session dates', async ({
       page,
     }) => {

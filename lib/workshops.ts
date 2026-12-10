@@ -3,6 +3,7 @@ import { cache } from 'react';
 import {
   appearanceHistory,
   newestAppearancesFirst,
+  withAppearanceRecording,
 } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
@@ -39,7 +40,9 @@ async function fetchWorkshopBySlug(slug: string) {
 
   return {
     ...workshop,
-    appearances: newestAppearancesFirst(workshop.appearances),
+    appearances: newestAppearancesFirst(workshop.appearances).map(
+      withAppearanceRecording,
+    ),
   };
 }
 
