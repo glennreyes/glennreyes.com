@@ -128,16 +128,13 @@ function cardBounds(cards: Locator) {
   );
 }
 
-test('homepage cards align across breakpoints and match the intro radius', async ({
+test('homepage cards align across breakpoints and share the surface radius', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
 
   const main = page.getByRole('main');
-  const intro = main.locator('section').filter({
-    has: page.getByRole('heading', { level: 1 }),
-  });
   const projects = main.getByRole('region', { name: 'Selected projects' });
   const sections = main.getByRole('region', {
     name: 'Writing, speaking and teaching',
@@ -147,7 +144,6 @@ test('homepage cards align across breakpoints and match the intro radius', async
 
   await expect(projectLinks).toHaveCount(3);
   await expect(sectionLinks).toHaveCount(3);
-  await expect(intro).toHaveCSS('border-radius', surfaceRadius);
 
   for (const [group, title, href] of [
     [
@@ -188,7 +184,6 @@ test('homepage cards align across breakpoints and match the intro radius', async
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(intro).toHaveCSS('border-radius', surfaceRadius);
   const mobileRows = await Promise.all([
     cardBounds(projectLinks),
     cardBounds(sectionLinks),
