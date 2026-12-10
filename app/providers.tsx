@@ -2,12 +2,21 @@
 
 import type { ReactNode } from 'react';
 
-import { Analytics } from '@vercel/analytics/react';
-import { SpeedInsights } from '@vercel/speed-insights/next';
 import { Preferences } from '@ui-sdk/react/preferences';
+import dynamic from 'next/dynamic';
+import { useEffect, useState } from 'react';
+
 import { colorScheme } from '@/lib/theme';
 
-import { useMounted } from '@/lib/hooks/use-mounted';
+const Analytics = dynamic(
+  () => import('@vercel/analytics/react').then((mod) => mod.Analytics),
+  { ssr: false },
+);
+
+const SpeedInsights = dynamic(
+  () => import('@vercel/speed-insights/next').then((mod) => mod.SpeedInsights),
+  { ssr: false },
+);
 
 interface ProvidersProps {
   children: ReactNode;
@@ -18,10 +27,32 @@ export function Providers({ children }: ProvidersProps) {
 }
 
 export function SiteTelemetry() {
-  const mounted = useMounted();
-  if (!mounted) {
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => {
+        setReady(true);
+      });
+
+      return () => {
+        window.cancelIdleCallback(id);
+      };
+    }
+
+    const timeout = window.setTimeout(() => {
+      setReady(true);
+    }, 1500);
+
+    return () => {
+      window.clearTimeout(timeout);
+    };
+  }, []);
+
+  if (!ready) {
     return null;
   }
+
   return (
     <>
       <SpeedInsights />

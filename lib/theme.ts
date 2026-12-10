@@ -1,5 +1,4 @@
 import { createColorScheme, createLocalStorage } from '@ui-sdk/core';
-import { z } from 'zod';
 
 export type Theme = 'dark' | 'light' | 'system';
 
@@ -10,8 +9,5 @@ export const colorScheme = createColorScheme({
 
 export type ResolvedTheme = 'dark' | 'light';
 
-export const parseResolvedTheme = (value?: string): ResolvedTheme => {
-  const result = z.enum(['dark', 'light']).safeParse(value);
-
-  return result.success ? result.data : 'light';
-};
+export const parseResolvedTheme = (value?: string): ResolvedTheme =>
+  value === 'dark' ? 'dark' : 'light';
