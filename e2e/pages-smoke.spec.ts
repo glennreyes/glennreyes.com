@@ -16,9 +16,27 @@ test.describe('Page Smoke Tests', () => {
       await expect(main.getByRole('heading', { level: 1 })).toContainText(
         'Glenn Reyes',
       );
-      await expect(main).toContainText('AI engineer and product builder');
+      await expect(main).toContainText('workshop instructor based in Vienna');
       await expect(
         main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
+      ).toBeVisible();
+      const sidebar = main.getByRole('complementary', {
+        name: 'Contact and social links',
+      });
+      await expect(sidebar.getByRole('list').getByRole('link')).toHaveText([
+        'GitHub',
+        'X',
+        'LinkedIn',
+        'Instagram',
+      ]);
+      await expect(
+        sidebar.getByRole('link', { name: 'LinkedIn' }),
+      ).toHaveAttribute('href', 'https://www.linkedin.com/in/glnnreyes/');
+      await expect(
+        sidebar.getByRole('link', { name: 'Instagram' }),
+      ).toHaveAttribute('href', 'https://www.instagram.com/glnnreyes/');
+      await expect(
+        sidebar.getByRole('link', { name: 'glenn@glennreyes.com' }),
       ).toBeVisible();
       await expect(
         main.getByRole('link', { name: /^(freediving|sports?|tech)$/i }),

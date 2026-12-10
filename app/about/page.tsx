@@ -1,19 +1,36 @@
 import type { Metadata } from 'next';
 
+import { ArrowUpRight, Mail } from 'lucide-react';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
-import { SectionLink } from '@/components/site/section-link';
+import { Divider } from '@/components/ui/elements/divider';
+import { Card } from '@/components/ui/layout/card';
 import { Page } from '@/components/ui/layout/page';
-import { email } from '@/lib/constants';
+import { Link } from '@/components/ui/link/link';
+import { H2 } from '@/components/ui/typography/h2';
+import {
+  email,
+  github,
+  instagramProfile,
+  linkedinProfile,
+  x,
+} from '@/lib/constants';
 import { getPageBySlug } from '@/lib/pages';
 
 export const metadata: Metadata = {
   title: 'About',
   description:
-    'Glenn Reyes is an AI engineer and product builder in Vienna working with TypeScript, React, and MCP.',
+    'Glenn Reyes is a software engineer, speaker, and workshop instructor based in Vienna.',
 };
+
+const socialLinks = [
+  { label: 'GitHub', href: `https://github.com/${github}` },
+  { label: 'X', href: `https://x.com/${x}` },
+  { label: 'LinkedIn', href: linkedinProfile },
+  { label: 'Instagram', href: instagramProfile },
+];
 
 export default async function AboutPage() {
   const page = await getPageBySlug('about');
@@ -24,29 +41,62 @@ export default async function AboutPage() {
 
   return (
     <Page>
-      <Page.Header>
+      <Page.Header lead={page.frontmatter.lead}>
         {page.frontmatter.heading ?? 'About Glenn Reyes'}
       </Page.Header>
-      <section className="grid items-start gap-10 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]">
-        <div className="grid gap-7">
+      <Image
+        alt="Glenn Reyes speaking on stage"
+        className="h-64 w-full rounded-3xl object-cover object-[center_30%] sm:h-96"
+        placeholder="blur"
+        preload
+        sizes="(min-width: 80rem) 74rem, 92vw"
+        src={aboutSpeaking}
+      />
+      <div className="grid items-start gap-12 lg:grid-cols-12">
+        <div className="lg:col-span-8">
           <Page.Body>{page.content}</Page.Body>
-          <div className="flex flex-wrap gap-x-10 gap-y-3">
-            <SectionLink href={'mailto:' + email}>Say hello</SectionLink>
-            <SectionLink href="/uses">Things I use</SectionLink>
-          </div>
         </div>
-        <div className="aspect-portrait relative overflow-hidden rounded-md">
-          <Image
-            alt="Glenn Reyes speaking on stage"
-            className="object-cover object-right"
-            fill
-            placeholder="blur"
-            preload
-            sizes="(min-width: 80rem) 30rem, (min-width: 64rem) 40vw, 100vw"
-            src={aboutSpeaking}
-          />
-        </div>
-      </section>
+        <Card asChild>
+          <aside
+            aria-label="Contact and social links"
+            className="grid gap-6 lg:col-span-4"
+          >
+            <Card.Body>
+              <H2>Online</H2>
+              <ul className="-mx-3 grid">
+                {socialLinks.map(({ label, href }) => (
+                  <li key={label}>
+                    <Link
+                      className="hover:bg-accent flex min-h-11 items-center justify-between gap-3 px-3 transition-colors"
+                      href={href}
+                    >
+                      {label}
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="text-muted-foreground size-5 shrink-0"
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Card.Body>
+            <Divider />
+            <Card.Body>
+              <H2>Email</H2>
+              <Link
+                className="hover:bg-accent -mx-3 flex min-h-11 items-center gap-3 px-3 transition-colors"
+                href={`mailto:${email}`}
+              >
+                <Mail
+                  aria-hidden="true"
+                  className="text-muted-foreground size-5 shrink-0"
+                />
+                <span className="wrap-anywhere">{email}</span>
+              </Link>
+            </Card.Body>
+          </aside>
+        </Card>
+      </div>
     </Page>
   );
 }
