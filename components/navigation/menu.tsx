@@ -33,7 +33,7 @@ const chapterNavigation: Record<Chapter, ChapterLink[]> = {
   tech: [
     { href: '/posts', label: 'Posts' },
     { href: '/projects', label: 'Projects' },
-    { href: '/speaking', label: 'Speaking' },
+    { href: '/speaking', label: 'Sessions' },
     { href: '/about', label: 'About' },
   ],
   freediving: [
