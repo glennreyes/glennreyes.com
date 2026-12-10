@@ -144,6 +144,31 @@ header[data-scrolled='true'] {
 header[data-scrolled='true'] .nav-menu-glass {
   opacity: 0;
 }
+.nav-sheet-glass {
+  background: linear-gradient(
+    to left,
+    light-dark(rgb(255 255 255 / 96%), rgb(0 0 0 / 94%)) 0%,
+    light-dark(rgb(255 255 255 / 88%), rgb(0 0 0 / 84%)) 58%,
+    light-dark(rgb(255 255 255 / 55%), rgb(0 0 0 / 50%)) 78%,
+    transparent 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+  -webkit-mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 64%,
+    rgb(0 0 0 / 70%) 80%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to left,
+    black 0%,
+    black 64%,
+    rgb(0 0 0 / 70%) 80%,
+    transparent 100%
+  );
+}
 header[data-scrolled='true'] .nav-glass ~ * {
   @variant dark {
     text-shadow:
@@ -160,10 +185,13 @@ header[data-scrolled='true'] .nav-glass ~ * {
 }
 @media (prefers-reduced-transparency: reduce) {
   .nav-glass,
-  .nav-menu-glass {
+  .nav-menu-glass,
+  .nav-sheet-glass {
     background: var(--background);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 }
 @media (prefers-reduced-motion: reduce) {

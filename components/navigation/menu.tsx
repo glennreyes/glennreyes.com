@@ -356,7 +356,7 @@ export function Menu() {
             />
             <MenuIcon />
           </SheetTrigger>
-          <SheetContent className="overflow-y-auto p-6 pt-20">
+          <SheetContent className="overflow-y-auto py-6 pt-20 pr-6 pl-14">
             <SheetTitle className="sr-only">
               {chapterLinks[chapter].label}
             </SheetTitle>
