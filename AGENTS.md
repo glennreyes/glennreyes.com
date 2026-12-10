@@ -46,6 +46,7 @@ Meet WCAG 2.1 AA. Keep semantic landmarks, ordered headings, 4.5:1 text contrast
 - Before committing, run `bun run test:e2e:fixture`. It builds the site against a temporary SQLite speaking archive and runs the browser and accessibility tests. Install the browsers once per Playwright version as described in the [verification guide](README.md#verification).
 - Prefer editing existing files. Add files only when needed for the change. Keep repository documentation here and add standalone guides only when requested.
 - Make small, coherent commits with present-tense summaries and a body explaining the reason. Use backticks for technical names. Omit conventional prefixes and AI attribution.
+- After finishing changes, always commit and push the worktree branch to `origin` to trigger a Vercel preview deployment, wait for the preview to succeed (`gh api repos/glennreyes/glennreyes.com/deployments?sha=<sha>`), and include the live preview URL in the handoff.
 - In the handoff, identify remaining decisions, failed checks, what you tried and any nonstandard manual steps.
 
 <!-- BEGIN:nextjs-agent-rules -->
