@@ -116,12 +116,12 @@ test('maintains one font size, Geist, and no horizontal overflow on mobile', asy
     expect(result.overflow).toBe(false);
   }
 });
-test('keeps Speaking current on a talk detail page', async ({ page }) => {
+test('keeps Sessions current on a talk detail page', async ({ page }) => {
   await page.goto('/talks/ui-that-builds-itself');
-  const talks = page
+  const sessions = page
     .getByRole('navigation', { name: 'Main navigation' })
-    .getByRole('link', { name: 'Speaking', exact: true });
-  await expect(talks).toHaveAttribute('aria-current', 'location');
+    .getByRole('link', { name: 'Sessions', exact: true });
+  await expect(sessions).toHaveAttribute('aria-current', 'location');
 });
 test('dark themes retain accessible contrast', async ({ page }) => {
   await page.addInitScript(() => {

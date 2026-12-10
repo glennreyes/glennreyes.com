@@ -182,14 +182,14 @@ test.describe('Navigation', () => {
     await expect(primary.getByRole('link')).toHaveText([
       'Posts',
       'Projects',
-      'Speaking',
+      'Sessions',
       'About',
     ]);
     await expect(secondary.getByRole('link')).toHaveText([
       'Freediving',
       'Running & fitness',
     ]);
-    await primary.getByRole('link', { name: 'Speaking' }).click();
+    await primary.getByRole('link', { name: 'Sessions' }).click();
     await expect(page).toHaveURL('/speaking');
     for (const name of ['Talks & recordings', 'Workshops', 'Appearances']) {
       await expect(
@@ -255,7 +255,7 @@ test.describe('Navigation', () => {
     await expect(dialog).toHaveAccessibleName('Tech');
     await expect(
       dialog.getByRole('list', { name: 'Chapter links' }).getByRole('link'),
-    ).toHaveText(['Home', 'Posts', 'Projects', 'Speaking', 'About']);
+    ).toHaveText(['Home', 'Posts', 'Projects', 'Sessions', 'About']);
     await dialog.getByRole('link', { name: 'Freediving' }).click();
     await expect(page).toHaveURL('/freediving');
     await expect(dialog).toBeHidden();
