@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
 
+import { GenerativeUITalkVisual } from '@/components/appearances/generative-ui-talk-visual';
 import { SessionAppearances } from '@/components/appearances/session-appearances';
-import { TagCloud } from '@/components/ui/elements/tag-cloud';
-import { Page } from '@/components/ui/layout/page';
+import { SessionDetail } from '@/components/appearances/session-detail';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
+import { generativeUITalk } from '@/lib/speaking-content';
 import { getAllTalks, getTalkBySlug } from '@/lib/talks';
 import { getTimestamp } from '@/lib/time';
 
@@ -24,18 +25,54 @@ export async function generateStaticParams() {
 
 export default async function TalkPage({ params }: PageProps<'/talks/[slug]'>) {
   const { slug } = await params;
-  const talk = await getTalkBySlug(slug);
-  const now = await getTimestamp();
+  const [talk, now] = await Promise.all([getTalkBySlug(slug), getTimestamp()]);
+  const featured =
+    slug === generativeUITalk.slug ? generativeUITalk : undefined;
+  const appearances = talk.appearances.map((appearance) => {
+    const stored = appearance.recording?.trim();
+    const fallback =
+      featured?.recording.appearance === appearance.slug
+        ? featured.recording.href
+        : null;
+    return {
+      ...appearance,
+      recording: stored === undefined || stored === '' ? fallback : stored,
+    };
+  });
+  const recording =
+    appearances.find(
+      (appearance) => appearance.slug === featured?.recording.appearance,
+    )?.recording ??
+    appearances.find((appearance) => appearance.recording !== null)
+      ?.recording ??
+    undefined;
+  const slides = talk.slides?.trim() ?? '';
+  const resources = [...(featured?.resources ?? [])];
+  if (slides !== '') {
+    resources.unshift({ href: slides, label: 'Slides' });
+  }
 
   return (
-    <Page>
-      <Page.Header lead={<TagCloud tags={talk.tags} />} meta="Talk">
-        {talk.title}
-      </Page.Header>
-      <Page.Body>
-        <MDXContent source={talk.abstract} />
-        <SessionAppearances appearances={talk.appearances} now={now} />
-      </Page.Body>
-    </Page>
+    <SessionDetail
+      appearances={<SessionAppearances appearances={appearances} now={now} />}
+      highlights={
+        featured === undefined
+          ? undefined
+          : { title: 'What you’ll see', items: featured.highlights }
+      }
+      kind="Talk"
+      primary={
+        recording === undefined
+          ? undefined
+          : { href: recording, label: 'Watch recording' }
+      }
+      resources={resources}
+      summary={featured?.summary}
+      tags={talk.tags}
+      title={talk.title}
+      visual={featured === undefined ? undefined : <GenerativeUITalkVisual />}
+    >
+      <MDXContent source={talk.abstract} />
+    </SessionDetail>
   );
 }

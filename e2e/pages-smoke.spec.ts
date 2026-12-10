@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('Page Smoke Tests', () => {
@@ -196,6 +197,72 @@ test.describe('Page Smoke Tests', () => {
       process.env.PORTFOLIO_TEST_BUILD !== '1',
       'Uses the conference in the local test database.',
     );
+
+    test('talk and workshop feature their resources and actual session dates', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => {
+        localStorage.setItem('theme', 'dark');
+      });
+
+      for (const detail of [
+        {
+          route: '/talks/ui-that-builds-itself',
+          action: 'Watch recording',
+          href: 'https://aiconference.nl/session/mcp-ui-and-the-future-of-interactive-conversations/',
+          highlight: 'What you’ll see',
+          date: 'March 12, 2026',
+        },
+        {
+          route: '/workshops/building-generative-ui-with-mcp-in-react',
+          action: 'Workshop code',
+          href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
+          highlight: 'What you’ll build',
+          date: 'March 11, 2026',
+        },
+      ]) {
+        await page.goto(detail.route);
+        const main = page.getByRole('main');
+        await expect(
+          main.getByRole('link', { name: detail.action, exact: true }),
+        ).toHaveAttribute('href', detail.href);
+        await main.getByRole('link', { name: detail.highlight }).click();
+        await expect(page).toHaveURL(/#highlights$/);
+        await expect(
+          main.getByRole('heading', { name: detail.highlight }),
+        ).toBeVisible();
+        await expect(
+          main
+            .getByRole('region', { name: 'Appearances' })
+            .getByText(detail.date),
+        ).toBeVisible();
+        const dimensions = await page.evaluate(() => ({
+          viewport: window.innerWidth,
+          page: document.documentElement.scrollWidth,
+        }));
+        expect(dimensions.page).toBe(dimensions.viewport);
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+              .analyze()
+          ).violations,
+        ).toEqual([]);
+      }
+
+      const screenshot = page.getByRole('img', {
+        name: /Conference Agenda Assistant/,
+      });
+      await screenshot.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          screenshot.evaluate((image) =>
+            image instanceof HTMLImageElement ? image.naturalWidth : 0,
+          ),
+        )
+        .toBeGreaterThan(0);
+    });
 
     for (const archive of ['talks', 'workshops']) {
       test(`links an appearance to its ${archive} archive and back`, async ({
