@@ -197,6 +197,54 @@ test.describe('Page Smoke Tests', () => {
       'Uses the conference in the local test database.',
     );
 
+    test('previews talks, workshops, and appearances from Speaking', async ({
+      page,
+    }) => {
+      await page.goto('/speaking');
+      const main = page.getByRole('main');
+
+      for (const [heading, archive, entry, slug] of [
+        [
+          'Talks & recordings',
+          'talks',
+          'UI That Builds Itself',
+          'ui-that-builds-itself',
+        ],
+        [
+          'Workshops',
+          'workshops',
+          'Building Generative UI with MCP in React',
+          'building-generative-ui-with-mcp-in-react',
+        ],
+        [
+          'Appearances',
+          'appearances',
+          'Dutch AI Conference 2026',
+          '2026-03-dutch-ai-conference',
+        ],
+      ]) {
+        const column = main.getByRole('region', { name: heading, exact: true });
+        await expect(
+          column.getByRole('link', { name: heading }),
+        ).toHaveAttribute('href', `/${archive}`);
+        await expect(column.getByRole('link', { name: entry })).toHaveAttribute(
+          'href',
+          `/${archive}/${slug}`,
+        );
+      }
+
+      const appearance = main.getByRole('link', {
+        name: /Dutch AI Conference/,
+      });
+      await expect(appearance.locator('time')).toHaveAttribute(
+        'datetime',
+        '2026-03-11',
+      );
+      await expect(appearance).toContainText('Amsterdam, Netherlands');
+      await appearance.click();
+      await expect(page).toHaveURL('/appearances/2026-03-dutch-ai-conference');
+    });
+
     for (const archive of ['talks', 'workshops']) {
       test(`links an appearance to its ${archive} archive and back`, async ({
         page,

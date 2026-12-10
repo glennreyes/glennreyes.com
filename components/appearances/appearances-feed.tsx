@@ -4,6 +4,7 @@ import { Calendar } from 'lucide-react';
 
 import type { FeedEvent } from '@/lib/events';
 
+import { groupFeedEventsByDate } from '@/lib/events';
 import { composePlaceByLocation } from '@/lib/place';
 
 import {
@@ -68,15 +69,7 @@ export function AppearancesFeed({
     );
   }
 
-  const byStartDate = events.toSorted(
-    (a, b) => Date.parse(a.startDate) - Date.parse(b.startDate),
-  );
-  const upcoming = byStartDate.filter(
-    (event) => Date.parse(event.startDate) > now,
-  );
-  const past = byStartDate
-    .filter((event) => Date.parse(event.startDate) <= now)
-    .toReversed();
+  const { upcoming, past } = groupFeedEventsByDate(events, now);
 
   return (
     <div className="not-prose grid gap-12">
