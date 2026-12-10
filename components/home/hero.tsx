@@ -24,7 +24,7 @@ export function Hero() {
           className="size-56 rounded-full object-cover lg:size-64"
           placeholder="blur"
           preload
-          quality={90}
+          quality={75}
           sizes="(min-width: 1024px) 256px, 224px"
           src={photo}
         />
