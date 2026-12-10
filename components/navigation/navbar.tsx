@@ -38,7 +38,7 @@ export function Navbar({ children, ...props }: NavbarProps) {
         <div
           className={cn(
             'pointer-events-auto relative mx-auto flex w-full items-center justify-between gap-2 rounded-full py-2 transition-[max-width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-            scrolled ? 'max-w-[1120px] px-5' : 'max-w-[1280px] px-0',
+            scrolled ? 'max-w-[1120px] px-3 sm:px-5' : 'max-w-[1280px] px-0',
           )}
         >
           <div

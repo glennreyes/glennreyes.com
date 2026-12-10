@@ -66,6 +66,22 @@
   --muted-foreground: light-dark(#525252, #a3a3a3);
   --border: light-dark(#e5e5e5, #262626);
 }
+html[data-chapter='freediving'],
+html[data-chapter='freediving'] [data-color-scheme] {
+  --background: light-dark(#f4f7f8, #04090d);
+  --foreground: light-dark(#07131a, #eef5f8);
+  --muted: light-dark(#e8eff2, #0d171f);
+  --muted-foreground: light-dark(#3b515d, #9ab0bc);
+  --border: light-dark(#d5e0e5, #1b2c38);
+}
+html[data-chapter='sport'],
+html[data-chapter='sport'] [data-color-scheme] {
+  --background: light-dark(#fafafa, #050505);
+  --foreground: light-dark(#0a0a0a, #fafafa);
+  --muted: light-dark(#f0f0ef, #141414);
+  --muted-foreground: light-dark(#4a4a4a, #a8a8a8);
+  --border: light-dark(#dfdfdd, #262626);
+}
 @utility container {
   width: 100%;
   max-width: var(--container-site);
@@ -143,7 +159,7 @@ header[data-scrolled='true'] .nav-glass ~ * {
     }
   }
   body {
-    @apply bg-background text-foreground font-sans antialiased;
+    @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
   }
   * {
     @apply border-border box-border;

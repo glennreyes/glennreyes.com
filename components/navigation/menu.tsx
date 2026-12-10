@@ -2,7 +2,7 @@
 
 import { ArrowLeft, Menu as MenuIcon } from 'lucide-react';
 import { usePathname } from 'next/navigation';
-import { useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import { buttonVariants } from '@/components/ui/button';
 import { Link } from '@/components/ui/link/link';
@@ -41,11 +41,19 @@ const chapterNavigation: Record<Chapter, ChapterLink[]> = {
     ...(personalChaptersPublished
       ? [
           { href: '#gallery', label: 'Gallery' },
+          { href: '#log', label: 'Dive log' },
+          { href: '#breath', label: 'One breath' },
           { href: '#unitydive', label: 'Unitydive' },
         ]
       : []),
   ],
-  sport: [chapterLinks.sport],
+  sport: personalChaptersPublished
+    ? [
+        { href: '/sport', label: 'Overview' },
+        { href: '/sport/running', label: 'Running' },
+        { href: '/sport/hyrox', label: 'HYROX' },
+      ]
+    : [chapterLinks.sport],
 };
 
 const chapters: Chapter[] = ['tech', 'freediving', 'sport'];
@@ -68,7 +76,9 @@ function getCurrent(
     return 'page';
   }
   const ancestor =
-    (href.startsWith('/') && pathname.startsWith(href + '/')) ||
+    (href.startsWith('/') &&
+      href !== '/sport' &&
+      pathname.startsWith(href + '/')) ||
     (href === '/speaking' &&
       ['/talks', '/workshops', '/appearances'].some(
         (path) => pathname === path || pathname.startsWith(path + '/'),
@@ -274,6 +284,10 @@ export function Menu() {
     setPending(null);
   }
   const chapter = getChapter(pathname);
+
+  useEffect(() => {
+    document.documentElement.dataset.chapter = chapter;
+  }, [chapter]);
   const primary = chapterNavigation[chapter];
   const home = chapterLinks[chapter].href;
   const mobilePrimary = [
