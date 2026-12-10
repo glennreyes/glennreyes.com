@@ -1,11 +1,11 @@
 ---
-title: Building ConsentFile
+title: From QR Scan to Sealed PDF
 description: How I built a consent workflow with Codex, from account-free QR invitations to resumable forms and signed PDF records.
 publishedAt: 2026-12-09
 lead: I used a coding agent to build a consent system around a short handoff and a durable record of what someone signed.
 ---
 
-ConsentFile starts with a QR code. A client scans it, reviews a form, and signs on their phone. Staff get a record of what was signed, tied to the appointment and the version of the form. I first built it for [AGUILA Tattoo](/posts/building-aguila-tattoo).
+An appointment consent flow sounds simple on paper: a client scans a QR code, reviews a form, and signs on their phone, while staff get a durable record tied to the appointment and the exact form version. I first built this architecture for [AGUILA Tattoo](/posts/building-aguila-tattoo), and it's now becoming a standalone product called **ConsentFile**.
 
 ## Building it with a coding agent
 
@@ -18,7 +18,7 @@ One requirement sounded small. A client should be able to scan the QR code on a 
 The staff dashboard and mobile form share a **Next.js App Router** app built with React, TypeScript, and Tailwind CSS. It runs on Vercel, with Neon PostgreSQL accessed through `pg`. NextAuth handles Google sign-in for staff, and each staff API operation checks access on the server. The client gets an invitation scoped to one appointment.
 
 <Image
-  src="/images/building-consentfile/studio-handoff.webp"
+  src="/images/from-qr-scan-to-sealed-pdf/studio-handoff.webp"
   width={1280}
   height={720}
   alt="Illustrated staff view of a sample appointment awaiting signature, beside a QR code that opens the client form on a phone"
@@ -41,7 +41,7 @@ The form runs in German and English. Switching languages keeps the draft intact,
 The data model has a reusable profile, an appointment, and a signed snapshot. A return visit can start with previous answers after the client agrees to digital processing for the new appointment. They review the answers and sign again. The resulting snapshot records the exact answers, language, document version, and individual permissions for that appointment.
 
 <Image
-  src="/images/building-consentfile/review-and-sign.webp"
+  src="/images/from-qr-scan-to-sealed-pdf/review-and-sign.webp"
   width={1280}
   height={720}
   alt="Illustration of the mobile consent form with an inline review, a confirmation checkbox, and drawn and typed signature options"
@@ -79,4 +79,4 @@ The PostgreSQL suite uses independent connections and deliberately drops one aft
 
 Those are the checks that made this practical to build with an agent. I could ask Codex to reproduce a browser failure or a partial database write, then review the fix against something repeatable. A finished-looking form was easy to show early. The tests made it possible to review the behavior behind it.
 
-I'd like to make ConsentFile available beyond the first studio. My intended setup is one installation per organization, with its own sign-in, database access, and encryption keys. The software can be shared while each organization controls its own records.
+This architecture is what I'm turning into **ConsentFile** (`consentfile.com`) so other studios and organizations can run it too. My intended setup is one installation per organization, with its own sign-in, database access, and encryption keys. The software can be shared while each organization controls its own records.

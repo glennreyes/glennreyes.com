@@ -59,7 +59,7 @@ export const projects = [
     slug: 'consentfile',
     title: 'ConsentFile',
     description: 'QR invitations, mobile consent, and signed PDFs.',
-    href: '/posts/building-consentfile',
+    href: '/posts/from-qr-scan-to-sealed-pdf',
     action: 'Read the write-up',
   },
   {
