@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 
 import { formatISO } from 'date-fns';
-import { ArrowLeft } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 import { PostFooter } from '@/components/posts/post-footer';
 import { DateDisplay } from '@/components/ui/elements/date-display';
-import { IconButton } from '@/components/ui/elements/icon-button';
 import { Article } from '@/components/ui/layout/article';
 import { name, origin } from '@/lib/constants';
 import { getAllPublishedPosts, getPostBySlug } from '@/lib/posts';
@@ -55,24 +53,11 @@ export default async function PostPage(props: PageProps<'/posts/[slug]'>) {
   }
 
   return (
-    <Article
-      back={
-        <IconButton
-          aria-label="Back To Posts"
-          as="link"
-          href="/posts"
-          icon={ArrowLeft}
-        />
-      }
-    >
+    <Article>
       <Article.Header
+        back={{ href: '/posts', label: 'Posts' }}
         lead={post.frontmatter.lead}
-        meta={
-          <DateDisplay
-            className="text-gray-600 dark:text-gray-400"
-            value={post.frontmatter.publishedAt}
-          />
-        }
+        meta={<DateDisplay value={post.frontmatter.publishedAt} />}
       >
         {post.frontmatter.title}
       </Article.Header>
