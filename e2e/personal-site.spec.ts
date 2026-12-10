@@ -144,8 +144,9 @@ test('dark themes retain accessible contrast', async ({ page }) => {
 test('project hover fills the card', async ({ page }) => {
   await page.goto('/');
   const card = page
-    .getByRole('main')
-    .getByRole('link', { name: /Tuner Sound/ });
+    .getByRole('region', { name: 'Selected projects' })
+    .getByRole('link')
+    .filter({ has: page.getByRole('heading', { name: 'AGUILA Tattoo' }) });
   await expect(card.locator('svg')).toHaveAttribute('aria-hidden', 'true');
   const resting = await card.evaluate(
     (element) => getComputedStyle(element).backgroundColor,
@@ -167,9 +168,7 @@ function cardBounds(cards: Locator) {
   );
 }
 
-test('homepage cards align across breakpoints and share the surface radius', async ({
-  page,
-}) => {
+test('homepage cards align across breakpoints', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
 
@@ -181,7 +180,10 @@ test('homepage cards align across breakpoints and share the surface radius', asy
   const projectLinks = projects.getByRole('link');
   const sectionLinks = sections.getByRole('link');
 
-  await expect(projectLinks).toHaveCount(3);
+  await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
+    'AGUILA Tattoo',
+    'Generative UI with MCP',
+  ]);
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
@@ -190,7 +192,6 @@ test('homepage cards align across breakpoints and share the surface radius', asy
       'Generative UI with MCP',
       'https://github.com/glennreyes/generative-ui-mcp-workshop',
     ],
-    [projects, 'Tuner', '/posts/tuner'],
     [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
     [sections, 'Writing', '/posts'],
     [sections, 'Speaking', '/speaking'],
@@ -214,12 +215,11 @@ test('homepage cards align across breakpoints and share the surface radius', asy
     throw new Error('Selected projects is missing its heading or cards');
   }
   expect(heading.y + heading.height).toBeLessThan(firstProject.y);
-  expect(projectRow.map(({ x, width }) => ({ x, width }))).toEqual(
-    sectionRow.map(({ x, width }) => ({ x, width })),
-  );
+  expect(new Set(projectRow.map(({ x }) => x)).size).toBe(2);
+  expect(new Set(sectionRow.map(({ x }) => x)).size).toBe(3);
   for (const row of [projectRow, sectionRow]) {
-    expect(new Set(row.map(({ x }) => x)).size).toBe(3);
     expect(new Set(row.map(({ y }) => y)).size).toBe(1);
+    expect(new Set(row.map(({ width }) => Math.round(width))).size).toBe(1);
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
@@ -227,14 +227,59 @@ test('homepage cards align across breakpoints and share the surface radius', asy
     cardBounds(projectLinks),
     cardBounds(sectionLinks),
   ]);
-  for (const [first, second, third] of mobileRows) {
-    if (first === undefined || second === undefined || third === undefined) {
-      throw new Error('Mobile homepage cards are missing');
+  for (const row of mobileRows) {
+    expect(new Set(row.map(({ x }) => x)).size).toBe(1);
+    let previousBottom = 0;
+    for (const { y, height } of row) {
+      expect(y).toBeGreaterThan(previousBottom);
+      previousBottom = y + height;
     }
-    expect(new Set([first.x, second.x, third.x]).size).toBe(1);
-    expect(second.y).toBeGreaterThan(first.y + first.height);
-    expect(third.y).toBeGreaterThan(second.y + second.height);
   }
+});
+
+test('projects and speaking use the landing page cards with images', async ({
+  page,
+}) => {
+  for (const [route, headings, destinations] of [
+    [
+      '/projects',
+      ['AGUILA Tattoo', 'Generative UI with MCP'],
+      [
+        '/posts/building-aguila-tattoo',
+        'https://github.com/glennreyes/generative-ui-mcp-workshop',
+      ],
+    ],
+    [
+      '/speaking',
+      ['Talks & recordings', 'Workshops', 'Appearances'],
+      ['/talks', '/workshops', '/appearances'],
+    ],
+  ] as const) {
+    await page.goto(route);
+    const cards = page.getByRole('main').getByRole('list').getByRole('link');
+    await expect(cards.getByRole('heading')).toHaveText([...headings]);
+
+    for (const [index, href] of destinations.entries()) {
+      const card = cards.nth(index);
+      const image = card.getByRole('img');
+      await expect(card).toHaveAttribute('href', href);
+      await expect(card).toHaveCSS('border-radius', surfaceRadius);
+      await image.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          image.evaluate(
+            (element) =>
+              element instanceof HTMLImageElement && element.naturalWidth > 0,
+          ),
+        )
+        .toBe(true);
+    }
+  }
+
+  await page.goto('/posts/tuner');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Building a Tuner with Tone.js and React',
+  );
 });
 
 test('homepage footer keeps the contact invitation', async ({ page }) => {

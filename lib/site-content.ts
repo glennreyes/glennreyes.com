@@ -285,24 +285,25 @@ export const nowSnapshot: readonly NowItem[] = [
 
 export const projects = [
   {
-    slug: 'generative-ui',
-    title: 'Generative UI with MCP',
-    description: 'React, MCP, and interfaces inside conversations.',
-    href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
-    action: 'View on GitHub',
-  },
-  {
-    slug: 'tuner',
-    title: 'Tuner',
-    description: 'Sound, made visible in the browser.',
-    href: '/posts/tuner',
-    action: 'Read the write-up',
-  },
-  {
     slug: 'aguila',
     title: 'AGUILA Tattoo',
     description: 'A digital home for a tattoo studio.',
     href: '/posts/building-aguila-tattoo',
     action: 'Read the build story',
+    image: {
+      src: '/images/building-aguila-tattoo/hero.webp',
+      alt: 'AGUILA Tattoo homepage with a consultation link over a monochrome tattoo video',
+    },
+  },
+  {
+    slug: 'generative-ui',
+    title: 'Generative UI with MCP',
+    description: 'React, MCP, and interfaces inside conversations.',
+    href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
+    action: 'View on GitHub',
+    image: {
+      src: '/images/projects/generative-ui-mcp.webp',
+      alt: 'Conference agenda assistant showing three AI workshops at React Alicante',
+    },
   },
 ];
