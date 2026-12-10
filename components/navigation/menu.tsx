@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowLeft, Menu as MenuIcon } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 import { useLayoutEffect, useRef, useState } from 'react';
 
@@ -265,6 +265,23 @@ interface PendingNavigation {
   href: string;
 }
 
+function MenuIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+    >
+      <line x1="4" x2="20" y1="9" y2="9" />
+      <line x1="10" x2="20" y1="15" y2="15" />
+    </svg>
+  );
+}
+
 export function Menu() {
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState<PendingNavigation | null>(null);
@@ -327,15 +344,18 @@ export function Menu() {
           <SheetTrigger
             aria-expanded={open}
             aria-label="Open Menu"
-            className={buttonVariants({
-              size: 'icon',
-              variant: 'ghost',
-              className: 'rounded-full',
-            })}
+            className={cn(
+              buttonVariants({ size: 'icon', variant: 'ghost' }),
+              'relative isolate rounded-full',
+            )}
           >
-            <MenuIcon aria-hidden="true" />
+            <span
+              aria-hidden="true"
+              className="nav-menu-glass pointer-events-none absolute inset-0 -z-10 rounded-full transition-opacity duration-200 motion-reduce:transition-none"
+            />
+            <MenuIcon />
           </SheetTrigger>
-          <SheetContent className="overflow-y-auto p-6 pt-20">
+          <SheetContent className="overflow-y-auto py-6 pt-20 pr-6 pl-14">
             <SheetTitle className="sr-only">
               {chapterLinks[chapter].label}
             </SheetTitle>
