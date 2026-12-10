@@ -69,10 +69,7 @@ export default function RootPage() {
         </h2>
         <HomeCards headingLevel="h3" items={projects} />
       </section>
-      <section
-        aria-label="Writing, speaking and teaching"
-        className="border-t pt-6"
-      >
+      <section aria-label="Writing, speaking and teaching" className="pt-6">
         <HomeCards headingLevel="h2" items={sections} />
       </section>
     </Page>
