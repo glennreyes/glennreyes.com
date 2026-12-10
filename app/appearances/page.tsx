@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 import { AppearancesFeed } from '@/components/appearances/appearances-feed';
 import { Page } from '@/components/ui/layout/page';
-import { getAllEvents, mapEventsToFeed } from '@/lib/events';
+import { getAllEvents, toFeedEvent } from '@/lib/events';
 import { getTimestamp } from '@/lib/time';
 
 export const metadata: Metadata = {
@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 
 async function AppearancesPage() {
   const allEvents = await getAllEvents();
-  const events = mapEventsToFeed(allEvents);
+  const events = allEvents.map(toFeedEvent);
   const now = await getTimestamp();
 
   return (

@@ -1,11 +1,10 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
-import { cloneElement, isValidElement } from 'react';
-
 import { cn } from '@/lib/utils';
 
 import { DateDisplay } from '../elements/date-display';
 import { Link } from '../link/link';
+import { Slot } from '../slot';
 import { H3 } from '../typography/h3';
 
 interface CardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'className'> {
@@ -14,24 +13,13 @@ interface CardProps extends Omit<ComponentPropsWithoutRef<'div'>, 'className'> {
 
 function Card({ asChild, ...props }: CardProps) {
   const classes =
-    'relative overflow-hidden rounded-3xl border border-neutral-300/25 p-6 dark:border-neutral-500/25';
+    'relative overflow-hidden rounded-xl border border-neutral-300/25 p-6 dark:border-neutral-500/25';
 
-  if (!asChild) {
-    return <div className={classes} {...props} />;
+  if (asChild) {
+    return <Slot className={classes} {...props} />;
   }
 
-  const { children, ...rest } = props;
-
-  if (
-    !isValidElement<Record<string, unknown> & { className?: string }>(children)
-  ) {
-    return null;
-  }
-
-  return cloneElement(children, {
-    ...rest,
-    className: cn(classes, children.props.className),
-  });
+  return <div className={classes} {...props} />;
 }
 
 interface CardBodyProps extends Omit<

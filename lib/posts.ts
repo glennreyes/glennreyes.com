@@ -1,84 +1,75 @@
-import type React from 'react';
+import type { ReactElement } from 'react';
 
-import { allPosts as allPostsFromCollections } from 'content-collections';
-import { compareDesc } from 'date-fns';
-import { compileMDX } from 'next-mdx-remote/rsc';
+import { allPosts } from 'content-collections';
 
-import { components } from './mdx/components';
-import { mdxRemoteOptions } from './mdx/read-mdx-file';
+import { compileMdx } from './mdx/compile';
 
 export interface PostFrontmatter {
   description: string;
-  draft?: boolean;
+  draft: boolean;
   lead?: string;
   publishedAt: string;
   title: string;
 }
 
-export interface Post {
-  content: React.ReactElement;
+/** Post metadata without the compiled body. Cheap to list. */
+export interface PostSummary {
   frontmatter: PostFrontmatter;
   slug: string;
 }
 
-interface GetPostBySlugOptions {
-  includeFuture?: boolean;
+export interface Post extends PostSummary {
+  content: ReactElement;
 }
 
-export const getAllPosts = async (): Promise<Post[]> => {
-  const posts = allPostsFromCollections;
-  const allPosts = await Promise.all(
-    posts.map(async (post) => {
-      const content = await compileMDX({
-        components,
-        options: mdxRemoteOptions,
-        source: post.body,
-      });
+interface GetPostBySlugOptions {
+  /** Also return drafts and posts scheduled for the future (preview route). */
+  includeUnpublished?: boolean;
+}
 
-      return {
-        content: content.content,
-        frontmatter: {
-          description: post.description,
-          draft: post.draft,
-          lead: post.lead,
-          publishedAt: post.publishedAt,
-          title: post.title,
-        },
-        slug: post.slug,
-      };
-    }),
-  );
-
+/** Every post, newest first, including drafts and scheduled posts. */
+export function getAllPosts(): PostSummary[] {
   return allPosts
-    .filter((post) => !!post.frontmatter.publishedAt)
-    .sort((a, b) =>
-      compareDesc(
-        new Date(a.frontmatter.publishedAt),
-        new Date(b.frontmatter.publishedAt),
-      ),
+    .map(({ description, draft, lead, publishedAt, slug, title }) => ({
+      frontmatter: { description, draft, lead, publishedAt, title },
+      slug,
+    }))
+    .sort(
+      (a, b) =>
+        new Date(b.frontmatter.publishedAt).getTime() -
+        new Date(a.frontmatter.publishedAt).getTime(),
     );
-};
+}
 
-export const getAllPublishedPosts = async (): Promise<Post[]> => {
+/**
+ * Posts that are live on the site, newest first. Cached, because reading the
+ * clock during a prerender is only allowed inside a cache scope.
+ */
+export async function getAllPublishedPosts(): Promise<PostSummary[]> {
   'use cache';
 
-  const allPosts = await getAllPosts();
   const now = Date.now();
 
-  return allPosts.filter((post) => {
-    const publishedDate = new Date(post.frontmatter.publishedAt);
+  return getAllPosts().filter(
+    ({ frontmatter }) =>
+      !frontmatter.draft && new Date(frontmatter.publishedAt).getTime() <= now,
+  );
+}
 
-    return post.frontmatter.draft !== true && publishedDate.getTime() <= now;
-  });
-};
-
+/** One post with its MDX body compiled. Only this post is compiled. */
 export async function getPostBySlug(
   slug: string,
-  options: GetPostBySlugOptions = {},
+  { includeUnpublished = false }: GetPostBySlugOptions = {},
 ): Promise<Post | undefined> {
-  const posts = options.includeFuture
-    ? await getAllPosts()
+  const posts = includeUnpublished
+    ? getAllPosts()
     : await getAllPublishedPosts();
+  const summary = posts.find((post) => post.slug === slug);
+  const entry = allPosts.find((post) => post.slug === slug);
 
-  return posts.find((post) => post.slug === slug);
+  if (summary === undefined || entry === undefined) {
+    return undefined;
+  }
+
+  return { ...summary, content: await compileMdx(entry.body) };
 }

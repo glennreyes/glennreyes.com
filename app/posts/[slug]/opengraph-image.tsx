@@ -1,89 +1,58 @@
-import { ImageResponse } from 'next/og';
-import { z } from 'zod';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 
-import type { RouteContext } from '@/types/next';
+import { ImageResponse } from 'next/og';
 
 import { origin } from '@/lib/constants';
+import { getAllPublishedPosts } from '@/lib/posts';
 
 export const size = { height: 1080, width: 1920 };
 
-const errorSchema = z.object({ error: z.string() });
-const successSchema = z.object({
-  publishedAt: z.string(),
-  title: z.string(),
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  dateStyle: 'long',
+  timeZone: 'UTC',
 });
-const OpengraphImage = async (props: RouteContext<'/posts/[slug]/meta'>) => {
+
+async function loadPostImageData(slug: string) {
   try {
-    const params: Awaited<RouteContext<'/posts/[slug]/meta'>['params']> =
-      await props.params;
-    const res = await fetch(`${origin}/posts/${params.slug}/meta`);
+    const posts = await getAllPublishedPosts();
+    const post = posts.find((candidate) => candidate.slug === slug);
 
-    if (!res.ok) {
-      throw new Error(`Failed to fetch meta data: ${res.status}`);
+    if (post === undefined) {
+      return undefined;
     }
 
-    const rawData: unknown = await res.json();
-    const errorResult = errorSchema.safeParse(rawData);
-
-    if (errorResult.success) {
-      throw new Error(errorResult.data.error);
-    }
-
-    const { publishedAt, title } = successSchema.parse(rawData);
-    // Load Geist fonts in WOFF format (supported by @vercel/og)
-    const geistSans500Response = await fetch(
-      new URL(
-        '../../../node_modules/@fontsource/geist/files/geist-latin-500-normal.woff',
-        import.meta.url,
+    // Literal paths so output file tracing bundles the fonts.
+    const [geist400, geist500] = await Promise.all([
+      readFile(
+        join(
+          process.cwd(),
+          'node_modules/@fontsource/geist/files/geist-latin-400-normal.woff',
+        ),
       ),
-    );
-    const geistSans500 = await geistSans500Response.arrayBuffer();
-    const geistSans400Response = await fetch(
-      new URL(
-        '../../../node_modules/@fontsource/geist/files/geist-latin-400-normal.woff',
-        import.meta.url,
+      readFile(
+        join(
+          process.cwd(),
+          'node_modules/@fontsource/geist/files/geist-latin-500-normal.woff',
+        ),
       ),
-    );
-    const geistSans400 = await geistSans400Response.arrayBuffer();
+    ]);
 
-    if (!title) {
-      return new ImageResponse(
-        <div
-          style={{ backgroundImage: `url(${origin}/opengraph-image.png)` }}
-          tw="h-full w-full"
-        />,
-        size,
-      );
-    }
-
-    return new ImageResponse(
-      <div
-        style={{ backgroundImage: `url(${origin}/images/og-content.png)` }}
-        tw="bg-neutral-900 flex flex-col h-full w-full px-48 pt-40 pb-80"
-      >
-        <time tw="text-8xl text-neutral-500">{publishedAt}</time>
-        <h1 tw="text-8xl font-medium text-neutral-50 pt-6">{title}</h1>
-      </div>,
-      {
-        fonts: [
-          {
-            data: geistSans400,
-            name: 'Geist',
-            weight: 400,
-          },
-          {
-            data: geistSans500,
-            name: 'Geist',
-            weight: 500,
-          },
-        ],
-        ...size,
-      },
-    );
+    return { geist400, geist500, ...post.frontmatter };
   } catch (error) {
     console.error('Error generating OpenGraph image:', error);
 
-    // Fallback to default OpenGraph image
+    return undefined;
+  }
+}
+
+export default async function OpengraphImage({
+  params,
+}: PageProps<'/posts/[slug]'>) {
+  const { slug } = await params;
+  const data = await loadPostImageData(slug);
+
+  if (data === undefined) {
     return new ImageResponse(
       <div
         style={{ backgroundImage: `url(${origin}/opengraph-image.png)` }}
@@ -92,6 +61,23 @@ const OpengraphImage = async (props: RouteContext<'/posts/[slug]/meta'>) => {
       size,
     );
   }
-};
 
-export default OpengraphImage;
+  return new ImageResponse(
+    <div
+      style={{ backgroundImage: `url(${origin}/images/og-content.png)` }}
+      tw="bg-neutral-900 flex flex-col h-full w-full px-48 pt-40 pb-80"
+    >
+      <time tw="text-8xl text-neutral-500">
+        {dateFormat.format(new Date(data.publishedAt))}
+      </time>
+      <h1 tw="text-8xl font-medium text-neutral-50 pt-6">{data.title}</h1>
+    </div>,
+    {
+      fonts: [
+        { data: data.geist400, name: 'Geist', weight: 400 },
+        { data: data.geist500, name: 'Geist', weight: 500 },
+      ],
+      ...size,
+    },
+  );
+}

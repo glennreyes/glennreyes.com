@@ -1,11 +1,10 @@
-'use client';
-
 import type { ReactNode } from 'react';
 
 import { Calendar } from 'lucide-react';
 
 import type { FeedEvent } from '@/lib/events';
 
+import { groupFeedEventsByDate } from '@/lib/events';
 import { composePlaceByLocation } from '@/lib/place';
 
 import {
@@ -23,38 +22,37 @@ interface AppearancesFeedProps {
   now: number;
 }
 
+interface EventFeedProps {
+  events: FeedEvent[];
+  title: string;
+}
+
+function EventFeed({ events, title }: EventFeedProps) {
+  if (events.length === 0) {
+    return null;
+  }
+
+  return (
+    <Feed title={title}>
+      {events.map((event) => (
+        <FeedItem
+          date={new Date(event.startDate)}
+          description={composePlaceByLocation(event.location)}
+          key={event.slug}
+          link={`/appearances/${event.slug}`}
+          title={event.name}
+        />
+      ))}
+    </Feed>
+  );
+}
+
+/** Splits events into upcoming (soonest first) and past (latest first). */
 export function AppearancesFeed({
   children,
   events,
   now,
 }: AppearancesFeedProps) {
-  const { past, upcoming } = (() => {
-    const parsed = events.map((event) => {
-      const startDateObject = new Date(event.startDate);
-
-      return {
-        ...event,
-        startDateObject,
-        startDateTimestamp: startDateObject.getTime(),
-      };
-    });
-    const upcomingEvents = parsed
-      .filter((event) => event.startDateTimestamp > now)
-      .sort(
-        (first, second) => first.startDateTimestamp - second.startDateTimestamp,
-      );
-    const pastEvents = parsed
-      .filter((event) => event.startDateTimestamp <= now)
-      .sort(
-        (first, second) => second.startDateTimestamp - first.startDateTimestamp,
-      );
-
-    return {
-      past: pastEvents,
-      upcoming: upcomingEvents,
-    };
-  })();
-
   if (events.length === 0) {
     return (
       <Empty>
@@ -71,42 +69,12 @@ export function AppearancesFeed({
     );
   }
 
+  const { upcoming, past } = groupFeedEventsByDate(events, now);
+
   return (
     <div className="not-prose grid gap-12">
-      {upcoming.length > 0 ? (
-        <Feed title="Upcoming">
-          {upcoming.map((event) => (
-            <FeedItem
-              date={event.startDateObject}
-              description={composePlaceByLocation({
-                city: event.location.city,
-                country: event.location.country,
-                state: event.location.state,
-              })}
-              key={event.slug}
-              link={`/appearances/${event.slug}`}
-              title={event.name}
-            />
-          ))}
-        </Feed>
-      ) : null}
-      {past.length > 0 ? (
-        <Feed title="Past">
-          {past.map((event) => (
-            <FeedItem
-              date={event.startDateObject}
-              description={composePlaceByLocation({
-                city: event.location.city,
-                country: event.location.country,
-                state: event.location.state,
-              })}
-              key={event.slug}
-              link={`/appearances/${event.slug}`}
-              title={event.name}
-            />
-          ))}
-        </Feed>
-      ) : null}
+      <EventFeed events={upcoming} title="Upcoming" />
+      <EventFeed events={past} title="Past" />
       {children}
     </div>
   );

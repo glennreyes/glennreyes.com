@@ -1,7 +1,14 @@
-import React from 'react';
+import type { PostSummary } from '@/lib/posts';
 
+import {
+  description as siteDescription,
+  name as siteName,
+  origin as siteOrigin,
+  personalChaptersPublished,
+} from '@/lib/constants';
 import { getAllEvents } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
+import { nowSnapshot } from '@/lib/site-content';
 import { getAllTalks } from '@/lib/talks';
 import { getAllWorkshops } from '@/lib/workshops';
 
@@ -34,17 +41,6 @@ interface MCPResponse {
 }
 
 // Types for searchable content
-interface SearchablePost {
-  frontmatter: {
-    title: string;
-    description: string;
-    lead?: string;
-    publishedAt: string;
-  };
-  slug: string;
-  content: React.ReactElement;
-}
-
 interface SearchableTalk {
   title: string;
   abstract: string;
@@ -78,7 +74,7 @@ interface SearchableEvent {
 
 // Union type for all searchable content
 type SearchableContent =
-  SearchablePost | SearchableTalk | SearchableWorkshop | SearchableEvent;
+  PostSummary | SearchableTalk | SearchableWorkshop | SearchableEvent;
 
 export interface MCPDataSources {
   getAllEvents: () => PromiseLike<Awaited<ReturnType<typeof getAllEvents>>>;
@@ -98,6 +94,15 @@ const defaultDataSources: MCPDataSources = {
   getAllWorkshops,
 };
 const MCP_TOOLS: MCPToolDefinition[] = [
+  {
+    description:
+      'Get a whole-person overview of Glenn Reyes across Tech, Freediving, and Running & fitness',
+    inputSchema: {
+      properties: {},
+      type: 'object',
+    },
+    name: 'get_profile_snapshot',
+  },
   {
     description: 'Get all blog posts with their metadata',
     inputSchema: {
@@ -294,6 +299,26 @@ export async function handleToolCall(
 ): Promise<MCPResponse> {
   try {
     switch (toolName) {
+      case 'get_profile_snapshot': {
+        const snapshot = [
+          {
+            name: siteName,
+            location: 'Vienna, Austria',
+            bio: siteDescription,
+            primaryChapter: 'tech',
+            personalChaptersPublished,
+            chapters: nowSnapshot.map((item) => ({
+              chapter: item.chapter,
+              focus: item.title,
+              detail: item.detail,
+              url: `${siteOrigin}${item.href}`,
+            })),
+          },
+        ];
+
+        return createInteractiveTable(snapshot, 'Glenn Reyes Profile Snapshot');
+      }
+
       case 'get_all_posts': {
         const posts = await dataSources.getAllPublishedPosts();
 
@@ -394,30 +419,40 @@ export async function handleToolCall(
           );
         };
 
-        if (contentType === 'all' || contentType === 'posts') {
-          const posts = await dataSources.getAllPublishedPosts();
-          const matchingPosts = posts.filter(matchesEntry);
+        const includePosts = contentType === 'all' || contentType === 'posts';
+        const includeTalks = contentType === 'all' || contentType === 'talks';
+        const includeWorkshops =
+          contentType === 'all' || contentType === 'workshops';
 
+        const [posts, talks, workshops] = await Promise.all([
+          includePosts
+            ? dataSources.getAllPublishedPosts()
+            : Promise.resolve([]),
+          includeTalks ? dataSources.getAllTalks() : Promise.resolve([]),
+          includeWorkshops
+            ? dataSources.getAllWorkshops()
+            : Promise.resolve([]),
+        ]);
+
+        if (includePosts) {
           results.push(
-            ...matchingPosts.map((post) => ({ type: 'post', ...post })),
+            ...posts
+              .filter(matchesEntry)
+              .map((post) => ({ type: 'post', ...post })),
           );
         }
 
-        if (contentType === 'all' || contentType === 'talks') {
-          const talks = await dataSources.getAllTalks();
-          const matchingTalks = talks.filter(matchesEntry);
-
+        if (includeTalks) {
           results.push(
-            ...matchingTalks.map((talk) => ({ type: 'talk', ...talk })),
+            ...talks
+              .filter(matchesEntry)
+              .map((talk) => ({ type: 'talk', ...talk })),
           );
         }
 
-        if (contentType === 'all' || contentType === 'workshops') {
-          const workshops = await dataSources.getAllWorkshops();
-          const matchingWorkshops = workshops.filter(matchesEntry);
-
+        if (includeWorkshops) {
           results.push(
-            ...matchingWorkshops.map((workshop) => ({
+            ...workshops.filter(matchesEntry).map((workshop) => ({
               type: 'workshop',
               ...workshop,
             })),

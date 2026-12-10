@@ -1,8 +1,8 @@
 import type { ComponentPropsWithoutRef } from 'react';
 
-import { cloneElement, isValidElement } from 'react';
-
 import { cn } from '@/lib/utils';
+
+import { Slot } from '../slot';
 
 interface ContainerProps extends ComponentPropsWithoutRef<'div'> {
   asChild?: boolean;
@@ -11,20 +11,9 @@ interface ContainerProps extends ComponentPropsWithoutRef<'div'> {
 export function Container({ asChild, className, ...props }: ContainerProps) {
   const classes = cn('container', className);
 
-  if (!asChild) {
-    return <div className={classes} {...props} />;
+  if (asChild) {
+    return <Slot className={classes} {...props} />;
   }
 
-  const { children, ...rest } = props;
-
-  if (
-    !isValidElement<Record<string, unknown> & { className?: string }>(children)
-  ) {
-    return null;
-  }
-
-  return cloneElement(children, {
-    ...rest,
-    className: cn(classes, children.props.className),
-  });
+  return <div className={classes} {...props} />;
 }

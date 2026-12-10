@@ -1,6 +1,7 @@
-import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 
+import { withAppearanceRecording } from '@/lib/appearance-history';
+import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
 
 const EVENT_URL_OVERRIDES: Record<string, string> = {
@@ -8,55 +9,47 @@ const EVENT_URL_OVERRIDES: Record<string, string> = {
     'https://www.meetup.com/reactjs-philippines/events/305645222',
 };
 
-type SimplifiedEvent = Awaited<ReturnType<typeof getAllEvents>>[number];
+async function fetchAllEvents() {
+  'use cache';
+  cacheForHours('events');
 
-export const getAllEvents = cache(
-  unstable_cache(
-    async () => {
-      const allEvents = await db.query.events.findMany({
-        columns: {
-          name: true,
-          slug: true,
-          startDate: true,
-        },
-        orderBy: (events, { desc }) => [desc(events.startDate)],
+  return db.query.events.findMany({
+    columns: {
+      name: true,
+      slug: true,
+      startDate: true,
+    },
+    orderBy: (events, { desc }) => [desc(events.startDate)],
+    with: {
+      appearances: {
+        columns: {},
         with: {
-          appearances: {
-            columns: {},
-            with: {
-              talk: {
-                columns: {
-                  title: true,
-                },
-              },
-              workshop: {
-                columns: {
-                  title: true,
-                },
-              },
+          talk: {
+            columns: {
+              title: true,
             },
           },
-          location: {
+          workshop: {
             columns: {
-              city: true,
-              country: true,
-              state: true,
+              title: true,
             },
           },
         },
-      });
-
-      return allEvents;
+      },
+      location: {
+        columns: {
+          city: true,
+          country: true,
+          state: true,
+        },
+      },
     },
-    ['all-events'],
-    {
-      revalidate: 86400, // 24 hours in seconds
-      tags: ['events'],
-    },
-  ),
-);
+  });
+}
 
-interface FeedEventSource {
+export const getAllEvents = cache(fetchAllEvents);
+
+export interface FeedEventSource {
   location: {
     city: string | null;
     country: string | null;
@@ -96,11 +89,27 @@ export function toFeedEvent(event: FeedEventSource): FeedEvent {
   };
 }
 
-export function mapEventsToFeed(events: SimplifiedEvent[]): FeedEvent[] {
-  return events.map(toFeedEvent);
+export function groupFeedEventsByDate<T extends FeedEvent>(
+  events: readonly T[],
+  now: number,
+) {
+  const byStartDate = events.toSorted(
+    (first, second) =>
+      Date.parse(first.startDate) - Date.parse(second.startDate),
+  );
+
+  return {
+    upcoming: byStartDate.filter((event) => Date.parse(event.startDate) > now),
+    past: byStartDate
+      .filter((event) => Date.parse(event.startDate) <= now)
+      .toReversed(),
+  };
 }
 
-export const getEventBySlug = cache(async (slug: string) => {
+async function fetchEventBySlug(slug: string) {
+  'use cache';
+  cacheForHours('events', `event-${slug}`);
+
   const event = await db.query.events.findFirst({
     where: (events, { eq }) => eq(events.slug, slug),
     with: {
@@ -149,14 +158,11 @@ export const getEventBySlug = cache(async (slug: string) => {
     throw new Error(`Event with slug "${slug}" not found`);
   }
 
-  const overrideUrl = EVENT_URL_OVERRIDES[event.slug];
+  return {
+    ...event,
+    appearances: event.appearances.map(withAppearanceRecording),
+    url: EVENT_URL_OVERRIDES[event.slug] ?? event.url,
+  };
+}
 
-  if (overrideUrl) {
-    return {
-      ...event,
-      url: overrideUrl,
-    };
-  }
-
-  return event;
-});
+export const getEventBySlug = cache(fetchEventBySlug);

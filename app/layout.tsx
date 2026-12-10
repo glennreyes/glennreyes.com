@@ -5,12 +5,12 @@ import '@/app/globals.css';
 import { Suspense } from 'react';
 
 import { Footer } from '@/components/footer/footer';
+import { IntentPaletteLoader } from '@/components/navigation/intent-palette-loader';
 import { Menu } from '@/components/navigation/menu';
 import { Navbar } from '@/components/navigation/navbar';
 import { Body } from '@/components/ui/layout/body';
 import { Html } from '@/components/ui/layout/html';
 import { Main } from '@/components/ui/layout/main';
-import { Toaster } from '@/components/ui/sonner';
 import { description, name, origin, x } from '@/lib/constants';
 
 import { Providers, SiteTelemetry } from './providers';
@@ -52,9 +52,14 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <Body>
         <Providers>
           <Navbar>
-            <Suspense fallback={<span className="min-h-11" />}>
-              <Menu />
-            </Suspense>
+            <div className="flex items-center gap-2">
+              <Suspense fallback={null}>
+                <IntentPaletteLoader />
+              </Suspense>
+              <Suspense fallback={<span className="min-h-11" />}>
+                <Menu />
+              </Suspense>
+            </div>
           </Navbar>
           <Main>
             <Suspense
@@ -67,7 +72,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
               {children}
             </Suspense>
           </Main>
-          <Toaster />
           <Footer />
         </Providers>
         <Suspense fallback={null}>

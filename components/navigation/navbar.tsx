@@ -2,27 +2,30 @@
 
 import type { ComponentPropsWithoutRef } from 'react';
 
-import {
-  LazyMotion,
-  domMax,
-  m,
-  useMotionValueEvent,
-  useReducedMotion,
-  useScroll,
-} from 'motion/react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
 import { SkipNavigationLink } from '@/components/ui/elements/skip-navigation-link';
 import { Container } from '@/components/ui/layout/container';
 import { Link } from '@/components/ui/link/link';
+import { cn } from '@/lib/utils';
+
 type NavbarProps = Omit<ComponentPropsWithoutRef<'header'>, 'className'>;
+
 export function Navbar({ children, ...props }: NavbarProps) {
   const [scrolled, setScrolled] = useState(false);
-  const { scrollY } = useScroll();
-  const reducedMotion = useReducedMotion();
 
-  useMotionValueEvent(scrollY, 'change', (position) => {
-    setScrolled(position > 24);
-  });
+  useEffect(() => {
+    function handleScroll() {
+      setScrolled(window.scrollY > 24);
+    }
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, []);
 
   return (
     <header
@@ -32,39 +35,28 @@ export function Navbar({ children, ...props }: NavbarProps) {
     >
       <Container>
         <SkipNavigationLink />
-        <LazyMotion features={domMax} strict>
-          <m.div
-            animate={{
-              maxWidth: scrolled ? 1120 : 1280,
-              paddingInline: scrolled ? 20 : 0,
-            }}
-            className="pointer-events-auto relative mx-auto flex w-full items-center justify-between gap-2 rounded-full py-2"
-            initial={false}
-            layout="position"
-            layoutRoot
-            transition={
-              reducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 260, damping: 30 }
-            }
+        <div
+          className={cn(
+            'pointer-events-auto relative mx-auto flex w-full items-center justify-between gap-2 rounded-full py-2 transition-[max-width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            scrolled ? 'max-w-[1200px] px-5' : 'max-w-[1280px] px-0',
+          )}
+        >
+          <div
+            aria-hidden="true"
+            className={cn(
+              'nav-glass pointer-events-none absolute inset-0 rounded-full transition-opacity duration-200 motion-reduce:transition-none',
+              scrolled ? 'opacity-100' : 'opacity-0',
+            )}
+          />
+          <Link
+            aria-label="Glenn Reyes, home"
+            className="relative inline-flex min-h-11 shrink-0 items-center rounded-full"
+            href="/"
           >
-            <m.div
-              aria-hidden="true"
-              animate={{ opacity: scrolled ? 1 : 0 }}
-              className="nav-glass pointer-events-none absolute inset-0 rounded-full"
-              initial={{ opacity: 0 }}
-              transition={{ duration: reducedMotion ? 0 : 0.2 }}
-            />
-            <Link
-              aria-label="Glenn Reyes, home"
-              className="relative inline-flex min-h-11 shrink-0 items-center rounded-full"
-              href="/"
-            >
-              Glenn Reyes
-            </Link>
-            <div className="relative">{children}</div>
-          </m.div>
-        </LazyMotion>
+            Glenn Reyes
+          </Link>
+          <div className="relative">{children}</div>
+        </div>
       </Container>
     </header>
   );

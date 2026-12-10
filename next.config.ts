@@ -32,8 +32,15 @@ const nextConfig: NextConfig = {
       : '.next',
   allowedDevOrigins: ['127.0.0.1'],
   cacheComponents: true,
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'date-fns'],
+  },
   partialPrefetching: true,
-  images: { qualities: [75, 90] },
+  images: {
+    formats: ['image/avif', 'image/webp'],
+    minimumCacheTTL: 31536000,
+    qualities: [75, 90],
+  },
   env: {
     NEXT_PUBLIC_BUILD_YEAR: buildYear,
   },

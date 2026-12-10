@@ -1,4 +1,5 @@
-import type { ComponentPropsWithoutRef } from 'react';
+import type { LucideIcon } from 'lucide-react';
+import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
 import { formatISO } from 'date-fns';
 import { Calendar, Clock, ExternalLink, Presentation, Tv } from 'lucide-react';
@@ -34,13 +35,80 @@ function EventAppearances(props: EventAppearancesProps) {
   return <section className="grid gap-12 md:gap-16" {...props} />;
 }
 
+interface DetailProps {
+  children: ReactNode;
+  icon: LucideIcon;
+  label: string;
+}
+
+/** One icon + value row in the appearance's description list. */
+function Detail({ children, icon: Icon, label }: DetailProps) {
+  return (
+    <div className="flex gap-2">
+      <dt className="flex-none">
+        <span className="sr-only">{label}</span>
+        <Icon
+          aria-hidden
+          className="h-5 w-5 text-neutral-300 dark:text-neutral-700"
+          strokeWidth={2}
+        />
+      </dt>
+      <Paragraph asChild className="font-medium">
+        <dd>{children}</dd>
+      </Paragraph>
+    </div>
+  );
+}
+
+interface ExternalDetailLinkProps {
+  children: ReactNode;
+  href: string;
+}
+
+function ExternalDetailLink({ children, href }: ExternalDetailLinkProps) {
+  return (
+    <InlineLink className="inline-flex items-center gap-1" href={href}>
+      {children}
+      <ExternalLink aria-hidden className="h-4 w-4" strokeWidth={2} />
+    </InlineLink>
+  );
+}
+
 interface EventAppearancesCardProps {
   date: Date;
   length: AppearanceLengthType;
   recording?: string;
   talk?: Pick<Talk, 'abstract' | 'slides' | 'slug' | 'tags' | 'title'>;
-  title?: string;
   workshop?: Pick<Workshop, 'slides' | 'slug' | 'summary' | 'title'>;
+}
+
+function getSession({
+  talk,
+  workshop,
+}: Pick<EventAppearancesCardProps, 'talk' | 'workshop'>) {
+  if (talk !== undefined) {
+    return {
+      path: `/talks/${talk.slug}`,
+      slides: talk.slides,
+      summary: talk.abstract,
+      tags: talk.tags,
+      title: talk.title,
+      type: 'Talk' as const,
+    };
+  }
+
+  if (workshop !== undefined) {
+    return {
+      path: `/workshops/${workshop.slug}`,
+      slides: workshop.slides,
+      summary: workshop.summary,
+      tags: null,
+      title: workshop.title,
+      type: 'Workshop' as const,
+    };
+  }
+
+  return undefined;
 }
 
 function EventAppearancesCard({
@@ -50,141 +118,61 @@ function EventAppearancesCard({
   talk,
   workshop,
 }: EventAppearancesCardProps) {
-  const path = talk?.slug
-    ? `/talks/${talk.slug}`
-    : workshop?.slug
-      ? `/workshops/${workshop.slug}`
-      : undefined;
-  const title = talk?.title ?? workshop?.title;
-  const summary = talk?.abstract ?? workshop?.summary;
-  const type = talk ? 'Talk' : workshop ? 'Workshop' : undefined;
-  const dateTime = formatISO(date);
-  const tags = talk?.tags;
-  const slides = talk?.slides ?? workshop?.slides;
-  const isYouTube = recording?.startsWith('https://youtu.be/');
+  const session = getSession({ talk, workshop });
+  const slides = session?.slides ?? '';
+  const tags = session?.tags ?? [];
+  const hasRecording = recording !== undefined && recording !== '';
+  const isYouTube = hasRecording && recording.startsWith('https://youtu.be/');
 
   return (
     <Card>
       <article>
-        <Card.Body title={type}>
+        <Card.Body title={session?.type}>
           <div className="grid gap-6">
             <div className="grid gap-8 gap-y-16 md:grid-cols-3">
-              {(title ?? summary) !== undefined &&
-              (title ?? summary) !== null &&
-              path !== undefined &&
-              path !== null ? (
+              {session === undefined ? null : (
                 <div className="grid gap-12 md:col-span-2">
                   <div className="grid gap-8">
-                    {title !== undefined && title !== null ? (
-                      <H2>{title}</H2>
-                    ) : null}
-                    {summary !== undefined && summary !== null ? (
-                      <Paragraph>{summary}</Paragraph>
-                    ) : null}
+                    <H2>{session.title}</H2>
+                    <Paragraph>{session.summary}</Paragraph>
                   </div>
-                  <ActionLink href={path}>View Details</ActionLink>
+                  <ActionLink href={session.path}>View Details</ActionLink>
                 </div>
-              ) : null}
+              )}
               <div className="grid gap-4 md:col-span-1">
                 <dl className="grid content-start gap-4">
-                  <div className="flex gap-2">
-                    <dt className="flex-none">
-                      <span className="sr-only">Date & Time</span>
-                      <Calendar
-                        aria-hidden
-                        className="h-5 w-5 text-neutral-300 dark:text-neutral-700"
-                        strokeWidth={2}
-                      />
-                    </dt>
-                    <Paragraph asChild className="font-medium">
-                      <dd>
-                        <DateDisplay
-                          dateTime={dateTime}
-                          format="MMMM dd, yyyy 'at' p"
-                          value={date}
-                        />
-                      </dd>
-                    </Paragraph>
-                  </div>
-                  {type !== undefined && type !== null ? (
-                    <div className="flex gap-2">
-                      <dt className="flex-none">
-                        <span className="sr-only">Length</span>
-                        <Clock
-                          aria-hidden
-                          className="h-5 w-5 text-neutral-300 dark:text-neutral-700"
-                          strokeWidth={2}
-                        />
-                      </dt>
-                      <Paragraph asChild className="font-medium">
-                        <dd>
-                          {lengths[type][length]} {type}
-                        </dd>
-                      </Paragraph>
-                    </div>
+                  <Detail icon={Calendar} label="Date & Time">
+                    <DateDisplay
+                      dateTime={formatISO(date)}
+                      format="MMMM dd, yyyy 'at' p"
+                      value={date}
+                    />
+                  </Detail>
+                  {session === undefined ? null : (
+                    <Detail icon={Clock} label="Length">
+                      {lengths[session.type][length]} {session.type}
+                    </Detail>
+                  )}
+                  {slides === '' ? null : (
+                    <Detail icon={Presentation} label="Slides">
+                      <ExternalDetailLink href={slides}>
+                        View Slides
+                      </ExternalDetailLink>
+                    </Detail>
+                  )}
+                  {hasRecording ? (
+                    <Detail icon={Tv} label="Recording">
+                      <ExternalDetailLink href={recording}>
+                        Watch Recording
+                      </ExternalDetailLink>
+                    </Detail>
                   ) : null}
-                  {slides !== undefined && slides !== null && slides !== '' ? (
-                    <div className="flex gap-2">
-                      <dt className="flex-none">
-                        <span className="sr-only">Slides</span>
-                        <Presentation
-                          aria-hidden
-                          className="h-5 w-5 text-neutral-300 dark:text-neutral-700"
-                          strokeWidth={2}
-                        />
-                      </dt>
-                      <Paragraph asChild className="font-medium">
-                        <dd>
-                          <InlineLink
-                            className="inline-flex items-center gap-1"
-                            href={slides}
-                          >
-                            View Slides
-                            <ExternalLink
-                              aria-hidden
-                              className="h-4 w-4"
-                              strokeWidth={2}
-                            />
-                          </InlineLink>
-                        </dd>
-                      </Paragraph>
-                    </div>
-                  ) : null}
-                  {recording !== undefined &&
-                  recording !== null &&
-                  recording !== '' ? (
-                    <div className="flex gap-2">
-                      <dt className="flex-none">
-                        <span className="sr-only">Slides</span>
-                        <Tv
-                          aria-hidden
-                          className="h-5 w-5 text-neutral-300 dark:text-neutral-700"
-                          strokeWidth={2}
-                        />
-                      </dt>
-                      <Paragraph asChild className="font-medium">
-                        <dd>
-                          <InlineLink
-                            className="inline-flex items-center gap-1"
-                            href={recording}
-                          >
-                            Watch Recording
-                            <ExternalLink
-                              aria-hidden
-                              className="h-4 w-4"
-                              strokeWidth={2}
-                            />
-                          </InlineLink>
-                        </dd>
-                      </Paragraph>
-                    </div>
-                  ) : null}
-                  {tags !== undefined && tags !== null && tags.length > 0 ? (
+                  {tags.length > 0 ? (
                     <div>
                       <dt className="sr-only">Tags</dt>
                       <dd className="flex flex-wrap gap-2">
-                        {tags.map((tag, index) => (
-                          <Badge key={index}>{tag}</Badge>
+                        {tags.map((tag) => (
+                          <Badge key={tag}>{tag}</Badge>
                         ))}
                       </dd>
                     </div>
@@ -192,15 +180,10 @@ function EventAppearancesCard({
                 </dl>
               </div>
             </div>
-            {recording !== undefined &&
-            recording !== null &&
-            recording !== '' &&
-            title !== undefined &&
-            title !== null &&
-            isYouTube ? (
+            {isYouTube && session !== undefined ? (
               <>
                 <Divider />
-                <YouTube title={title} url={recording} />
+                <YouTube title={session.title} url={recording} />
               </>
             ) : null}
           </div>
@@ -216,9 +199,7 @@ type EventAppearancesComponent = typeof EventAppearances & {
 
 const EventAppearancesWithCard: EventAppearancesComponent = Object.assign(
   EventAppearances,
-  {
-    Card: EventAppearancesCard,
-  },
+  { Card: EventAppearancesCard },
 );
 
 export { EventAppearancesWithCard as EventAppearances };

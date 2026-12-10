@@ -1,9 +1,8 @@
 import type { MDXComponents } from 'mdx/types';
-import type { ComponentProps, ComponentPropsWithoutRef } from 'react';
+import type { AnchorHTMLAttributes, ComponentPropsWithoutRef } from 'react';
 
-import { FileText } from 'lucide-react';
-import { Suspense } from 'react';
-import { Tweet as TweetEmbed } from 'react-tweet';
+import { FileText, Link2 } from 'lucide-react';
+import NextImage from 'next/image';
 
 import { CopyToClipboard } from '@/components/ui/elements/copy-to-clipboard';
 import { Video } from '@/components/ui/elements/video';
@@ -30,50 +29,121 @@ interface CodeProps extends ComponentPropsWithoutRef<'code'> {
   'data-language'?: string;
 }
 
-type TweetComponentProps = ComponentProps<typeof TweetEmbed>;
-
 type MDXImageProps = ComponentPropsWithoutRef<'img'>;
 
-function MDXImage({ alt, className, loading, ...props }: MDXImageProps) {
+function toNumericDimension(
+  value: number | string | undefined,
+): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const parsed = Number(value);
+
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+
+  return undefined;
+}
+
+function MDXImage({
+  alt,
+  className,
+  height,
+  loading,
+  src,
+  width,
+  ...props
+}: MDXImageProps) {
+  const numericWidth = toNumericDimension(width);
+  const numericHeight = toNumericDimension(height);
+
+  if (
+    typeof src === 'string' &&
+    src.startsWith('/') &&
+    numericWidth !== undefined &&
+    numericHeight !== undefined
+  ) {
+    const lowerSrc = src.toLowerCase();
+    const unoptimized = lowerSrc.endsWith('.svg') || lowerSrc.endsWith('.gif');
+
+    return (
+      <NextImage
+        alt={alt ?? ''}
+        className={cn('h-auto w-full rounded-xl', className)}
+        height={numericHeight}
+        loading={loading ?? 'lazy'}
+        quality={75}
+        sizes="(max-width: 768px) 100vw, 768px"
+        src={src}
+        unoptimized={unoptimized}
+        width={numericWidth}
+      />
+    );
+  }
+
   return (
     <img
       alt={alt}
-      className={cn('h-auto w-full rounded-3xl', className)}
+      className={cn('h-auto w-full rounded-xl', className)}
+      decoding="async"
+      height={height}
       loading={loading ?? 'lazy'}
+      src={src}
+      width={width}
       {...props}
     />
   );
 }
 
-function MDXTweet(props: TweetComponentProps) {
-  return (
-    <Suspense
-      fallback={
-        <div className="not-prose text-sm text-gray-500">
-          Loading tweet&hellip;
-        </div>
-      }
-    >
-      <TweetEmbed {...props} />
-    </Suspense>
-  );
+interface MDXAnchorProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
+  'data-heading-anchor'?: string;
 }
 
 function MDXAnchor({
+  children,
+  className,
+  'data-heading-anchor': headingAnchor,
   href,
   ...props
-}: React.AnchorHTMLAttributes<HTMLAnchorElement>) {
-  const classes = '[.prose_&]:font-normal';
-
-  if (typeof href === 'string' && href.startsWith('#')) {
-    return <Link href={href} className={classes} {...props} />;
+}: MDXAnchorProps) {
+  if (typeof href !== 'string' || href.length === 0) {
+    return null;
   }
 
-  if (typeof href === 'string' && href.length > 0) {
-    return <InlineLink href={href} className={classes} {...props} />;
+  if (headingAnchor !== undefined) {
+    return (
+      <Link
+        className={cn(
+          'group/heading-link rounded-sm text-inherit no-underline',
+          className,
+        )}
+        data-heading-anchor={headingAnchor}
+        href={href}
+        {...props}
+      >
+        {children}
+        <Link2
+          aria-hidden="true"
+          className="text-muted-foreground pointer-events-none absolute end-full top-[0.5lh] me-2 hidden size-4 -translate-y-1/2 opacity-0 transition-opacity group-hover/heading-link:opacity-100 group-focus-visible/heading-link:opacity-100 md:block"
+          focusable="false"
+        />
+      </Link>
+    );
   }
 
-  return null;
+  return (
+    <InlineLink
+      className={cn('[.prose_&]:font-normal', className)}
+      href={href}
+      {...props}
+    >
+      {children}
+    </InlineLink>
+  );
 }
 
 function MDXCode(props: CodeProps) {
@@ -117,11 +187,11 @@ function MDXFigure({ children, className, raw, ...props }: FigureProps) {
 
     return (
       <figure
-        className="group relative my-[1.7142857em] overflow-hidden rounded-3xl border border-slate-300/25 dark:border-slate-500/25 [&_pre]:my-0 [&+pre]:rounded-t-none"
+        className="group relative my-[1.7142857em] overflow-hidden rounded-xl border border-slate-300/25 dark:border-slate-500/25 [&_pre]:my-0 [&_pre]:rounded-none [&+pre]:rounded-t-none"
         {...props}
       >
         {hasFigcaption ? (
-          <div className="relative flex items-center justify-end gap-2 rounded-t-3xl bg-slate-900 px-4 py-1 text-slate-400 sm:px-6 dark:bg-slate-950 dark:text-slate-500">
+          <div className="relative flex items-center justify-end gap-2 bg-slate-900 px-4 py-1 text-slate-400 sm:px-6 dark:bg-slate-950 dark:text-slate-500">
             <div className="-me-2 flex-none">
               <CopyToClipboard value={raw ?? ''} />
             </div>
@@ -166,22 +236,57 @@ function MDXFigcaption({ children, className, ...props }: FigcaptionProps) {
   );
 }
 
+type H1Props = ComponentPropsWithoutRef<'h1'>;
+
+function MDXH1({ className, ...props }: H1Props) {
+  return (
+    <H1
+      className={cn('not-prose relative scroll-mt-28', className)}
+      {...props}
+    />
+  );
+}
+
 type H2Props = ComponentPropsWithoutRef<'h2'>;
 
-function MDXH2(props: H2Props) {
-  return <H2 className="not-prose my-4 scroll-mt-23" {...props} />;
+function MDXH2({ className, ...props }: H2Props) {
+  return (
+    <H2
+      className={cn(
+        'not-prose text-foreground dark:text-foreground relative mt-10 mb-3 scroll-mt-28 first:mt-0',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 type H3Props = ComponentPropsWithoutRef<'h3'>;
 
-function MDXH3(props: H3Props) {
-  return <H3 className="not-prose my-4 scroll-mt-23" {...props} />;
+function MDXH3({ className, ...props }: H3Props) {
+  return (
+    <H3
+      className={cn(
+        'not-prose text-foreground dark:text-foreground relative mt-8 mb-2 scroll-mt-28 font-medium first:mt-0',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 type H4Props = ComponentPropsWithoutRef<'h4'>;
 
-function MDXH4(props: H4Props) {
-  return <H4 className="not-prose my-4 scroll-mt-23" {...props} />;
+function MDXH4({ className, ...props }: H4Props) {
+  return (
+    <H4
+      className={cn(
+        'not-prose text-muted-foreground dark:text-muted-foreground relative mt-6 mb-2 scroll-mt-28 font-medium first:mt-0',
+        className,
+      )}
+      {...props}
+    />
+  );
 }
 
 type StrongProps = ComponentPropsWithoutRef<'strong'>;
@@ -192,10 +297,10 @@ function MDXStrong(props: StrongProps) {
 
 type PreProps = ComponentPropsWithoutRef<'pre'>;
 
-function MDXPre({ ...props }: PreProps) {
+function MDXPre(props: PreProps) {
   return (
     <pre
-      className="relative block rounded-3xl px-0 py-6 selection:bg-white/10 dark:bg-black/75 [&>code]:grid"
+      className="relative block rounded-xl px-0 py-6 selection:bg-white/10 dark:bg-black/75 [&>code]:grid"
       {...props}
     />
   );
@@ -205,12 +310,11 @@ export const components: MDXComponents = {
   Image: MDXImage,
   Lead,
   Video,
-  Tweet: MDXTweet,
   a: MDXAnchor,
   code: MDXCode,
   figure: MDXFigure,
   figcaption: MDXFigcaption,
-  h1: H1,
+  h1: MDXH1,
   h2: MDXH2,
   h3: MDXH3,
   h4: MDXH4,

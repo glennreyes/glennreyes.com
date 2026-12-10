@@ -46,3 +46,9 @@ storybook-static
 # content-collections
 .content-collections/cache/
 .content-collections/generated/
+
+# local sqlite used by unit tests
+/test.db
+
+# agent worktrees
+/.claude/worktrees/

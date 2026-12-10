@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 test.describe('Page Smoke Tests', () => {
@@ -16,13 +17,37 @@ test.describe('Page Smoke Tests', () => {
       await expect(main.getByRole('heading', { level: 1 })).toContainText(
         'Glenn Reyes',
       );
-      await expect(main).toContainText('AI engineer and product builder');
+      await expect(main).toContainText('workshop instructor based in Vienna');
       await expect(
         main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
       ).toBeVisible();
+      const sidebar = main.getByRole('complementary', {
+        name: 'Contact and social links',
+      });
+      await expect(sidebar.getByRole('list').getByRole('link')).toHaveText([
+        'GitHub',
+        'X',
+        'LinkedIn',
+        'Instagram',
+      ]);
       await expect(
-        main.getByRole('link', { name: /^(freediving|sports?|tech)$/i }),
-      ).toHaveCount(0);
+        sidebar.getByRole('link', { name: 'LinkedIn' }),
+      ).toHaveAttribute('href', 'https://www.linkedin.com/in/glnnreyes/');
+      await expect(
+        sidebar.getByRole('link', { name: 'Instagram' }),
+      ).toHaveAttribute('href', 'https://www.instagram.com/glnnreyes/');
+      await expect(
+        sidebar.getByRole('link', { name: 'glenn@glennreyes.com' }),
+      ).toBeVisible();
+      await expect(
+        main.getByRole('link', { name: 'uses page' }),
+      ).toHaveAttribute('href', '/uses');
+      await expect(
+        main.getByRole('link', { name: 'run', exact: true }),
+      ).toHaveAttribute('href', '/sport');
+      await expect(
+        main.getByRole('link', { name: 'freediving', exact: true }),
+      ).toHaveAttribute('href', '/freediving');
     });
 
     test('appearances page loads and displays content', async ({ page }) => {
@@ -101,6 +126,70 @@ test.describe('Page Smoke Tests', () => {
         }
       });
     }
+
+    test('renders blog article headings without link underlines while keeping prose links underlined', async ({
+      page,
+    }) => {
+      await page.goto('/posts/font-size');
+
+      const article = page.getByRole('article');
+      const h2 = article.locator('h2').first();
+      const h2Anchor = h2.locator('a[data-heading-anchor]');
+      const permalinkIcon = h2Anchor.locator('svg');
+      const h3Anchor = article.locator('h3 a[data-heading-anchor]').first();
+      const paragraph = article.locator('p').first();
+
+      await expect(h2Anchor).toBeVisible();
+      await expect(h3Anchor).toBeVisible();
+
+      const styles = await h2.evaluate((heading) => {
+        const anchor = heading.querySelector('a[data-heading-anchor]');
+        const headingStyle = getComputedStyle(heading);
+        const anchorStyle = anchor ? getComputedStyle(anchor) : null;
+
+        return {
+          anchorDecoration: anchorStyle?.textDecorationLine ?? null,
+          headingMarginBottom: Number.parseFloat(headingStyle.marginBottom),
+          headingMarginTop: Number.parseFloat(headingStyle.marginTop),
+        };
+      });
+
+      const h3Decoration = await h3Anchor.evaluate(
+        (anchor) => getComputedStyle(anchor).textDecorationLine,
+      );
+      const paragraphFontSize = await paragraph.evaluate(
+        (element) => getComputedStyle(element).fontSize,
+      );
+
+      expect(styles.anchorDecoration).toBe('none');
+      expect(h3Decoration).toBe('none');
+      expect(styles.headingMarginTop).toBeGreaterThan(
+        styles.headingMarginBottom,
+      );
+      await expect(paragraph).toHaveCSS('font-weight', '400');
+      await expect(h2Anchor).toHaveCSS('font-weight', '500');
+      await expect(h3Anchor).toHaveCSS('font-weight', '500');
+      await expect(h2Anchor).toHaveCSS('font-size', paragraphFontSize);
+
+      await expect(permalinkIcon).toHaveAttribute('aria-hidden', 'true');
+      await expect(permalinkIcon).toHaveCSS('opacity', '0');
+      await h2Anchor.focus();
+      await expect(permalinkIcon).toBeVisible();
+      await expect(permalinkIcon).toHaveCSS('opacity', '1');
+      await page.keyboard.press('Tab');
+      await expect(permalinkIcon).toHaveCSS('opacity', '0');
+      await h2Anchor.hover({ position: { x: 8, y: 8 } });
+      await expect(permalinkIcon).toHaveCSS('opacity', '1');
+
+      await page.goto('/about');
+      const inlineProseLink = page
+        .getByRole('main')
+        .getByRole('link', { name: 'uses page' });
+      const inlineLinkDecoration = await inlineProseLink.evaluate(
+        (anchor) => getComputedStyle(anchor).textDecorationLine,
+      );
+      expect(inlineLinkDecoration).toBe('underline');
+    });
   });
 
   test.describe('Seeded conference', () => {
@@ -108,6 +197,180 @@ test.describe('Page Smoke Tests', () => {
       process.env.PORTFOLIO_TEST_BUILD !== '1',
       'Uses the conference in the local test database.',
     );
+
+    test('previews talks, workshops, and appearances from Speaking', async ({
+      page,
+    }) => {
+      await page.goto('/speaking');
+      const main = page.getByRole('main');
+
+      for (const [heading, archive, entry, slug] of [
+        [
+          'Talks & recordings',
+          'talks',
+          'UI That Builds Itself',
+          'ui-that-builds-itself',
+        ],
+        [
+          'Workshops',
+          'workshops',
+          'Building Generative UI with MCP in React',
+          'building-generative-ui-with-mcp-in-react',
+        ],
+        [
+          'Appearances',
+          'appearances',
+          'Dutch AI Conference 2026',
+          '2026-03-dutch-ai-conference',
+        ],
+      ]) {
+        const column = main.getByRole('region', { name: heading, exact: true });
+        await expect(
+          column.getByRole('link', { name: heading }),
+        ).toHaveAttribute('href', `/${archive}`);
+        await expect(column.getByRole('link', { name: entry })).toHaveAttribute(
+          'href',
+          `/${archive}/${slug}`,
+        );
+      }
+
+      const talk = main.getByRole('link', {
+        name: 'UI That Builds Itself',
+        exact: true,
+      });
+      await expect(talk).toContainText('A talk about generative interfaces.');
+      await expect(talk.getByText('react', { exact: true })).toBeVisible();
+      await expect(main.getByText('More about the talk.')).toHaveCount(0);
+
+      const workshop = main.getByRole('link', {
+        name: 'Building Generative UI with MCP in React',
+        exact: true,
+      });
+      await expect(workshop).toContainText('A hands-on workshop');
+      await expect(workshop.getByText('mcp', { exact: true })).toBeVisible();
+
+      const appearance = main.getByRole('link', {
+        name: /Dutch AI Conference/,
+      });
+      await expect(appearance.locator('time')).toHaveAttribute(
+        'datetime',
+        '2026-03-11',
+      );
+      await expect(appearance).toContainText('Amsterdam, Netherlands');
+      await expect(appearance).toContainText('Talk & workshop');
+      await appearance.click();
+      await expect(page).toHaveURL('/appearances/2026-03-dutch-ai-conference');
+    });
+
+    test('archived sessions pair their own visual and outcomes with available materials', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 320, height: 800 });
+      for (const detail of [
+        {
+          route: '/talks/react-fiber',
+          caption: 'How Fiber reorganizes rendering work',
+          action: 'Slides',
+          href: 'https://example.com/fiber-slides',
+          highlights: 'What you’ll see',
+        },
+        {
+          route: '/workshops/advanced-typescript-for-react',
+          caption: 'A typed component API',
+          action: 'Workshop code',
+          href: 'https://github.com/glennreyes/advanced-typescript-workshop',
+          highlights: 'What you’ll learn',
+        },
+      ]) {
+        await page.goto(detail.route);
+        const main = page.getByRole('main');
+        await expect(
+          main.locator('figure').getByText(detail.caption),
+        ).toBeVisible();
+        await expect(
+          main
+            .getByRole('region', { name: detail.highlights })
+            .getByRole('listitem'),
+        ).toHaveCount(3);
+        await expect(
+          main
+            .locator('header')
+            .getByRole('link', { name: detail.action, exact: true }),
+        ).toHaveAttribute('href', detail.href);
+        await expect(
+          main.getByRole('heading', { name: 'Appearances', exact: true }),
+        ).toHaveCount(0);
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBe(320);
+      }
+    });
+
+    test('talk and workshop feature their resources and actual session dates', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript(() => {
+        localStorage.setItem('theme', 'dark');
+      });
+
+      for (const detail of [
+        {
+          route: '/talks/ui-that-builds-itself',
+          action: 'Watch recording',
+          href: 'https://aiconference.nl/session/mcp-ui-and-the-future-of-interactive-conversations/',
+          highlight: 'What you’ll see',
+          date: 'March 12, 2026',
+        },
+        {
+          route: '/workshops/building-generative-ui-with-mcp-in-react',
+          action: 'Workshop code',
+          href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
+          highlight: 'What you’ll build',
+          date: 'March 11, 2026',
+        },
+      ]) {
+        await page.goto(detail.route);
+        const main = page.getByRole('main');
+        await expect(
+          main.getByRole('link', { name: detail.action, exact: true }),
+        ).toHaveAttribute('href', detail.href);
+        await main.getByRole('link', { name: detail.highlight }).click();
+        await expect(page).toHaveURL(/#highlights$/);
+        await expect(
+          main.getByRole('heading', { name: detail.highlight }),
+        ).toBeVisible();
+        await expect(
+          main
+            .getByRole('region', { name: 'Appearances' })
+            .getByText(detail.date),
+        ).toBeVisible();
+        const dimensions = await page.evaluate(() => ({
+          viewport: window.innerWidth,
+          page: document.documentElement.scrollWidth,
+        }));
+        expect(dimensions.page).toBe(dimensions.viewport);
+        expect(
+          (
+            await new AxeBuilder({ page })
+              .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+              .analyze()
+          ).violations,
+        ).toEqual([]);
+      }
+
+      const screenshot = page.getByRole('img', {
+        name: /Conference Agenda Assistant/,
+      });
+      await screenshot.scrollIntoViewIfNeeded();
+      await expect
+        .poll(() =>
+          screenshot.evaluate((image) =>
+            image instanceof HTMLImageElement ? image.naturalWidth : 0,
+          ),
+        )
+        .toBeGreaterThan(0);
+    });
 
     for (const archive of ['talks', 'workshops']) {
       test(`links an appearance to its ${archive} archive and back`, async ({

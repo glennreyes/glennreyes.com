@@ -17,7 +17,7 @@ export function ThemeToggle() {
   const mounted = useMounted();
   const { setTheme, theme } = useTheme();
   if (!mounted) {
-    return null;
+    return <span aria-hidden="true" className="inline-flex h-11 w-35" />;
   }
   return (
     <fieldset aria-label="Color theme" className="inline-flex gap-1">

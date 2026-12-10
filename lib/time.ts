@@ -1,7 +1,8 @@
-import { connection } from 'next/server';
+import { cacheForHours } from '@/lib/cache';
 
 export async function getTimestamp() {
-  await connection();
+  'use cache';
+  cacheForHours();
 
   return Date.now();
 }
