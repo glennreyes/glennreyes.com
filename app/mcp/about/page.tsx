@@ -17,6 +17,8 @@ export const metadata: Metadata = {
 };
 
 const MCPPage = async () => {
+  'use cache';
+
   const source = await readFile(file, 'utf8');
 
   return (

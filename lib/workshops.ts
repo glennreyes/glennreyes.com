@@ -4,10 +4,14 @@ import {
   appearanceHistory,
   newestAppearancesFirst,
 } from '@/lib/appearance-history';
+import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
 
-export const getAllWorkshops = cache(() =>
-  db.query.workshops.findMany({
+async function fetchAllWorkshops() {
+  'use cache';
+  cacheForHours('workshops');
+
+  return db.query.workshops.findMany({
     columns: {
       slug: true,
       status: true,
@@ -15,10 +19,13 @@ export const getAllWorkshops = cache(() =>
       title: true,
     },
     orderBy: (workshops, { asc }) => [asc(workshops.status)],
-  }),
-);
+  });
+}
 
-export const getWorkshopBySlug = cache(async (slug: string) => {
+async function fetchWorkshopBySlug(slug: string) {
+  'use cache';
+  cacheForHours('workshops', `workshop-${slug}`);
+
   const workshop = await db.query.workshops.findFirst({
     where: (workshops, { eq }) => eq(workshops.slug, slug),
     with: {
@@ -34,4 +41,8 @@ export const getWorkshopBySlug = cache(async (slug: string) => {
     ...workshop,
     appearances: newestAppearancesFirst(workshop.appearances),
   };
-});
+}
+
+export const getAllWorkshops = cache(fetchAllWorkshops);
+
+export const getWorkshopBySlug = cache(fetchWorkshopBySlug);

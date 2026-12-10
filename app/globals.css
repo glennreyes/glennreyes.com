@@ -13,8 +13,6 @@
   }
 }
 @theme {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
   --spacing-hero: 37rem;
   --spacing-dialog: 90dvh;
   --spacing-gallery: 28rem;
@@ -23,6 +21,8 @@
   --aspect-film: 9 / 16;
 }
 @theme inline {
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
   --container-dialog: calc(100% - 2rem);
   --radius-sm: 0.25rem;
   --radius-md: 0.5rem;
@@ -117,14 +117,13 @@ header[data-scrolled='true'] {
 header[data-scrolled='true'] .nav-glass ~ * {
   @variant dark {
     text-shadow:
-      1px 0 #000,
-      -1px 0 #000,
-      0 1px #000,
-      0 -1px #000;
+      0 1px 2px rgb(0 0 0 / 80%),
+      0 0 8px rgb(0 0 0 / 60%),
+      0 0 16px rgb(0 0 0 / 40%);
 
     & svg {
-      filter: drop-shadow(1px 0 #000) drop-shadow(-1px 0 #000)
-        drop-shadow(0 1px #000) drop-shadow(0 -1px #000);
+      filter: drop-shadow(0 1px 2px rgb(0 0 0 / 80%))
+        drop-shadow(0 0 6px rgb(0 0 0 / 50%));
     }
   }
 }
@@ -133,11 +132,6 @@ header[data-scrolled='true'] .nav-glass ~ * {
     background: var(--background);
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
   }
 }
 @layer base {

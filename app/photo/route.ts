@@ -1,13 +1,20 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-export const GET = async () => {
-  // Read the JPG photo from the assets/images directory
-  const path = join(process.cwd(), 'assets', 'images', 'photo.jpg');
-  const buffer = await readFile(path);
+let cachedPhoto: Uint8Array<ArrayBuffer> | undefined;
 
-  // Return the photo as a response with the correct content type
-  return new Response(new Uint8Array(buffer), {
-    headers: { 'Content-Type': 'image/jpeg' },
+export const GET = async () => {
+  if (!cachedPhoto) {
+    const path = join(process.cwd(), 'assets', 'images', 'photo.jpg');
+    const buffer = await readFile(path);
+
+    cachedPhoto = new Uint8Array(buffer);
+  }
+
+  return new Response(cachedPhoto, {
+    headers: {
+      'Cache-Control': 'public, max-age=86400, stale-while-revalidate=604800',
+      'Content-Type': 'image/jpeg',
+    },
   });
 };

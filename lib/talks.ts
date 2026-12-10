@@ -4,10 +4,14 @@ import {
   appearanceHistory,
   newestAppearancesFirst,
 } from '@/lib/appearance-history';
+import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
 
-export const getAllTalks = cache(() =>
-  db.query.talks.findMany({
+async function fetchAllTalks() {
+  'use cache';
+  cacheForHours('talks');
+
+  return db.query.talks.findMany({
     columns: {
       abstract: true,
       slug: true,
@@ -15,10 +19,13 @@ export const getAllTalks = cache(() =>
       title: true,
     },
     orderBy: (talks, { desc }) => [desc(talks.createdAt)],
-  }),
-);
+  });
+}
 
-export const getTalkBySlug = cache(async (slug: string) => {
+async function fetchTalkBySlug(slug: string) {
+  'use cache';
+  cacheForHours('talks', `talk-${slug}`);
+
   const talk = await db.query.talks.findFirst({
     where: (talks, { eq }) => eq(talks.slug, slug),
     with: {
@@ -34,4 +41,8 @@ export const getTalkBySlug = cache(async (slug: string) => {
     ...talk,
     appearances: newestAppearancesFirst(talk.appearances),
   };
-});
+}
+
+export const getAllTalks = cache(fetchAllTalks);
+
+export const getTalkBySlug = cache(fetchTalkBySlug);

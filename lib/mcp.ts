@@ -383,30 +383,40 @@ export async function handleToolCall(
           );
         };
 
-        if (contentType === 'all' || contentType === 'posts') {
-          const posts = await dataSources.getAllPublishedPosts();
-          const matchingPosts = posts.filter(matchesEntry);
+        const includePosts = contentType === 'all' || contentType === 'posts';
+        const includeTalks = contentType === 'all' || contentType === 'talks';
+        const includeWorkshops =
+          contentType === 'all' || contentType === 'workshops';
 
+        const [posts, talks, workshops] = await Promise.all([
+          includePosts
+            ? dataSources.getAllPublishedPosts()
+            : Promise.resolve([]),
+          includeTalks ? dataSources.getAllTalks() : Promise.resolve([]),
+          includeWorkshops
+            ? dataSources.getAllWorkshops()
+            : Promise.resolve([]),
+        ]);
+
+        if (includePosts) {
           results.push(
-            ...matchingPosts.map((post) => ({ type: 'post', ...post })),
+            ...posts
+              .filter(matchesEntry)
+              .map((post) => ({ type: 'post', ...post })),
           );
         }
 
-        if (contentType === 'all' || contentType === 'talks') {
-          const talks = await dataSources.getAllTalks();
-          const matchingTalks = talks.filter(matchesEntry);
-
+        if (includeTalks) {
           results.push(
-            ...matchingTalks.map((talk) => ({ type: 'talk', ...talk })),
+            ...talks
+              .filter(matchesEntry)
+              .map((talk) => ({ type: 'talk', ...talk })),
           );
         }
 
-        if (contentType === 'all' || contentType === 'workshops') {
-          const workshops = await dataSources.getAllWorkshops();
-          const matchingWorkshops = workshops.filter(matchesEntry);
-
+        if (includeWorkshops) {
           results.push(
-            ...matchingWorkshops.map((workshop) => ({
+            ...workshops.filter(matchesEntry).map((workshop) => ({
               type: 'workshop',
               ...workshop,
             })),

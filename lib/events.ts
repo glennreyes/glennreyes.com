@@ -1,6 +1,6 @@
-import { unstable_cache } from 'next/cache';
 import { cache } from 'react';
 
+import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
 
 const EVENT_URL_OVERRIDES: Record<string, string> = {
@@ -8,51 +8,45 @@ const EVENT_URL_OVERRIDES: Record<string, string> = {
     'https://www.meetup.com/reactjs-philippines/events/305645222',
 };
 
-export const getAllEvents = cache(
-  unstable_cache(
-    async () => {
-      const allEvents = await db.query.events.findMany({
-        columns: {
-          name: true,
-          slug: true,
-          startDate: true,
-        },
-        orderBy: (events, { desc }) => [desc(events.startDate)],
-        with: {
-          appearances: {
-            columns: {},
-            with: {
-              talk: {
-                columns: {
-                  title: true,
-                },
-              },
-              workshop: {
-                columns: {
-                  title: true,
-                },
-              },
-            },
-          },
-          location: {
-            columns: {
-              city: true,
-              country: true,
-              state: true,
-            },
-          },
-        },
-      });
+async function fetchAllEvents() {
+  'use cache';
+  cacheForHours('events');
 
-      return allEvents;
+  return db.query.events.findMany({
+    columns: {
+      name: true,
+      slug: true,
+      startDate: true,
     },
-    ['all-events'],
-    {
-      revalidate: 86400, // 24 hours in seconds
-      tags: ['events'],
+    orderBy: (events, { desc }) => [desc(events.startDate)],
+    with: {
+      appearances: {
+        columns: {},
+        with: {
+          talk: {
+            columns: {
+              title: true,
+            },
+          },
+          workshop: {
+            columns: {
+              title: true,
+            },
+          },
+        },
+      },
+      location: {
+        columns: {
+          city: true,
+          country: true,
+          state: true,
+        },
+      },
     },
-  ),
-);
+  });
+}
+
+export const getAllEvents = cache(fetchAllEvents);
 
 export interface FeedEventSource {
   location: {
@@ -94,7 +88,10 @@ export function toFeedEvent(event: FeedEventSource): FeedEvent {
   };
 }
 
-export const getEventBySlug = cache(async (slug: string) => {
+async function fetchEventBySlug(slug: string) {
+  'use cache';
+  cacheForHours('events', `event-${slug}`);
+
   const event = await db.query.events.findFirst({
     where: (events, { eq }) => eq(events.slug, slug),
     with: {
@@ -153,4 +150,6 @@ export const getEventBySlug = cache(async (slug: string) => {
   }
 
   return event;
-});
+}
+
+export const getEventBySlug = cache(fetchEventBySlug);

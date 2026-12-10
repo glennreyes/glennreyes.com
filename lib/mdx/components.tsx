@@ -2,6 +2,7 @@ import type { MDXComponents } from 'mdx/types';
 import type { AnchorHTMLAttributes, ComponentPropsWithoutRef } from 'react';
 
 import { FileText } from 'lucide-react';
+import NextImage from 'next/image';
 
 import { CopyToClipboard } from '@/components/ui/elements/copy-to-clipboard';
 import { Video } from '@/components/ui/elements/video';
@@ -30,12 +31,69 @@ interface CodeProps extends ComponentPropsWithoutRef<'code'> {
 
 type MDXImageProps = ComponentPropsWithoutRef<'img'>;
 
-function MDXImage({ alt, className, loading, ...props }: MDXImageProps) {
+function toNumericDimension(
+  value: number | string | undefined,
+): number | undefined {
+  if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+    return value;
+  }
+
+  if (typeof value === 'string') {
+    const parsed = Number(value);
+
+    if (Number.isFinite(parsed) && parsed > 0) {
+      return parsed;
+    }
+  }
+
+  return undefined;
+}
+
+function MDXImage({
+  alt,
+  className,
+  height,
+  loading,
+  src,
+  width,
+  ...props
+}: MDXImageProps) {
+  const numericWidth = toNumericDimension(width);
+  const numericHeight = toNumericDimension(height);
+
+  if (
+    typeof src === 'string' &&
+    src.startsWith('/') &&
+    numericWidth !== undefined &&
+    numericHeight !== undefined
+  ) {
+    const lowerSrc = src.toLowerCase();
+    const unoptimized = lowerSrc.endsWith('.svg') || lowerSrc.endsWith('.gif');
+
+    return (
+      <NextImage
+        alt={alt ?? ''}
+        className={cn('h-auto w-full rounded-xl', className)}
+        height={numericHeight}
+        loading={loading ?? 'lazy'}
+        quality={75}
+        sizes="(max-width: 768px) 100vw, 768px"
+        src={src}
+        unoptimized={unoptimized}
+        width={numericWidth}
+      />
+    );
+  }
+
   return (
     <img
       alt={alt}
       className={cn('h-auto w-full rounded-xl', className)}
+      decoding="async"
+      height={height}
       loading={loading ?? 'lazy'}
+      src={src}
+      width={width}
       {...props}
     />
   );
