@@ -4,7 +4,7 @@ import type { ComponentPropsWithoutRef } from 'react';
 
 import {
   LazyMotion,
-  domMax,
+  domAnimation,
   m,
   useMotionValueEvent,
   useReducedMotion,
@@ -32,7 +32,7 @@ export function Navbar({ children, ...props }: NavbarProps) {
     >
       <Container>
         <SkipNavigationLink />
-        <LazyMotion features={domMax} strict>
+        <LazyMotion features={domAnimation} strict>
           <m.div
             animate={{
               maxWidth: scrolled ? 1120 : 1280,
@@ -40,8 +40,6 @@ export function Navbar({ children, ...props }: NavbarProps) {
             }}
             className="pointer-events-auto relative mx-auto flex w-full items-center justify-between gap-2 rounded-full py-2"
             initial={false}
-            layout="position"
-            layoutRoot
             transition={
               reducedMotion
                 ? { duration: 0 }
