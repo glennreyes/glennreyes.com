@@ -38,7 +38,7 @@ export default async function AboutPage() {
         <div className="aspect-portrait relative overflow-hidden rounded-md">
           <Image
             alt="Glenn Reyes speaking on stage"
-            className="object-cover"
+            className="object-cover object-right"
             fill
             placeholder="blur"
             preload
