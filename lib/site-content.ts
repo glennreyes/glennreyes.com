@@ -216,16 +216,28 @@ export const hyroxStations: readonly HyroxStation[] = [
 
 export const viennaCityMarathonDate = '2027-04-18';
 
+export type ChapterId = 'tech' | 'freediving' | 'sport';
+
 export interface ChapterDoorway {
+  id: ChapterId;
   href: string;
   title: string;
   description: string;
-  image: string;
+  image?: string;
   alt: string;
 }
 
-export const personalDoorways: readonly ChapterDoorway[] = [
+export const chapterDoorways: readonly ChapterDoorway[] = [
   {
+    id: 'tech',
+    href: '/',
+    title: 'Tech',
+    description:
+      'Software engineering, AI interfaces, writing, speaking, and workshops.',
+    alt: 'Glenn speaking at a software conference',
+  },
+  {
+    id: 'freediving',
     href: '/freediving',
     title: 'Freediving',
     description: 'One breath. Underwater films, dive notes, and Unitydive.',
@@ -233,6 +245,7 @@ export const personalDoorways: readonly ChapterDoorway[] = [
     alt: 'A freediver silhouetted in blue water between two rock walls',
   },
   {
+    id: 'sport',
     href: '/sport',
     title: 'Running & fitness',
     description: 'Marathon season 2027, HYROX benchmarks, and recent runs.',

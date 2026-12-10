@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
 import { BreathPacer } from '@/components/site/breath-pacer';
+import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
 import { DepthGauge } from '@/components/site/depth-gauge';
 import { DiveLog } from '@/components/site/dive-log';
@@ -68,6 +69,7 @@ export default function FreedivingPage() {
           <SectionLink href="/projects">Other projects</SectionLink>
         </div>
       </section>
+      <ChapterDoorways current="freediving" />
     </Page>
   );
 }

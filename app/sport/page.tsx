@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
 
+import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
 import { InstagramFeed } from '@/components/site/instagram-feed';
 import { RaceCountdown } from '@/components/site/race-countdown';
@@ -88,6 +89,7 @@ export default function SportPage() {
       <Suspense fallback={null}>
         <InstagramFeed />
       </Suspense>
+      <ChapterDoorways current="sport" />
     </Page>
   );
 }
