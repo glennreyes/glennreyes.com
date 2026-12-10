@@ -246,6 +246,10 @@ test('homepage footer keeps the contact invitation', async ({ page }) => {
   await expect(
     footer.getByRole('link', { name: 'glenn@glennreyes.com' }),
   ).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
+  const xLink = footer.getByRole('link', { name: 'Glenn Reyes on X' });
+  await expect(xLink).toHaveAttribute('href', 'https://x.com/glnnreyes');
+  await expect(xLink).toHaveText('');
+  await expect(xLink.locator('svg')).toBeVisible();
   await expect(footer.getByText('Away from the screen')).toHaveCount(0);
   await expect(footer.getByRole('link', { name: 'Freediving' })).toHaveCount(0);
   await expect(
