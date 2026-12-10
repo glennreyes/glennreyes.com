@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
-import { ProjectCards } from '@/components/site/project-cards';
+
 import { SectionLink } from '@/components/site/section-link';
+import { SiteCards } from '@/components/site/site-cards';
 import { Page } from '@/components/ui/layout/page';
+import { projects } from '@/lib/site-content';
 
 export const metadata: Metadata = { title: 'Projects' };
 
@@ -9,7 +11,7 @@ export default function ProjectsPage() {
   return (
     <Page>
       <Page.Header lead="A few things I’ve made.">Projects.</Page.Header>
-      <ProjectCards headingLevel="h2" />
+      <SiteCards headingLevel="h2" items={projects} />
       <section
         aria-labelledby="unitydive-bridge"
         className="grid gap-4 border-t pt-6 md:grid-cols-2"
