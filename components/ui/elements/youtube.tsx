@@ -10,7 +10,7 @@ export function YouTube({ title, url }: YouTubeProps) {
     <iframe
       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
       allowFullScreen
-      className="aspect-video w-full rounded-2xl"
+      className="aspect-video w-full rounded-xl"
       src={source}
       title={title}
     />

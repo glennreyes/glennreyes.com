@@ -9,7 +9,7 @@ export function Video({ className, ...props }: VideoProps) {
     <video
       controls
       preload="metadata"
-      className={cn('aspect-video w-full rounded-3xl', className)}
+      className={cn('aspect-video w-full rounded-xl', className)}
       {...props}
     />
   );

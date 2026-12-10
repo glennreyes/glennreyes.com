@@ -3,6 +3,8 @@ import type { Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
+const surfaceRadius = '17px';
+
 const routes = [
   '/freediving',
   '/sport',
@@ -38,7 +40,9 @@ test('personal chapters show launch previews without unfinished sections', async
     await expect(
       page.getByText('More of this side of me, soon.'),
     ).toBeVisible();
-    await expect(page.getByRole('main').getByRole('img')).toBeVisible();
+    const photo = page.getByRole('main').getByRole('img');
+    await expect(photo).toBeVisible();
+    await expect(photo.locator('..')).toHaveCSS('border-radius', surfaceRadius);
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
       'content',
       /noindex/,
@@ -124,13 +128,16 @@ function cardBounds(cards: Locator) {
   );
 }
 
-test('homepage cards align in two rows on desktop and stack on mobile', async ({
+test('homepage cards align across breakpoints and match the intro radius', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
 
   const main = page.getByRole('main');
+  const intro = main.locator('section').filter({
+    has: page.getByRole('heading', { level: 1 }),
+  });
   const projects = main.getByRole('region', { name: 'Selected projects' });
   const sections = main.getByRole('region', {
     name: 'Writing, speaking and teaching',
@@ -140,6 +147,7 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
 
   await expect(projectLinks).toHaveCount(3);
   await expect(sectionLinks).toHaveCount(3);
+  await expect(intro).toHaveCSS('border-radius', surfaceRadius);
 
   for (const [group, title, href] of [
     [
@@ -158,6 +166,7 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
     await expect(card).toHaveAttribute('href', href);
     await expect(card.locator('p')).not.toBeEmpty();
     await expect(card).toHaveCSS('border-top-style', 'solid');
+    await expect(card).toHaveCSS('border-radius', surfaceRadius);
   }
 
   const [projectRow, sectionRow, heading] = await Promise.all([
@@ -179,6 +188,7 @@ test('homepage cards align in two rows on desktop and stack on mobile', async ({
   }
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(intro).toHaveCSS('border-radius', surfaceRadius);
   const mobileRows = await Promise.all([
     cardBounds(projectLinks),
     cardBounds(sectionLinks),

@@ -163,8 +163,10 @@
 .prose :where(h1, h2, h3, h4, h5, h6) {
   font-weight: 500;
 }
-.prose :where(img, video) {
-  border-radius: 0.5rem;
+@layer components {
+  .prose :where(img, video) {
+    @apply rounded-xl;
+  }
 }
 .prose :where(a) {
   text-decoration: underline;

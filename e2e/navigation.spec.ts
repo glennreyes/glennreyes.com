@@ -1,4 +1,24 @@
+import type { Locator } from '@playwright/test';
+
 import { expect, test } from '@playwright/test';
+
+// The fill draws the highlight's left edge and its clip the right edge.
+function highlightOffset(link: Locator) {
+  return link.evaluate((element) => {
+    const highlight = element
+      .closest('nav')
+      ?.querySelector(':scope > [aria-hidden="true"]');
+    const fill = highlight?.firstElementChild;
+    if (!highlight || !fill) {
+      return Number.POSITIVE_INFINITY;
+    }
+    const target = element.getBoundingClientRect();
+    return Math.max(
+      Math.abs(fill.getBoundingClientRect().left - target.left),
+      Math.abs(highlight.getBoundingClientRect().right - target.right),
+    );
+  });
+}
 
 test.describe('Navigation', () => {
   test('slides the current highlight between primary links', async ({
@@ -24,16 +44,18 @@ test.describe('Navigation', () => {
     );
     const [midSlide] = await Promise.all([
       page.waitForFunction((start) => {
-        const link = document.querySelector(
-          'header a[href="/about"][aria-current="page"]',
-        );
-        const highlight = link?.querySelector('[aria-hidden="true"]');
-        if (!link || !highlight) {
+        const link = document.querySelector('header nav a[href="/about"]');
+        const highlight = link
+          ?.closest('nav')
+          ?.querySelector(':scope > [aria-hidden="true"]');
+        const fill = highlight?.firstElementChild;
+        if (!link || !highlight || !fill) {
           return false;
         }
+        const left = fill.getBoundingClientRect().left;
         const pill = highlight.getBoundingClientRect();
         const target = link.getBoundingClientRect();
-        if (pill.left <= start || pill.left >= target.left - 1) {
+        if (left <= start || left >= target.left - 1) {
           return false;
         }
         const hit = document.elementFromPoint(
@@ -51,17 +73,39 @@ test.describe('Navigation', () => {
       clickable: true,
       inRow: true,
     });
-    await expect
-      .poll(() =>
-        about.evaluate((link) => {
-          const highlight = link.querySelector('[aria-hidden="true"]');
-          return (
-            highlight?.getBoundingClientRect().left ===
-            link.getBoundingClientRect().left
-          );
-        }),
-      )
-      .toBe(true);
+    await expect(about).toHaveAttribute('aria-current', 'page');
+    await expect.poll(() => highlightOffset(about)).toBeLessThan(0.5);
+  });
+
+  test('moves the highlight as soon as a primary link is clicked', async ({
+    page,
+  }) => {
+    // Hold the About page and its prefetch so the navigation stays pending.
+    let release = () => {};
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    await page.route(
+      (url) => url.pathname === '/about' || url.pathname.startsWith('/about.'),
+      async (route) => {
+        await held;
+        await route.continue();
+      },
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/posts');
+    const nav = page.getByRole('navigation', { name: 'Main navigation' });
+    const posts = nav.getByRole('link', { name: 'Posts' });
+    const about = nav.getByRole('link', { name: 'About' });
+    await expect(posts).toHaveAttribute('aria-current', 'page');
+
+    await about.click();
+    await expect.poll(() => highlightOffset(about)).toBeLessThan(0.5);
+    await expect(posts).toHaveAttribute('aria-current', 'page');
+
+    release();
+    await expect(about).toHaveAttribute('aria-current', 'page');
+    expect(await highlightOffset(about)).toBeLessThan(0.5);
   });
 
   test('keeps the primary links in place when clicking between pages', async ({

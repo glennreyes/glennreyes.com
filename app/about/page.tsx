@@ -46,7 +46,7 @@ export default async function AboutPage() {
       </Page.Header>
       <Image
         alt="Glenn Reyes speaking on stage"
-        className="h-64 w-full rounded-3xl object-cover object-[center_30%] sm:h-96"
+        className="h-64 w-full rounded-xl object-cover object-[center_30%] sm:h-96"
         placeholder="blur"
         preload
         sizes="(min-width: 80rem) 74rem, 92vw"

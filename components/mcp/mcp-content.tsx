@@ -41,7 +41,7 @@ interface DefinitionListProps {
 
 function DefinitionList({ children }: DefinitionListProps) {
   return (
-    <dl className="not-prose overflow-hidden rounded-3xl border border-neutral-200 bg-white/70 text-neutral-600 shadow-sm dark:border-neutral-700/80 dark:bg-neutral-800/60 dark:text-neutral-300">
+    <dl className="not-prose overflow-hidden rounded-xl border border-neutral-200 bg-white/70 text-neutral-600 shadow-sm dark:border-neutral-700/80 dark:bg-neutral-800/60 dark:text-neutral-300">
       {children}
     </dl>
   );

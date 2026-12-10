@@ -25,7 +25,7 @@ export async function InstagramFeed() {
         {posts.map((post) => (
           <li key={post.id}>
             <Link className="grid gap-4" href={post.href}>
-              <div className="aspect-portrait relative overflow-hidden rounded-md">
+              <div className="aspect-portrait relative overflow-hidden rounded-xl">
                 <Image
                   alt={post.caption}
                   className="object-cover"
