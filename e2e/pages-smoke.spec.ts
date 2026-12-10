@@ -39,8 +39,14 @@ test.describe('Page Smoke Tests', () => {
         sidebar.getByRole('link', { name: 'glenn@glennreyes.com' }),
       ).toBeVisible();
       await expect(
-        main.getByRole('link', { name: /^(freediving|sports?|tech)$/i }),
-      ).toHaveCount(0);
+        main.getByRole('link', { name: 'uses page' }),
+      ).toHaveAttribute('href', '/uses');
+      await expect(
+        main.getByRole('link', { name: 'run', exact: true }),
+      ).toHaveAttribute('href', '/sport');
+      await expect(
+        main.getByRole('link', { name: 'freediving', exact: true }),
+      ).toHaveAttribute('href', '/freediving');
     });
 
     test('appearances page loads and displays content', async ({ page }) => {
