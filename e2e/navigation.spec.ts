@@ -236,15 +236,19 @@ test.describe('Navigation', () => {
     const menu = page.getByRole('button', { name: 'Open Menu' });
     const dialog = page.getByRole('dialog');
     await menu.click();
-    await expect(dialog.getByRole('heading', { name: 'Tech' })).toBeVisible();
+    await expect(dialog).toHaveAccessibleName('Tech');
+    await expect(
+      dialog.getByRole('list', { name: 'Chapter links' }).getByRole('link'),
+    ).toHaveText(['Home', 'Posts', 'Projects', 'Speaking', 'About']);
     await dialog.getByRole('link', { name: 'Freediving' }).click();
     await expect(page).toHaveURL('/freediving');
     await expect(dialog).toBeHidden();
 
     await menu.click();
+    await expect(dialog).toHaveAccessibleName('Freediving');
     await expect(
-      dialog.getByRole('heading', { name: 'Freediving' }),
-    ).toBeVisible();
+      dialog.getByRole('link', { name: 'Home', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
     await dialog.getByRole('link', { name: 'Tech' }).click();
     await expect(page).toHaveURL('/');
     await expect(dialog).toBeHidden();

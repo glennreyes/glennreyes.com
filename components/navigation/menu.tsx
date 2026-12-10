@@ -275,6 +275,11 @@ export function Menu() {
   }
   const chapter = getChapter(pathname);
   const primary = chapterNavigation[chapter];
+  const home = chapterLinks[chapter].href;
+  const mobilePrimary = [
+    { href: home, label: 'Home' },
+    ...primary.filter(({ href }) => href !== home),
+  ];
   const secondary = chapters
     .filter((item) => item !== chapter)
     .map((item) => chapterLinks[item]);
@@ -330,8 +335,8 @@ export function Menu() {
           >
             <MenuIcon aria-hidden="true" />
           </SheetTrigger>
-          <SheetContent className="overflow-y-auto p-6 pt-8">
-            <SheetTitle className="pr-12">
+          <SheetContent className="overflow-y-auto p-6 pt-20">
+            <SheetTitle className="sr-only">
               {chapterLinks[chapter].label}
             </SheetTitle>
             <SheetDescription className="sr-only">
@@ -339,7 +344,7 @@ export function Menu() {
             </SheetDescription>
             <nav aria-label="Main navigation" className="grid gap-4 pb-4">
               <ChapterLinks
-                links={primary}
+                links={mobilePrimary}
                 pathname={pathname}
                 onNavigate={closeMenu}
                 mobile
