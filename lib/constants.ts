@@ -11,6 +11,8 @@ export const x = 'glnnreyes';
 
 export const github = 'glennreyes';
 
+export const linkedinProfile = 'https://www.linkedin.com/in/glnnreyes/';
+
 export const instagramProfile = 'https://www.instagram.com/glnnreyes/';
 
 export const stravaProfile = 'https://www.strava.com/athletes/14875783';
