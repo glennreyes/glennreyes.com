@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 
-import { talks } from '../drizzle/schema';
+import { talks, workshops } from '../drizzle/schema';
 
 const directory = await mkdtemp(join(tmpdir(), 'portfolio-e2e-'));
 const url = pathToFileURL(join(directory, 'archive.db')).href;
@@ -41,9 +41,9 @@ try {
 
     // The conference importer attaches its talk appearance to an existing talk.
     const date = new Date('2026-03-01T00:00:00Z');
-    await drizzle(client)
-      .insert(talks)
-      .values({
+    const database = drizzle(client);
+    await database.insert(talks).values([
+      {
         id: 'fixture-talk',
         slug: 'ui-that-builds-itself',
         title: 'UI That Builds Itself',
@@ -52,7 +52,30 @@ try {
         tags: ['react'],
         createdAt: date,
         updatedAt: date,
-      });
+      },
+      {
+        id: 'fixture-archived-talk',
+        slug: 'react-fiber',
+        title: 'React Fiber',
+        abstract: 'A talk about the history of React reconciliation.',
+        slides: 'https://example.com/fiber-slides',
+        status: 'INACTIVE',
+        tags: ['react'],
+        createdAt: new Date('2017-01-01T00:00:00Z'),
+        updatedAt: date,
+      },
+    ]);
+    await database.insert(workshops).values({
+      id: 'fixture-archived-workshop',
+      slug: 'advanced-typescript-for-react',
+      title: 'Advanced TypeScript for React',
+      description: 'A workshop about typing reusable components.',
+      summary: 'Type reusable React components.',
+      status: 'INACTIVE',
+      tags: ['react', 'typescript'],
+      createdAt: date,
+      updatedAt: date,
+    });
   } finally {
     client.close();
   }

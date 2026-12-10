@@ -45,7 +45,7 @@ bun dev
 
 ## Personal site
 
-Tech is the homepage. Its glass navigation links to Posts, Projects, Speaking, and About. Speaking groups the existing Talks, Workshops, and Appearances archives. Freediving and Running & fitness stay in a quieter second group; personal chapters keep a visible Tech link on mobile. Earlier Tech and Work URLs redirect to their current destinations. Geist stays at one text size.
+Tech is the homepage. Its glass navigation links to Posts, Projects, Sessions, and About. Sessions groups the existing Talks, Workshops, and Appearances archives. Freediving and Running & fitness stay in a quieter second group; personal chapters keep a visible Tech link on mobile. Earlier Tech and Work URLs redirect to their current destinations. Geist stays at one text size.
 
 Personal chapters currently show photo-led launch previews, marked noindex. Set `personalChaptersPublished` in `lib/constants.ts` to true to publish the retained galleries, running journal, and HYROX pages. HYROX stays under Running & fitness in the main navigation.
 

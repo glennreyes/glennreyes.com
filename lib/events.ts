@@ -1,5 +1,6 @@
 import { cache } from 'react';
 
+import { withAppearanceRecording } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
 
@@ -157,16 +158,11 @@ async function fetchEventBySlug(slug: string) {
     throw new Error(`Event with slug "${slug}" not found`);
   }
 
-  const overrideUrl = EVENT_URL_OVERRIDES[event.slug];
-
-  if (overrideUrl) {
-    return {
-      ...event,
-      url: overrideUrl,
-    };
-  }
-
-  return event;
+  return {
+    ...event,
+    appearances: event.appearances.map(withAppearanceRecording),
+    url: EVENT_URL_OVERRIDES[event.slug] ?? event.url,
+  };
 }
 
 export const getEventBySlug = cache(fetchEventBySlug);

@@ -3,6 +3,7 @@ import { cache } from 'react';
 import {
   appearanceHistory,
   newestAppearancesFirst,
+  withAppearanceRecording,
 } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
@@ -58,7 +59,9 @@ async function fetchTalkBySlug(slug: string) {
 
   return {
     ...talk,
-    appearances: newestAppearancesFirst(talk.appearances),
+    appearances: newestAppearancesFirst(talk.appearances).map(
+      withAppearanceRecording,
+    ),
   };
 }
 
