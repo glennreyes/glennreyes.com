@@ -1,10 +1,8 @@
 'use client';
 
-import { Search } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 
-import { buttonVariants } from '@/components/ui/button';
 import {
   Dialog,
   DialogContent,
@@ -283,16 +281,12 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger
-        aria-label="Jump or search"
-        className={buttonVariants({
-          size: 'icon',
-          variant: 'ghost',
-          className: 'text-muted-foreground hover:text-foreground rounded-full',
-        })}
-        title="Jump or search (⌘K)"
+        className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground focus-visible:bg-foreground/5 hidden min-h-11 items-center rounded-full px-3 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+        title="Open command palette (⌘K)"
         type="button"
       >
-        <Search aria-hidden="true" className="size-4" />
+        <kbd className="font-mono">⌘K</kbd>
+        <span className="sr-only"> Open command palette</span>
       </DialogTrigger>
       <DialogContent className="max-h-dialog gap-0 overflow-hidden p-0 pt-0 sm:max-w-2xl">
         <DialogTitle className="sr-only">Intent switcher</DialogTitle>
@@ -300,10 +294,6 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
           Jump to any chapter, search posts and projects, or run an action.
         </DialogDescription>
         <div className="flex items-center gap-3 border-b px-5 py-3 pr-16">
-          <Search
-            aria-hidden="true"
-            className="text-muted-foreground size-4 shrink-0"
-          />
           <input
             aria-label="Jump to chapter, post, or action"
             className="placeholder:text-muted-foreground min-h-11 w-full bg-transparent outline-none"

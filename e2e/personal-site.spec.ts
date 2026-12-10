@@ -68,11 +68,11 @@ test('published personal chapters render full interactive sections', async ({
   }
 });
 
-test('intent switcher opens with button and jumps between chapters', async ({
+test('intent switcher opens with ⌘K trigger and jumps between chapters', async ({
   page,
 }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Jump or search' }).click();
+  await page.getByRole('button', { name: /⌘K/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
   await expect(dialog).toBeVisible();
   const input = dialog.getByRole('searchbox', {
