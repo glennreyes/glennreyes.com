@@ -233,6 +233,21 @@ test.describe('Page Smoke Tests', () => {
         );
       }
 
+      const talk = main.getByRole('link', {
+        name: 'UI That Builds Itself',
+        exact: true,
+      });
+      await expect(talk).toContainText('A talk about generative interfaces.');
+      await expect(talk.getByText('react', { exact: true })).toBeVisible();
+      await expect(main.getByText('More about the talk.')).toHaveCount(0);
+
+      const workshop = main.getByRole('link', {
+        name: 'Building Generative UI with MCP in React',
+        exact: true,
+      });
+      await expect(workshop).toContainText('A hands-on workshop');
+      await expect(workshop.getByText('mcp', { exact: true })).toBeVisible();
+
       const appearance = main.getByRole('link', {
         name: /Dutch AI Conference/,
       });
@@ -241,6 +256,7 @@ test.describe('Page Smoke Tests', () => {
         '2026-03-11',
       );
       await expect(appearance).toContainText('Amsterdam, Netherlands');
+      await expect(appearance).toContainText('Talk & workshop');
       await appearance.click();
       await expect(page).toHaveURL('/appearances/2026-03-dutch-ai-conference');
     });

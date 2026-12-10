@@ -10,6 +10,7 @@ const badgeVariants = cva(
   {
     variants: {
       color: {
+        neutral: 'border-border bg-accent text-muted-foreground',
         rose: 'border-rose-200 bg-rose-50 text-rose-500 dark:border-rose-800/50 dark:bg-rose-950/50 dark:text-rose-500',
         sky: 'border-sky-200 bg-sky-50 text-sky-500 dark:border-sky-800/50 dark:bg-sky-950/50 dark:text-sky-500',
         slate:

@@ -88,8 +88,8 @@ export function toFeedEvent(event: FeedEventSource): FeedEvent {
   };
 }
 
-export function groupFeedEventsByDate(
-  events: readonly FeedEvent[],
+export function groupFeedEventsByDate<T extends FeedEvent>(
+  events: readonly T[],
   now: number,
 ) {
   const byStartDate = events.toSorted(

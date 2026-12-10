@@ -47,7 +47,8 @@ try {
         id: 'fixture-talk',
         slug: 'ui-that-builds-itself',
         title: 'UI That Builds Itself',
-        abstract: 'A talk about generative interfaces.',
+        abstract:
+          'A talk about [generative interfaces](https://react.dev/).\n\nMore about the talk.',
         tags: ['react'],
         createdAt: date,
         updatedAt: date,

@@ -1,17 +1,20 @@
 import type { Metadata } from 'next';
+
+import { ArrowRight, CalendarDays, MapPin } from 'lucide-react';
+
 import type { FeedEvent } from '@/lib/events';
-import type { StatusType } from '@/drizzle/schema';
+import type { Talk, Workshop } from '@/drizzle/schema';
 
-import { ArrowRight } from 'lucide-react';
-
+import { Badge } from '@/components/ui/elements/badge';
 import { DateDisplay } from '@/components/ui/elements/date-display';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import { getAllEvents, groupFeedEventsByDate, toFeedEvent } from '@/lib/events';
+import { getMarkdownExcerpt } from '@/lib/mdx/excerpt';
 import { composePlaceByLocation } from '@/lib/place';
-import { getAllTalks } from '@/lib/talks';
+import { getTalkPreviews } from '@/lib/talks';
 import { getTimestamp } from '@/lib/time';
-import { getAllWorkshops } from '@/lib/workshops';
+import { getWorkshopPreviews } from '@/lib/workshops';
 
 export const metadata: Metadata = { title: 'Speaking' };
 
@@ -21,8 +24,62 @@ const appearanceLimit = 5;
 interface PreviewItem {
   href: string;
   title: string;
+  description?: string;
   date?: string;
   place?: string;
+  tags: string[];
+}
+
+function PreviewCard({
+  href,
+  title,
+  description,
+  date,
+  place,
+  tags,
+}: PreviewItem) {
+  const titleId = `${href.slice(1).replaceAll('/', '-')}-title`;
+
+  return (
+    <Link
+      aria-labelledby={titleId}
+      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 gap-2.5 rounded-2xl border p-4 wrap-anywhere transition-colors lg:p-5"
+      href={href}
+      prefetch={false}
+    >
+      {date !== undefined ? (
+        <span className="text-muted-foreground flex items-center gap-2">
+          <CalendarDays aria-hidden="true" className="size-4 shrink-0" />
+          <DateDisplay value={date} />
+        </span>
+      ) : null}
+      <span className="font-medium" id={titleId}>
+        {title}
+      </span>
+      {description !== undefined && description !== '' ? (
+        <p className="text-muted-foreground line-clamp-3">{description}</p>
+      ) : null}
+      {place !== undefined ? (
+        <span className="text-muted-foreground flex items-center gap-2">
+          <MapPin aria-hidden="true" className="size-4 shrink-0" />
+          <span>{place}</span>
+        </span>
+      ) : null}
+      {tags.length > 0 ? (
+        <div className="mt-1 flex flex-wrap gap-1.5">
+          {tags.map((tag) => (
+            <Badge
+              className="max-w-full py-0.5 normal-case"
+              color="neutral"
+              key={tag}
+            >
+              {tag}
+            </Badge>
+          ))}
+        </div>
+      ) : null}
+    </Link>
+  );
 }
 
 interface CollectionPreviewProps {
@@ -44,7 +101,7 @@ function CollectionPreview({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid min-w-0 content-start gap-3 md:row-span-2 md:grid-rows-subgrid"
+      className="grid min-w-0 content-start gap-4 md:row-span-2 md:grid-rows-subgrid"
     >
       <Link
         className="hover:bg-accent focus-visible:bg-accent grid content-start gap-2 rounded-xl p-3 transition-colors"
@@ -60,35 +117,18 @@ function CollectionPreview({
         <p className="text-muted-foreground">{description}</p>
       </Link>
       {visibleGroups.length > 0 ? (
-        <div className="divide-border divide-y self-start rounded-2xl border">
+        <div className="grid gap-6 self-start">
           {visibleGroups.map((group) => (
-            <div className="space-y-1 p-2" key={group.title ?? href}>
+            <div className="grid gap-3" key={group.title ?? href}>
               {group.title !== undefined ? (
-                <h3 className="px-3 pt-1 font-medium text-teal-700 dark:text-teal-300">
+                <h3 className="px-3 font-medium text-teal-700 dark:text-teal-300">
                   {group.title}
                 </h3>
               ) : null}
-              <ol>
+              <ol className="grid gap-4">
                 {group.items.map((item) => (
                   <li key={item.href}>
-                    <Link
-                      className="hover:bg-accent focus-visible:bg-accent grid min-h-11 content-center gap-0.5 px-3 py-2 break-words transition-colors"
-                      href={item.href}
-                      prefetch={false}
-                    >
-                      {item.date !== undefined ? (
-                        <DateDisplay
-                          className="text-muted-foreground"
-                          value={item.date}
-                        />
-                      ) : null}
-                      <span>{item.title}</span>
-                      {item.place !== undefined ? (
-                        <span className="text-muted-foreground">
-                          {item.place}
-                        </span>
-                      ) : null}
-                    </Link>
+                    <PreviewCard {...item} />
                   </li>
                 ))}
               </ol>
@@ -101,40 +141,61 @@ function CollectionPreview({
 }
 
 function previewSessions(
-  sessions: { status: StatusType; slug: string; title: string }[],
+  sessions: (
+    | Pick<Talk, 'abstract' | 'slug' | 'tags' | 'title'>
+    | Pick<Workshop, 'summary' | 'slug' | 'tags' | 'title'>
+  )[],
   href: string,
 ): PreviewItem[] {
-  return [
-    ...sessions.filter((session) => session.status === 'ACTIVE'),
-    ...sessions.filter((session) => session.status === 'INACTIVE'),
-  ]
-    .slice(0, sessionLimit)
-    .map((session) => ({
-      href: `${href}/${session.slug}`,
-      title: session.title,
-    }));
+  return sessions.map((session) => ({
+    href: `${href}/${session.slug}`,
+    title: session.title,
+    description: getMarkdownExcerpt(
+      'abstract' in session ? session.abstract : session.summary,
+    ),
+    tags: [
+      ...new Set(
+        session.tags
+          .map((tag) => tag.trim().toLowerCase())
+          .filter((tag) => tag !== ''),
+      ),
+    ].slice(0, 3),
+  }));
 }
 
-function previewAppearances(events: FeedEvent[]): PreviewItem[] {
+function previewAppearances(
+  events: (FeedEvent & { tags: string[] })[],
+): PreviewItem[] {
   return events.map((event) => ({
     href: `/appearances/${event.slug}`,
     title: event.name,
     date: event.startDate,
     place: composePlaceByLocation(event.location),
+    tags: event.tags,
   }));
 }
 
 export default async function SpeakingPage() {
   const [talks, workshops, events, now] = await Promise.all([
-    getAllTalks(),
-    getAllWorkshops(),
+    getTalkPreviews(sessionLimit),
+    getWorkshopPreviews(sessionLimit),
     getAllEvents(),
     getTimestamp(),
   ]);
-  const { upcoming, past } = groupFeedEventsByDate(
-    events.map(toFeedEvent),
-    now,
-  );
+  const eventsWithTags = events.map((event) => {
+    const tags = [];
+    if (event.appearances.some((appearance) => appearance.talk !== null)) {
+      tags.push('Talk');
+    }
+    if (event.appearances.some((appearance) => appearance.workshop !== null)) {
+      tags.push('Workshop');
+    }
+    return {
+      ...toFeedEvent(event),
+      tags: tags.length === 2 ? ['Talk & workshop'] : tags,
+    };
+  });
+  const { upcoming, past } = groupFeedEventsByDate(eventsWithTags, now);
   const upcomingPreview = upcoming.slice(0, appearanceLimit);
   const pastPreview = past.slice(0, appearanceLimit - upcomingPreview.length);
 
@@ -143,7 +204,7 @@ export default async function SpeakingPage() {
       <Page.Header lead="Sharing what I learn, on stage and in the room.">
         Speaking & teaching.
       </Page.Header>
-      <div className="grid gap-x-6 gap-y-8 md:grid-cols-3 md:gap-y-3">
+      <div className="grid gap-x-6 gap-y-10 md:grid-cols-3 md:gap-y-4">
         <CollectionPreview
           description="Ideas shared on stage, ready to watch."
           groups={[{ items: previewSessions(talks, '/talks') }]}
