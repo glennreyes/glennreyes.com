@@ -125,6 +125,57 @@ test.describe('Page Smoke Tests', () => {
         }
       });
     }
+
+    test('renders blog article headings without link underlines while keeping prose links underlined', async ({
+      page,
+    }) => {
+      await page.goto('/posts/font-size');
+
+      const article = page.getByRole('article');
+      const h2 = article.locator('h2').first();
+      const h2Anchor = h2.locator('a[data-heading-anchor]');
+      const h3Anchor = article.locator('h3 a[data-heading-anchor]').first();
+      const paragraph = article.locator('p').first();
+
+      await expect(h2Anchor).toBeVisible();
+      await expect(h3Anchor).toBeVisible();
+
+      const styles = await h2.evaluate((heading) => {
+        const anchor = heading.querySelector('a[data-heading-anchor]');
+        const headingStyle = getComputedStyle(heading);
+        const anchorStyle = anchor ? getComputedStyle(anchor) : null;
+
+        return {
+          anchorDecoration: anchorStyle?.textDecorationLine ?? null,
+          headingFontWeight: Number(headingStyle.fontWeight),
+          headingMarginBottom: Number.parseFloat(headingStyle.marginBottom),
+          headingMarginTop: Number.parseFloat(headingStyle.marginTop),
+        };
+      });
+
+      const h3Decoration = await h3Anchor.evaluate(
+        (anchor) => getComputedStyle(anchor).textDecorationLine,
+      );
+      const paragraphWeight = await paragraph.evaluate((element) =>
+        Number(getComputedStyle(element).fontWeight),
+      );
+
+      expect(styles.anchorDecoration).toBe('none');
+      expect(h3Decoration).toBe('none');
+      expect(styles.headingMarginTop).toBeGreaterThan(
+        styles.headingMarginBottom,
+      );
+      expect(styles.headingFontWeight).toBeGreaterThan(paragraphWeight);
+
+      await page.goto('/about');
+      const inlineProseLink = page
+        .getByRole('main')
+        .getByRole('link', { name: 'uses page' });
+      const inlineLinkDecoration = await inlineProseLink.evaluate(
+        (anchor) => getComputedStyle(anchor).textDecorationLine,
+      );
+      expect(inlineLinkDecoration).toBe('underline');
+    });
   });
 
   test.describe('Seeded conference', () => {

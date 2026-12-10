@@ -8,7 +8,6 @@ import remarkGfm from 'remark-gfm';
 import { visit } from 'unist-util-visit';
 
 const classes = {
-  autoLink: `before:absolute before:translate-x-[-0.85em] before:text-neutral-400 before:opacity-0 before:transition before:content-['#'] md:before:hover:translate-x-[-1em] md:before:hover:opacity-100 md:before:focus-visible:translate-x-[-1em] md:before:focus-visible:opacity-100 md:before:focus-visible:transition-none`,
   line: `border-x-4 border-transparent px-3 sm:px-5`,
   lineHighlighted: `bg-neutral-100/10 border-l-neutral-100/25`,
 };
@@ -58,7 +57,7 @@ export const mdxOptions = {
         rehypeAutolinkHeadings,
         {
           behavior: 'wrap',
-          properties: { className: [classes.autoLink] },
+          properties: { dataHeadingAnchor: '' },
         } satisfies Parameters<typeof rehypeAutolinkHeadings>[0],
       ],
       () => storeRawCode,
