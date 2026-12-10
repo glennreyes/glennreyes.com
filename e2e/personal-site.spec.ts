@@ -245,10 +245,12 @@ test('projects use the landing page cards with images', async ({ page }) => {
   await page.goto('/projects');
   const cards = page.getByRole('main').getByRole('list').getByRole('link');
   await expect(cards.getByRole('heading')).toHaveText([
+    'ConsentFile',
     'AGUILA Tattoo',
     'Generative UI with MCP',
   ]);
   const destinations = [
+    '/posts/coding-agent-consent-system',
     '/posts/building-aguila-tattoo',
     'https://github.com/glennreyes/generative-ui-mcp-workshop',
   ];
