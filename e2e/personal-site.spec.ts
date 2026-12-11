@@ -111,17 +111,19 @@ test('published personal chapters render full interactive sections', async ({
   await page.goto('/sport/hyrox');
   await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
   await expect(
-    page.getByRole('heading', { name: '8-station benchmark ledger' }),
+    page.getByRole('heading', { name: 'Race splits' }),
   ).toBeVisible();
   await expect(page.getByText('1:27:56').first()).toBeVisible();
   await expect(
     page.getByRole('heading', { name: 'HYROX Barcelona' }),
   ).toBeVisible();
+  await expect(page.getByText(/^Run 8 · 1 km$/)).toBeVisible();
+  await expect(page.getByText('35–39', { exact: true })).toBeVisible();
   await expect(page.getByText(/Verona/i)).toHaveCount(0);
   await expect(page.getByText('Sports overview')).toHaveCount(0);
   await page.getByRole('button', { name: 'Next target' }).click();
   await expect(page.getByText('Target finish')).toBeVisible();
-  await expect(page.getByText('1:24:30')).toBeVisible();
+  await expect(page.getByText('1:22:04')).toBeVisible();
   await expect(
     page
       .getByRole('region', { name: 'Switch chapter' })

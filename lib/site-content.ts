@@ -85,7 +85,7 @@ export const hyroxSummary = {
     event: 'HYROX Barcelona · 11 Nov 2026',
     division: 'Doubles Mixed · AG 35–39',
     finishSeconds: 5276,
-    runSeconds: 2755,
+    runSplitSeconds: [332, 335, 352, 341, 339, 331, 344, 384],
     roxzoneSeconds: 481,
     bestRunSeconds: 331,
     rankOverall: 339,
@@ -93,9 +93,7 @@ export const hyroxSummary = {
     penaltyNote: 'Includes 15s Burpee Broad Jump penalty',
   },
   target: {
-    label: 'Next race · Location undisclosed',
-    paceNote: '6:00 /km run ceiling · sub-1:25 finish',
-    runSeconds: 2880,
+    runCeilingSeconds: 360,
     roxzoneSeconds: 375,
   },
 };
@@ -221,9 +219,11 @@ export const hyroxBarcelonaRace: RaceCardContent & {
   stravaUrl: 'https://www.strava.com/activities/20949931920',
   stats: [
     { label: 'Finish', value: '1:27:56' },
+    { label: 'Runs', value: '45:58' },
+    { label: 'Stations', value: '34:04' },
+    { label: 'Roxzone', value: '8:01' },
     { label: 'Avg run', value: '5:44 /km' },
-    { label: 'Best run', value: '5:31' },
-    { label: 'Age group', value: '#53' },
+    { label: 'Age group', value: '35–39' },
   ],
   highlights: [
     'My first HYROX, raced as mixed doubles',
