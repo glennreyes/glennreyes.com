@@ -80,6 +80,8 @@ test('published personal chapters render full interactive sections', async ({
   ).toBeVisible();
   await expect(page.getByText('~85 m')).toHaveCount(0);
   await expect(page.getByText('21/09/1987')).toHaveCount(0);
+  await expect(page.getByText('Master Freediver')).toBeVisible();
+  await expect(page.getByText(/Montecino/)).toHaveCount(0);
   await page.getByRole('button', { name: 'Show certificate QR code' }).click();
   const certificateDialog = page.getByRole('dialog', {
     name: 'Wave 3 certificate',
@@ -99,6 +101,10 @@ test('published personal chapters render full interactive sections', async ({
   await page.getByRole('radio', { name: 'CO2 table' }).check();
   await expect(page.getByText('Round 1', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Static hold' }).check();
+  const soundToggle = page.getByRole('button', { name: 'Sound' });
+  await expect(soundToggle).toHaveAttribute('aria-pressed', 'true');
+  await soundToggle.click();
+  await expect(soundToggle).toHaveAttribute('aria-pressed', 'false');
   await expect(
     page.getByRole('button', { name: 'Mark contraction' }),
   ).toBeVisible();
