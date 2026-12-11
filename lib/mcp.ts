@@ -96,7 +96,7 @@ const defaultDataSources: MCPDataSources = {
 const MCP_TOOLS: MCPToolDefinition[] = [
   {
     description:
-      'Get a whole-person overview of Glenn Reyes across Tech, Freediving, and Running & fitness',
+      'Get a whole-person overview of Glenn Reyes across Tech and Sports (Freediving, Running, and HYROX)',
     inputSchema: {
       properties: {},
       type: 'object',

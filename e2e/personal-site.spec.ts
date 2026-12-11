@@ -30,7 +30,25 @@ for (const route of routes) {
 test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
-  await page.goto('/freediving');
+  await page.goto('/sports');
+  await expect(page).toHaveURL('/sport');
+  await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Sports.' }),
+  ).toBeVisible();
+  const sportsMain = page.getByRole('main');
+  const freedivingBox = await sportsMain
+    .getByRole('heading', { level: 2, name: 'Freediving' })
+    .boundingBox();
+  const runningBox = await sportsMain
+    .getByRole('heading', { level: 2, name: 'Running' })
+    .boundingBox();
+  if (freedivingBox === null || runningBox === null) {
+    throw new Error('Sports headings are missing');
+  }
+  expect(freedivingBox.y).toBeLessThan(runningBox.y);
+  await sportsMain.getByRole('link', { name: 'Explore Freediving' }).click();
+  await expect(page).toHaveURL('/freediving');
   await expect(page.locator('html')).toHaveAttribute(
     'data-chapter',
     'freediving',
@@ -66,6 +84,29 @@ test('published personal chapters render full interactive sections', async ({
     await sampleButton.click();
     await expect(page.getByText('over 12 weeks')).toBeVisible();
   }
+});
+
+test('homepage keeps freediving visible under Sports', async ({ page }) => {
+  await page.goto('/');
+  const sports = page.getByRole('region', { name: 'Sports' });
+  await expect(sports).toBeVisible();
+  const photo = sports.getByRole('img', {
+    name: /freediver silhouetted in blue water/,
+  });
+  await photo.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      photo.evaluate((element) =>
+        element instanceof HTMLImageElement ? element.naturalWidth : 0,
+      ),
+    )
+    .toBeGreaterThan(0);
+  await expect(
+    sports.getByRole('link', { name: 'Explore Freediving' }),
+  ).toHaveAttribute('href', '/freediving');
+  await expect(
+    sports.getByRole('link', { name: 'All Sports' }),
+  ).toHaveAttribute('href', '/sport');
 });
 
 test('intent switcher opens with ⌘K trigger and jumps between chapters', async ({

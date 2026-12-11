@@ -216,7 +216,7 @@ export const hyroxStations: readonly HyroxStation[] = [
 
 export const viennaCityMarathonDate = '2027-04-18';
 
-export type ChapterId = 'tech' | 'freediving' | 'sport';
+export type ChapterId = 'tech' | 'sport';
 
 export interface ChapterDoorway {
   id: ChapterId;
@@ -237,20 +237,13 @@ export const chapterDoorways: readonly ChapterDoorway[] = [
     alt: 'Glenn speaking at a software conference',
   },
   {
-    id: 'freediving',
-    href: '/freediving',
-    title: 'Freediving',
-    description: 'One breath. Underwater films, dive notes, and Unitydive.',
-    image: '/media/freediving/blue-canyon.webp',
-    alt: 'A freediver silhouetted in blue water between two rock walls',
-  },
-  {
     id: 'sport',
     href: '/sport',
-    title: 'Running & fitness',
-    description: 'Marathon season 2027, HYROX benchmarks, and recent runs.',
-    image: '/media/sport/hyrox-barcelona-row.webp',
-    alt: 'Glenn gripping the rowing handle at HYROX Barcelona',
+    title: 'Sports',
+    description:
+      'Freediving, marathon season 2027, HYROX benchmarks, and recent runs.',
+    image: '/media/freediving/blue-canyon.webp',
+    alt: 'A freediver silhouetted in blue water between two rock walls',
   },
 ];
 
@@ -269,17 +262,17 @@ export const nowSnapshot: readonly NowItem[] = [
     href: '/tech/ai',
   },
   {
-    chapter: 'Running & fitness',
+    chapter: 'Sports · Freediving',
+    title: 'No-fins & Unitydive',
+    detail: 'Pool apnea drills between trips and shaping Unitydive.',
+    href: '/freediving',
+  },
+  {
+    chapter: 'Sports · Running & HYROX',
     title: 'Marathon season 2027 & HYROX',
     detail:
       'Building aerobic base for VCM 2027 alongside hybrid strength work.',
     href: '/sport',
-  },
-  {
-    chapter: 'Freediving',
-    title: 'No-fins & Unitydive',
-    detail: 'Pool apnea drills between trips and shaping Unitydive.',
-    href: '/freediving',
   },
 ];
 

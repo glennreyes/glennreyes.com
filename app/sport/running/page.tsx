@@ -73,7 +73,8 @@ export default function RunningPage() {
         <ActivitySummary />
       </Suspense>
       <div className="flex flex-wrap gap-6 border-t pt-6">
-        <SectionLink href="/sport">Sport overview</SectionLink>
+        <SectionLink href="/sport">Sports overview</SectionLink>
+        <SectionLink href="/freediving">Freediving</SectionLink>
         <SectionLink href="/sport/hyrox">HYROX</SectionLink>
       </div>
     </Page>

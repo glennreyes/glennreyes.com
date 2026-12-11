@@ -87,8 +87,9 @@ describe('MCP core utilities', () => {
     );
 
     expect(response.isError).toBeUndefined();
+    expect(response.content?.[0]?.text).toContain('Sports');
     expect(response.content?.[0]?.text).toContain('Freediving');
-    expect(response.content?.[0]?.text).toContain('Running & fitness');
+    expect(response.content?.[0]?.text).toContain('HYROX');
     expect(response.uiResource?.metadata?.title).toBe(
       'Glenn Reyes Profile Snapshot',
     );

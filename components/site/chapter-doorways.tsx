@@ -5,6 +5,7 @@ import speaking from '@/assets/images/speaking.jpg';
 import { Link } from '@/components/ui/link/link';
 import type { ChapterId } from '@/lib/site-content';
 import { chapterDoorways } from '@/lib/site-content';
+import { cn } from '@/lib/utils';
 
 interface ChapterDoorwaysProps {
   current: Exclude<ChapterId, 'tech'>;
@@ -20,13 +21,18 @@ export function ChapterDoorways({ current }: ChapterDoorwaysProps) {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-medium" id="other-chapters-heading">
-          Other chapters
+          {destinations.length === 1 ? 'Other chapter' : 'Other chapters'}
         </h2>
         <p className="text-muted-foreground">
           Switch between the different sides of what I do.
         </p>
       </div>
-      <ul className="grid gap-3 md:grid-cols-2">
+      <ul
+        className={cn(
+          'grid gap-3',
+          destinations.length > 1 && 'md:grid-cols-2',
+        )}
+      >
         {destinations.map(({ alt, description, href, image, title }) => (
           <li key={href}>
             <Link

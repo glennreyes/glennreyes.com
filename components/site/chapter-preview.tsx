@@ -34,12 +34,12 @@ export function ChapterPreview({ chapter }: ChapterPreviewProps) {
         <div className="grid justify-items-start gap-6">
           <div className="grid gap-3">
             <h1 className="font-medium">
-              {underwater ? 'Freediving.' : 'Running & fitness.'}
+              {underwater ? 'Freediving.' : 'Sports.'}
             </h1>
             <p>
               {underwater
                 ? 'A different perspective, below the surface.'
-                : 'Running, HYROX, and life away from the screen.'}
+                : 'Freediving, running, HYROX, and life away from the screen.'}
             </p>
             <p className="text-muted-foreground">
               More of this side of me, soon.

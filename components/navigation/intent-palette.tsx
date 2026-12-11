@@ -45,43 +45,43 @@ const staticCommands: readonly PaletteCommand[] = [
     href: '/',
   },
   {
-    id: 'chapter-freediving',
+    id: 'chapter-sport',
     group: 'Chapters',
+    title: 'Sports',
+    meta: '/sport',
+    description:
+      'Freediving, running, HYROX, marathon season 2027, and everyday training sessions.',
+    keywords: 'sports sport freediving running fitness marathon hyrox strava',
+    href: '/sport',
+  },
+  {
+    id: 'sport-freediving',
+    group: 'Sports',
     title: 'Freediving',
     meta: '/freediving',
     description:
       'One breath. Underwater films, Napaling & Moalboal dive notes, and Unitydive.',
-    keywords: 'freediving dive water napaling moalboal unitydive breath',
+    keywords: 'sports freediving dive water napaling moalboal unitydive breath',
     href: '/freediving',
   },
   {
-    id: 'chapter-sport',
-    group: 'Chapters',
-    title: 'Running & fitness',
-    meta: '/sport',
-    description:
-      'Running, HYROX, marathon season 2027, and everyday training sessions.',
-    keywords: 'sport running fitness marathon hyrox strava',
-    href: '/sport',
-  },
-  {
     id: 'sport-running',
-    group: 'Running & fitness',
+    group: 'Sports',
     title: 'Running journal & VCM 2027',
     meta: '/sport/running',
     description:
       'Vienna City Marathon 2027 countdown and 12-week monochrome running rhythm.',
-    keywords: 'running marathon vcm bim garmin health journal',
+    keywords: 'sports running marathon vcm bim garmin health journal',
     href: '/sport/running',
   },
   {
     id: 'sport-hyrox',
-    group: 'Running & fitness',
+    group: 'Sports',
     title: 'HYROX 8-station ledger',
     meta: '/sport/hyrox',
     description:
       'SkiErg, Sled Push, Sled Pull, Burpees, Rowing, Farmers Carry, Lunges, Wall Balls.',
-    keywords: 'hyrox barcelona strength sled splits stations',
+    keywords: 'sports hyrox barcelona strength sled splits stations',
     href: '/sport/hyrox',
   },
   {
@@ -364,7 +364,7 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
               </div>
             ) : (
               <p className="text-muted-foreground">
-                Search across Tech, Freediving, and Running &amp; fitness.
+                Search across Tech and Sports.
               </p>
             )}
             <p className="text-muted-foreground">

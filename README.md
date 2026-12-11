@@ -45,9 +45,9 @@ bun dev
 
 ## Personal site
 
-Tech is the homepage. Its glass navigation links to Posts, Projects, Sessions, and About. Sessions groups the existing Talks, Workshops, and Appearances archives. Freediving and Running & fitness stay in a quieter second group; personal chapters keep a visible Tech link on mobile. Earlier Tech and Work URLs redirect to their current destinations. Geist stays at one text size.
+Tech is the homepage. Its glass navigation links to Posts, Projects, Sessions, and About. Sessions groups the existing Talks, Workshops, and Appearances archives. Sports stays in a quieter second group covering Freediving, Running, and HYROX (with Freediving first on `/sport` and keeping `/freediving`); personal chapters keep a visible Tech link on mobile. Earlier Tech, Work, and Sports URLs redirect to their current destinations. Geist stays at one text size.
 
-Personal chapters currently show photo-led launch previews, marked noindex. Set `personalChaptersPublished` in `lib/constants.ts` to true to publish the retained galleries, running journal, and HYROX pages. HYROX stays under Running & fitness in the main navigation.
+Personal chapters currently show photo-led launch previews, marked noindex when unpublished. Set `personalChaptersPublished` in `lib/constants.ts` to true to publish the retained galleries, running journal, and HYROX pages. Freediving, Running, and HYROX stay under Sports in the main navigation.
 
 Interactive primitives use the pinned Vercel UI SDK beta (`@ui-sdk/core` and `@ui-sdk/react`) with Tailwind styling. It replaces Radix and next-themes; existing `theme` localStorage choices are preserved. The React Compiler uses its default inference mode.
 

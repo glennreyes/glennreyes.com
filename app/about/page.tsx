@@ -106,7 +106,7 @@ export default async function AboutPage() {
           <h2 className="font-medium" id="now-heading">
             Right now
           </h2>
-          <p className="text-muted-foreground">Across all three chapters</p>
+          <p className="text-muted-foreground">Across Tech and Sports</p>
         </div>
         <ul className="grid gap-3 md:grid-cols-3">
           {nowSnapshot.map(({ chapter, detail, href, title }) => (

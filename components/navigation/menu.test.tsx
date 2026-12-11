@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expect, test, vi } from 'vitest';
 
@@ -24,10 +24,14 @@ test('the SDK can discover and operate the named mobile drawer', async () => {
     });
     expect(result.ok).toBe(true);
   });
-  expect(screen.getByRole('dialog')).toHaveAccessibleName('Freediving');
+  const dialog = screen.getByRole('dialog');
+  expect(dialog).toHaveAccessibleName('Sports');
+  expect(
+    within(dialog).getByRole('link', { name: 'Freediving' }),
+  ).toHaveAttribute('aria-current', 'page');
   await act(async () => {
     const result = await agent.act({
-      steps: [{ ref: 'Freediving', action: 'setOpen', args: [false] }],
+      steps: [{ ref: 'Sports', action: 'setOpen', args: [false] }],
     });
     expect(result.ok).toBe(true);
   });
