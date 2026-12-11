@@ -182,14 +182,14 @@ test('homepage cards align across breakpoints', async ({ page }) => {
 
   await expect(projects.getByRole('heading', { level: 3 })).toHaveText([
     'ConsentFile',
-    'AGUILA Tattoo',
+    'How I Steer Coding Agents',
     'Generative UI with MCP',
   ]);
   await expect(sectionLinks).toHaveCount(3);
 
   for (const [group, title, href] of [
     [projects, 'ConsentFile', '/posts/coding-agent-consent-system'],
-    [projects, 'AGUILA Tattoo', '/posts/building-aguila-tattoo'],
+    [projects, 'How I Steer Coding Agents', '/posts/building-aguila-tattoo'],
     [
       projects,
       'Generative UI with MCP',
@@ -239,6 +239,16 @@ test('homepage cards align across breakpoints', async ({ page }) => {
       previousBottom = y + height;
     }
   }
+
+  await projects
+    .getByRole('link')
+    .filter({
+      has: page.getByRole('heading', { name: 'How I Steer Coding Agents' }),
+    })
+    .click();
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'What It Took to Ship With Codex',
+  );
 });
 
 test('projects use the landing page cards with images', async ({ page }) => {
@@ -246,7 +256,7 @@ test('projects use the landing page cards with images', async ({ page }) => {
   const cards = page.getByRole('main').getByRole('list').getByRole('link');
   await expect(cards.getByRole('heading')).toHaveText([
     'ConsentFile',
-    'AGUILA Tattoo',
+    'How I Steer Coding Agents',
     'Generative UI with MCP',
   ]);
   const destinations = [

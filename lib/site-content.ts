@@ -297,13 +297,14 @@ export const projects = [
   },
   {
     slug: 'aguila',
-    title: 'AGUILA Tattoo',
-    description: 'A digital home for a tattoo studio.',
+    title: 'How I Steer Coding Agents',
+    description:
+      'What Codex got right and where I stepped in building AGUILA Tattoo.',
     href: '/posts/building-aguila-tattoo',
-    action: 'Read the build story',
+    action: 'Read the case study',
     image: {
-      src: '/images/building-aguila-tattoo/hero.webp',
-      alt: 'AGUILA Tattoo homepage with a consultation link over a monochrome tattoo video',
+      src: '/images/building-aguila-tattoo/codex-feedback.webp',
+      alt: 'Feedback to Codex: The dots feel fine. The swipe feels rough.',
     },
   },
   {
