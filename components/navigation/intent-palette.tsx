@@ -40,8 +40,8 @@ const staticCommands: readonly PaletteCommand[] = [
     title: 'Tech',
     meta: '/',
     description:
-      'Software engineering, AI interfaces, writing, speaking, and workshops.',
-    keywords: 'tech home software engineering code portfolio',
+      'Software engineering, AI agent workflows, writing, speaking, and workshops.',
+    keywords: 'tech home software engineering ai agents code portfolio',
     href: '/',
   },
   {
@@ -49,29 +49,28 @@ const staticCommands: readonly PaletteCommand[] = [
     group: 'Chapters',
     title: 'Sports',
     meta: '/sport',
-    description:
-      'Freediving, running, HYROX, marathon season 2027, and everyday training sessions.',
+    description: 'Freediving, running, HYROX, and everyday training sessions.',
     keywords: 'sports sport freediving running fitness marathon hyrox strava',
     href: '/sport',
   },
   {
     id: 'sport-freediving',
     group: 'Sports',
-    title: 'Freediving',
+    title: 'Freediving & Breath Work',
     meta: '/freediving',
     description:
-      'One breath. Underwater films, Napaling & Moalboal dive notes, and Unitydive.',
-    keywords: 'sports freediving dive water napaling moalboal unitydive breath',
+      'Quiet, depth, and guided breath work cadences, CO2 tables, and static holds.',
+    keywords: 'sports freediving dive water breath work apnea co2 table static',
     href: '/freediving',
   },
   {
     id: 'sport-running',
     group: 'Sports',
-    title: 'Running journal & VCM 2027',
+    title: 'Running & VCM 2027',
     meta: '/sport/running',
     description:
-      'Vienna City Marathon 2027 countdown and 12-week monochrome running rhythm.',
-    keywords: 'sports running marathon vcm bim garmin health journal',
+      'BIM 2026 half marathon, Vienna City Marathon 2027 build, and running journal.',
+    keywords: 'sports running marathon vcm bim garmin health journal pace',
     href: '/sport/running',
   },
   {
@@ -80,8 +79,8 @@ const staticCommands: readonly PaletteCommand[] = [
     title: 'HYROX 8-station ledger',
     meta: '/sport/hyrox',
     description:
-      'SkiErg, Sled Push, Sled Pull, Burpees, Rowing, Farmers Carry, Lunges, Wall Balls.',
-    keywords: 'sports hyrox barcelona strength sled splits stations',
+      'Barcelona Doubles Mixed 1:27:56 splits and next race station targets.',
+    keywords: 'sports hyrox barcelona doubles mixed strength sled splits',
     href: '/sport/hyrox',
   },
   {

@@ -71,7 +71,7 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
 
   const photo = page
     .getByRole('img', {
-      name: /freediver surrounded by a swirling school of sardines/,
+      name: /freediver silhouetted in blue water/,
     })
     .first();
   await expect(photo).toBeVisible();

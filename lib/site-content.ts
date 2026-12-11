@@ -69,61 +69,6 @@ export const freedivingMedia = z.array(mediaSchema).parse([
   },
 ]);
 
-export interface FreedivingEntry {
-  code: string;
-  name: string;
-  detail: string;
-  meta: string;
-}
-
-export const freedivingDisciplines: readonly FreedivingEntry[] = [
-  {
-    code: 'CNF',
-    name: 'Constant Weight No Fins',
-    detail: 'Purest feel underwater; focus on streamline and glide.',
-    meta: 'Favourite',
-  },
-  {
-    code: 'CWTB',
-    name: 'Constant Weight Bi-Fins',
-    detail: 'Steady finning cadence along vertical wall drop-offs.',
-    meta: 'Open water',
-  },
-  {
-    code: 'FIM',
-    name: 'Free Immersion',
-    detail: 'Relaxed line pulls for warm-ups and equalization.',
-    meta: 'Line training',
-  },
-  {
-    code: 'STA',
-    name: 'Static Apnea',
-    detail: 'Breath stillness, relaxation, and CO2 tolerance drills.',
-    meta: 'Pool · Vienna',
-  },
-];
-
-export const freedivingSpots: readonly FreedivingEntry[] = [
-  {
-    code: 'PH',
-    name: 'Napaling Reef, Panglao',
-    detail: 'Clear blue wall drop-off with dense sardine schools.',
-    meta: 'August 2026',
-  },
-  {
-    code: 'PH',
-    name: 'Moalboal, Cebu',
-    detail: 'Sardine baitball right off the coast at sunrise and sunset.',
-    meta: 'June 2025',
-  },
-  {
-    code: 'AT',
-    name: 'Vienna pools & lakes',
-    detail: 'Off-season apnea tables, technique, and buddy sessions.',
-    meta: 'Year-round',
-  },
-];
-
 export interface HyroxStation {
   id: string;
   order: string;
@@ -131,12 +76,29 @@ export interface HyroxStation {
   distance: string;
   baselineSeconds: number;
   targetSeconds: number;
+  place?: number;
   note: string;
 }
 
-export const hyroxRunTotals = {
-  baselineSeconds: 8 * 270,
-  targetSeconds: 8 * 255,
+export const hyroxSummary = {
+  baseline: {
+    event: 'HYROX Barcelona · 11 Nov 2026',
+    division: 'Doubles Mixed · AG 35–39',
+    finishSeconds: 5276,
+    runSeconds: 2755,
+    roxzoneSeconds: 481,
+    bestRunSeconds: 331,
+    rankOverall: 339,
+    rankAgeGroup: 53,
+    penaltyNote: 'Includes 15s Burpee Broad Jump penalty',
+    recapUrl: 'https://www.instagram.com/glnnreyes/p/DfsuyEcjXUJ/',
+  },
+  target: {
+    label: 'Next race · Location undisclosed',
+    paceNote: '6:00 /km run ceiling · sub-1:25 finish',
+    runSeconds: 2880,
+    roxzoneSeconds: 375,
+  },
 };
 
 export const hyroxStations: readonly HyroxStation[] = [
@@ -145,72 +107,129 @@ export const hyroxStations: readonly HyroxStation[] = [
     order: '01',
     name: 'SkiErg',
     distance: '1000 m',
-    baselineSeconds: 258,
-    targetSeconds: 245,
-    note: 'Steady rhythm to avoid spiking heart rate on the opening station.',
+    baselineSeconds: 295,
+    targetSeconds: 265,
+    place: 404,
+    note: 'Clean opening rhythm without the first-race setup mistake from Barcelona.',
   },
   {
     id: 'sled-push',
     order: '02',
     name: 'Sled Push',
     distance: '50 m',
-    baselineSeconds: 174,
-    targetSeconds: 150,
-    note: 'Four unbroken 12.5 m blocks with low drive and short transitions.',
+    baselineSeconds: 143,
+    targetSeconds: 135,
+    place: 235,
+    note: 'Moved smoothly in Barcelona—keep the low drive and tight turns.',
   },
   {
     id: 'sled-pull',
     order: '03',
     name: 'Sled Pull',
     distance: '50 m',
-    baselineSeconds: 226,
-    targetSeconds: 205,
-    note: 'Walk-back hip drive to save grip strength for Farmers Carry.',
+    baselineSeconds: 282,
+    targetSeconds: 235,
+    place: 312,
+    note: 'Biggest time gain on the floor with cleaner rope management and steady walk-backs.',
   },
   {
     id: 'burpees',
     order: '04',
     name: 'Burpee Broad Jumps',
     distance: '80 m',
-    baselineSeconds: 292,
-    targetSeconds: 265,
-    note: 'Consistent step-up cadence keeps breathing under control into Rowing.',
+    baselineSeconds: 228,
+    targetSeconds: 210,
+    place: 268,
+    note: 'First real wave of fatigue in Barcelona plus a 15s penalty—keep clean foot placement and steady step-ups.',
   },
   {
     id: 'rowing',
     order: '05',
     name: 'Rowing',
     distance: '1000 m',
-    baselineSeconds: 252,
-    targetSeconds: 240,
-    note: 'Controlled stroke rate to reset calves before the final three stations.',
+    baselineSeconds: 318,
+    targetSeconds: 285,
+    place: 416,
+    note: 'Controlled stroke rate to settle breathing before the final three stations.',
   },
   {
     id: 'farmers-carry',
     order: '06',
     name: 'Farmers Carry',
     distance: '200 m',
-    baselineSeconds: 118,
-    targetSeconds: 108,
-    note: 'Fast unbroken shuffle with a quick chalk stop on entry.',
+    baselineSeconds: 137,
+    targetSeconds: 130,
+    place: 427,
+    note: 'Felt solid in Barcelona—keep fast posture and crisp handoffs.',
   },
   {
     id: 'sandbag-lunges',
     order: '07',
     name: 'Sandbag Lunges',
     distance: '100 m',
-    baselineSeconds: 285,
-    targetSeconds: 255,
-    note: 'Even knee-touch pace without pausing at the turnarounds.',
+    baselineSeconds: 268,
+    targetSeconds: 235,
+    place: 359,
+    note: 'Stay ahead of leg cramps with even knee-touch pacing and unbroken sets.',
   },
   {
     id: 'wall-balls',
     order: '08',
     name: 'Wall Balls',
     distance: '100 reps',
-    baselineSeconds: 315,
-    targetSeconds: 270,
-    note: 'Planned sets with short breaths to close out the race floor.',
+    baselineSeconds: 373,
+    targetSeconds: 320,
+    place: 397,
+    note: 'Planned sets with short breaths to empty the tank cleanly at the finish.',
+  },
+];
+
+export const bim2026Race = {
+  event: 'Bohol International Marathon 2026',
+  shortTitle: 'BIM 2026',
+  date: '30 August 2026',
+  location: 'Panglao, Bohol',
+  distance: '21.1 km',
+  category: 'Half Marathon',
+  bib: '2286A',
+  startTime: '03:00',
+  quote: 'You don’t have to be fast. You just have to keep going.',
+  story:
+    'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish—with lechon doing the heavy lifting for carb loading.',
+  instagramUrl: 'https://www.instagram.com/glnnreyes/p/Dc1dH2hjebG/',
+};
+
+export interface TrainingPhase {
+  month: string;
+  phase: string;
+  focus: string;
+}
+
+export const vcm2027Plan: readonly TrainingPhase[] = [
+  {
+    month: 'Dec 2026',
+    phase: 'Aerobic base',
+    focus: 'Easy mileage, weekly consistency, and tendon durability.',
+  },
+  {
+    month: 'Jan 2027',
+    phase: 'Volume build',
+    focus: 'Progressive weekend long runs and steady Zone 2 rhythm.',
+  },
+  {
+    month: 'Feb 2027',
+    phase: 'Threshold & strength',
+    focus: 'Tempo blocks, marathon-pace segments, and hybrid leg strength.',
+  },
+  {
+    month: 'Mar 2027',
+    phase: 'Peak block',
+    focus: 'Longest runs, race-day fueling practice, and pacing lock-in.',
+  },
+  {
+    month: 'Apr 2027',
+    phase: 'Taper & race day',
+    focus: 'Fresh legs for 42.2 km in Vienna on 18 April.',
   },
 ];
 
@@ -233,15 +252,14 @@ export const chapterDoorways: readonly ChapterDoorway[] = [
     href: '/',
     title: 'Tech',
     description:
-      'Software engineering, AI interfaces, writing, speaking, and workshops.',
+      'Software engineering, AI agent workflows, writing, speaking, and workshops.',
     alt: 'Glenn speaking at a software conference',
   },
   {
     id: 'sport',
     href: '/sport',
     title: 'Sports',
-    description:
-      'Freediving, marathon season 2027, HYROX benchmarks, and recent runs.',
+    description: 'Freediving, running, and HYROX away from the screen.',
     image: '/media/freediving/blue-canyon.webp',
     alt: 'A freediver silhouetted in blue water between two rock walls',
   },
@@ -257,19 +275,19 @@ export interface NowItem {
 export const nowSnapshot: readonly NowItem[] = [
   {
     chapter: 'Tech',
-    title: 'AI & conversational interfaces',
-    detail: 'Building with React, MCP, and intent-first UI systems in Vienna.',
+    title: 'AI agent workflows',
+    detail: 'Building with React, MCP, and AI agent workflows in Vienna.',
     href: '/tech/ai',
   },
   {
     chapter: 'Sports · Freediving',
-    title: 'No-fins & Unitydive',
-    detail: 'Pool apnea drills between trips and shaping Unitydive.',
+    title: 'Stillness & breath work',
+    detail: 'Breath work and apnea practice whenever I’m away from the water.',
     href: '/freediving',
   },
   {
     chapter: 'Sports · Running & HYROX',
-    title: 'Marathon season 2027 & HYROX',
+    title: 'Vienna City Marathon 2027 & HYROX',
     detail:
       'Building aerobic base for VCM 2027 alongside hybrid strength work.',
     href: '/sport',

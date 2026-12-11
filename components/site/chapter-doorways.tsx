@@ -15,18 +15,10 @@ export function ChapterDoorways({ current }: ChapterDoorwaysProps) {
   const destinations = chapterDoorways.filter((item) => item.id !== current);
 
   return (
-    <section
-      aria-labelledby="other-chapters-heading"
-      className="grid gap-4 border-t pt-8"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-medium" id="other-chapters-heading">
-          {destinations.length === 1 ? 'Other chapter' : 'Other chapters'}
-        </h2>
-        <p className="text-muted-foreground">
-          Switch between the different sides of what I do.
-        </p>
-      </div>
+    <section aria-label="Switch chapter" className="grid gap-4 pt-4">
+      <p className="text-muted-foreground">
+        Switch between the different sides of what I do.
+      </p>
       <ul
         className={cn(
           'grid gap-3',

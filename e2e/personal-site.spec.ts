@@ -30,6 +30,7 @@ for (const route of routes) {
 test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/sports');
   await expect(page).toHaveURL('/sport');
   await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
@@ -37,16 +38,23 @@ test('published personal chapters render full interactive sections', async ({
     page.getByRole('heading', { level: 1, name: 'Sports.' }),
   ).toBeVisible();
   const sportsMain = page.getByRole('main');
+  await expect(sportsMain.getByText('HYROX format')).toHaveCount(0);
+  await expect(sportsMain.getByText('Other chapter')).toHaveCount(0);
+  await expect(sportsMain.getByText(/BIM/)).toHaveCount(0);
   const freedivingBox = await sportsMain
     .getByRole('heading', { level: 2, name: 'Freediving' })
     .boundingBox();
   const runningBox = await sportsMain
     .getByRole('heading', { level: 2, name: 'Running' })
     .boundingBox();
-  if (freedivingBox === null || runningBox === null) {
+  const hyroxBox = await sportsMain
+    .getByRole('heading', { level: 2, name: 'HYROX' })
+    .boundingBox();
+  if (freedivingBox === null || runningBox === null || hyroxBox === null) {
     throw new Error('Sports headings are missing');
   }
   expect(freedivingBox.y).toBeLessThan(runningBox.y);
+  expect(Math.abs(runningBox.y - hyroxBox.y)).toBeLessThan(2);
   await sportsMain.getByRole('link', { name: 'Explore Freediving' }).click();
   await expect(page).toHaveURL('/freediving');
   await expect(page.locator('html')).toHaveAttribute(
@@ -54,36 +62,62 @@ test('published personal chapters render full interactive sections', async ({
     'freediving',
   );
   await expect(
-    page.getByRole('heading', { name: 'Gallery', exact: true }),
+    page.getByRole('heading', { name: 'Breath Work', exact: true }),
   ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Gallery', exact: true }),
+  ).toHaveCount(0);
   await expect(
     page.getByRole('heading', { name: 'Dive log', exact: true }),
+  ).toHaveCount(0);
+  await expect(page.getByText('Unitydive')).toHaveCount(0);
+  await expect(page.getByText('Sports overview')).toHaveCount(0);
+  await page.getByRole('button', { name: 'CO2 table' }).click();
+  await expect(page.getByText('Round 1', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Static hold' }).click();
+  await expect(
+    page.getByRole('button', { name: 'Mark contraction' }),
   ).toBeVisible();
   await expect(
-    page.getByRole('heading', { name: 'One breath', exact: true }),
+    page
+      .getByRole('region', { name: 'Switch chapter' })
+      .getByText(/AI agent workflows/),
   ).toBeVisible();
-  await page.getByRole('button', { name: 'Dive spots' }).click();
-  await expect(page.getByText('Napaling Reef, Panglao')).toBeVisible();
 
   await page.goto('/sport/hyrox');
   await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
   await expect(
     page.getByRole('heading', { name: '8-station benchmark ledger' }),
   ).toBeVisible();
+  await expect(page.getByText('1:27:56').first()).toBeVisible();
+  await expect(page.getByText(/Verona/i)).toHaveCount(0);
+  await expect(page.getByText('Sports overview')).toHaveCount(0);
   await page.getByRole('button', { name: 'Next target' }).click();
   await expect(page.getByText('Target finish')).toBeVisible();
+  await expect(page.getByText('1:24:30')).toBeVisible();
+  await expect(
+    page
+      .getByRole('region', { name: 'Switch chapter' })
+      .getByText(/AI agent workflows/),
+  ).toBeVisible();
 
   await page.goto('/sport/running');
   await expect(
-    page.getByRole('heading', { name: 'Marathon season, 2027.' }),
+    page.getByRole('heading', { name: 'Bohol International Marathon 2026' }),
   ).toBeVisible();
-  const sampleButton = page.getByRole('button', {
-    name: 'Preview sample rhythm',
-  });
-  if (await sampleButton.isVisible()) {
-    await sampleButton.click();
-    await expect(page.getByText('over 12 weeks')).toBeVisible();
-  }
+  await expect(
+    page.getByRole('heading', { name: 'Vienna City Marathon 2027' }),
+  ).toBeVisible();
+  await expect(page.getByText('Marathon season')).toHaveCount(0);
+  await expect(page.getByText('over 12 weeks')).toBeVisible();
+  await expect(page.getByText('Pace trend')).toBeVisible();
+  await expect(page.locator('#journal svg polyline')).toBeVisible();
+  await expect(page.getByText('Sports overview')).toHaveCount(0);
+  await expect(
+    page
+      .getByRole('region', { name: 'Switch chapter' })
+      .getByText(/AI agent workflows/),
+  ).toBeVisible();
 });
 
 test('homepage keeps freediving visible under Sports', async ({ page }) => {

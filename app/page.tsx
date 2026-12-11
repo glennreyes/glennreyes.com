@@ -1,3 +1,4 @@
+import { ArrowRight } from 'lucide-react';
 import Image from 'next/image';
 
 import { Hero } from '@/components/home/hero';
@@ -63,12 +64,18 @@ export default function RootPage() {
           <div className="grid justify-items-start gap-4 md:col-span-7">
             <h3 className="font-medium">One breath, below the surface.</h3>
             <p className="text-muted-foreground">
-              Freediving films and dive notes from Napaling and Moalboal,
-              alongside marathon training and HYROX sessions.
+              Freediving is where I find stillness away from the keyboard—along
+              with road miles toward Vienna City Marathon 2027 and HYROX races.
             </p>
             <div className="flex flex-wrap gap-6">
-              <SectionLink href="/freediving">Explore Freediving</SectionLink>
-              <SectionLink href="/sport">All Sports</SectionLink>
+              <SectionLink href="/freediving">
+                <span>Explore Freediving</span>
+                <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+              </SectionLink>
+              <SectionLink href="/sport">
+                <span>All Sports</span>
+                <ArrowRight aria-hidden="true" className="ml-2 size-4" />
+              </SectionLink>
             </div>
           </div>
         </div>

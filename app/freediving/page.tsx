@@ -1,23 +1,18 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 
 import { BreathPacer } from '@/components/site/breath-pacer';
 import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
-import { DepthGauge } from '@/components/site/depth-gauge';
-import { DiveLog } from '@/components/site/dive-log';
-import { MediaCard } from '@/components/site/media-card';
-import { MediaGallery } from '@/components/site/media-gallery';
-import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
 import { personalChaptersPublished } from '@/lib/constants';
-import { freedivingMedia } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   robots: personalChaptersPublished
     ? undefined
     : { index: false, follow: true },
   title: 'Freediving',
-  description: 'Freediving films and photographs by Glenn Reyes.',
+  description: 'Freediving and breath work with Glenn Reyes.',
 };
 
 export default function FreedivingPage() {
@@ -25,55 +20,29 @@ export default function FreedivingPage() {
     return <ChapterPreview chapter="freediving" />;
   }
 
-  const cover = freedivingMedia.find((media) => media.id === 'sardines');
-
   return (
     <Page>
-      <DepthGauge />
-      <header className="relative isolate grid min-h-80 content-end gap-3 overflow-hidden rounded-xl bg-slate-950 p-7 text-white md:min-h-96 md:p-10">
-        {cover !== undefined ? (
-          <>
-            <MediaCard
-              className="absolute inset-0 -z-20 rounded-none"
-              media={cover}
-              priority
-              showCaption={false}
-            />
-            <div className="absolute inset-0 -z-10 bg-linear-to-t from-black/90 via-black/20 to-transparent" />
-          </>
-        ) : null}
-        <h1 className="font-medium">Freediving.</h1>
-        <p>One breath. A different perspective.</p>
-      </header>
-      <section aria-labelledby="gallery" className="grid gap-5">
-        <h2 className="scroll-mt-28 font-medium" id="gallery">
-          Gallery
-        </h2>
-        <MediaGallery items={freedivingMedia} />
-      </section>
-      <DiveLog />
-      <BreathPacer />
-      <section
-        className="grid scroll-mt-28 gap-5 border-t pt-8 md:grid-cols-2"
-        id="unitydive"
-      >
-        <div className="flex items-baseline gap-4">
-          <h2 className="font-medium">Unitydive</h2>
-          <span className="text-muted-foreground">In the making</span>
+      <header className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
+        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl md:col-span-4">
+          <Image
+            alt="A freediver silhouetted in blue water between two rock walls"
+            className="object-cover"
+            fill
+            priority
+            sizes="(max-width: 767px) 100vw, 24rem"
+            src="/media/freediving/blue-canyon.webp"
+          />
         </div>
-        <div className="grid gap-3">
-          <p>
-            A project built where software engineering and freediving meet. More
-            soon.
+        <div className="grid gap-4 md:col-span-8">
+          <h1 className="font-medium">Freediving.</h1>
+          <p className="text-muted-foreground max-w-xl">
+            Quiet, depth, and one breath at a time. Freediving is the closest
+            thing to total stillness I’ve found—part sport, part meditation, and
+            something I always come back to.
           </p>
-          <SectionLink href="/projects">Other projects</SectionLink>
         </div>
-      </section>
-      <div className="flex flex-wrap gap-6 border-t pt-6">
-        <SectionLink href="/sport">Sports overview</SectionLink>
-        <SectionLink href="/sport/running">Running</SectionLink>
-        <SectionLink href="/sport/hyrox">HYROX</SectionLink>
-      </div>
+      </header>
+      <BreathPacer />
       <ChapterDoorways current="sport" />
     </Page>
   );

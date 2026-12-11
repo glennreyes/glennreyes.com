@@ -1,18 +1,22 @@
+import { ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 
+import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
 import { HyroxLedger } from '@/components/site/hyrox-ledger';
 import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
 import { personalChaptersPublished } from '@/lib/constants';
+import { hyroxSummary } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   robots: personalChaptersPublished
     ? undefined
     : { index: false, follow: true },
   title: 'HYROX',
-  description: 'Running meets strength. HYROX with Glenn Reyes.',
+  description:
+    'HYROX Barcelona Doubles Mixed splits and next race targets with Glenn Reyes.',
 };
 
 export default function HyroxPage() {
@@ -22,58 +26,32 @@ export default function HyroxPage() {
 
   return (
     <Page>
-      <header className="flex flex-wrap justify-between gap-4">
-        <h1 className="font-medium">HYROX.</h1>
-        <p className="text-muted-foreground">
-          Running meets strength. 8 × 1 km and 8 stations.
-        </p>
+      <header className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
+        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl md:col-span-4">
+          <Image
+            alt="Glenn pulling the sled rope during HYROX"
+            className="object-cover object-top"
+            fill
+            priority
+            sizes="(max-width: 767px) 100vw, 24rem"
+            src="/media/sport/hyrox-sled-pull.jpg"
+          />
+        </div>
+        <div className="grid justify-items-start gap-4 md:col-span-8">
+          <h1 className="font-medium">HYROX.</h1>
+          <p className="text-muted-foreground max-w-xl">
+            Running meets strength—8 × 1 km and 8 stations. First race was
+            Barcelona Doubles Mixed at 1:27:56, sub-90 achieved. The next one is
+            already locked in, aiming faster.
+          </p>
+          <SectionLink href={hyroxSummary.baseline.recapUrl}>
+            <span>Barcelona race recap</span>
+            <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
+          </SectionLink>
+        </div>
       </header>
       <HyroxLedger />
-      <section
-        aria-labelledby="sessions"
-        className="grid scroll-mt-28 gap-8 border-t pt-8 md:grid-cols-2"
-        id="sessions"
-      >
-        <figure className="grid gap-3">
-          <div className="aspect-portrait relative overflow-hidden rounded-xl">
-            <Image
-              alt="Glenn pushing a weighted sled down the gym track"
-              className="object-cover"
-              fill
-              priority
-              sizes="(max-width: 767px) 100vw, 50vw"
-              src="/media/sport/hyrox.webp"
-            />
-          </div>
-          <figcaption className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-muted-foreground">
-              Sled track session · October 2026
-            </p>
-            <SectionLink href="https://www.instagram.com/glnnreyes/reel/DeG4OCCtiGY/">
-              Watch the session
-            </SectionLink>
-          </figcaption>
-        </figure>
-        <figure className="grid gap-3">
-          <div className="aspect-portrait relative overflow-hidden rounded-xl">
-            <Image
-              alt="Glenn gripping the rowing handle at HYROX Barcelona"
-              className="object-cover"
-              fill
-              sizes="(max-width: 767px) 100vw, 50vw"
-              src="/media/sport/hyrox-barcelona-row.webp"
-            />
-          </div>
-          <figcaption className="text-muted-foreground">
-            Station 05 · Rowing · HYROX Barcelona
-          </figcaption>
-        </figure>
-      </section>
-      <div className="flex flex-wrap gap-6 border-t pt-6">
-        <SectionLink href="/sport">Sports overview</SectionLink>
-        <SectionLink href="/freediving">Freediving</SectionLink>
-        <SectionLink href="/sport/running">Running</SectionLink>
-      </div>
+      <ChapterDoorways current="sport" />
     </Page>
   );
 }
