@@ -303,8 +303,8 @@ export const projects = [
     href: '/posts/building-aguila-tattoo',
     action: 'Read the case study',
     image: {
-      src: '/images/building-aguila-tattoo/coding-agent-workflow.webp',
-      alt: 'Gallery swipe feedback sent to Codex, the tattoo viewer in motion, and a passing Playwright check',
+      src: '/images/building-aguila-tattoo/codex-feedback.webp',
+      alt: 'Feedback to Codex: The dots feel fine. The swipe feels rough.',
     },
   },
   {
