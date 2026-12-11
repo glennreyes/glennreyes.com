@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 import { formatDurationClock } from '@/lib/running';
-import { hyroxRunTotals, hyroxStations } from '@/lib/site-content';
+import { hyroxStations, hyroxSummary } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
 type LedgerMode = 'baseline' | 'target';
@@ -35,7 +35,7 @@ function getWidthClass(seconds: number, maxSeconds: number): string {
 
 export function HyroxLedger() {
   const [mode, setMode] = useState<LedgerMode>('baseline');
-  const [expandedId, setExpandedId] = useState<string | null>('sled-push');
+  const [expandedId, setExpandedId] = useState<string | null>('sled-pull');
 
   const maxSeconds = Math.max(
     ...hyroxStations.map((station) => station.baselineSeconds),
@@ -48,9 +48,16 @@ export function HyroxLedger() {
   );
   const runTotalSeconds =
     mode === 'baseline'
-      ? hyroxRunTotals.baselineSeconds
-      : hyroxRunTotals.targetSeconds;
-  const finishSeconds = stationTotalSeconds + runTotalSeconds;
+      ? hyroxSummary.baseline.runSeconds
+      : hyroxSummary.target.runSeconds;
+  const roxzoneSeconds =
+    mode === 'baseline'
+      ? hyroxSummary.baseline.roxzoneSeconds
+      : hyroxSummary.target.roxzoneSeconds;
+  const finishSeconds =
+    mode === 'baseline'
+      ? hyroxSummary.baseline.finishSeconds
+      : stationTotalSeconds + runTotalSeconds + roxzoneSeconds;
 
   return (
     <section aria-labelledby="station-ledger" className="grid gap-6">
@@ -60,7 +67,9 @@ export function HyroxLedger() {
             8-station benchmark ledger
           </h2>
           <p className="text-muted-foreground">
-            Select any station to view pacing notes.
+            {mode === 'baseline'
+              ? `${hyroxSummary.baseline.event} · ${hyroxSummary.baseline.division} (#${hyroxSummary.baseline.rankAgeGroup} AG, #${hyroxSummary.baseline.rankOverall} M/W).`
+              : 'Next race is on the calendar (location under wraps)—aiming for 6:00/km runs and a sub-1:25 finish.'}
           </p>
         </div>
         <fieldset
@@ -80,7 +89,7 @@ export function HyroxLedger() {
             }}
             type="button"
           >
-            Barcelona benchmark
+            Barcelona Doubles Mixed
           </button>
           <button
             aria-pressed={mode === 'target'}
@@ -100,17 +109,19 @@ export function HyroxLedger() {
         </fieldset>
       </div>
 
-      <ul className="grid gap-3 md:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <li className="grid gap-1 rounded-xl border p-5">
           <span className="text-muted-foreground">
-            {mode === 'baseline' ? 'Benchmark finish' : 'Target finish'}
+            {mode === 'baseline' ? 'Official finish' : 'Target finish'}
           </span>
           <span className="font-medium tabular-nums">
             {formatDurationClock(finishSeconds)}
           </span>
         </li>
         <li className="grid gap-1 rounded-xl border p-5">
-          <span className="text-muted-foreground">8 × 1 km running</span>
+          <span className="text-muted-foreground">
+            {mode === 'baseline' ? '8 × 1 km runs' : '8 × 1 km @ 6:00/km'}
+          </span>
           <span className="font-medium tabular-nums">
             {formatDurationClock(runTotalSeconds)}
           </span>
@@ -119,6 +130,12 @@ export function HyroxLedger() {
           <span className="text-muted-foreground">8 workout stations</span>
           <span className="font-medium tabular-nums">
             {formatDurationClock(stationTotalSeconds)}
+          </span>
+        </li>
+        <li className="grid gap-1 rounded-xl border p-5">
+          <span className="text-muted-foreground">Roxzone</span>
+          <span className="font-medium tabular-nums">
+            {formatDurationClock(roxzoneSeconds)}
           </span>
         </li>
       </ul>
@@ -178,7 +195,7 @@ export function HyroxLedger() {
                 <div className="bg-muted/60 grid gap-2 px-4 py-4 md:pl-14">
                   <p>{station.note}</p>
                   <p className="text-muted-foreground tabular-nums">
-                    Benchmark {formatDurationClock(station.baselineSeconds)} →
+                    Barcelona {formatDurationClock(station.baselineSeconds)} →
                     Target {formatDurationClock(station.targetSeconds)} (
                     {deltaSeconds}s)
                   </p>
@@ -188,6 +205,13 @@ export function HyroxLedger() {
           );
         })}
       </ul>
+
+      {mode === 'baseline' ? (
+        <p className="text-muted-foreground tabular-nums">
+          {hyroxSummary.baseline.penaltyNote} · Best run lap{' '}
+          {formatDurationClock(hyroxSummary.baseline.bestRunSeconds)}.
+        </p>
+      ) : null}
     </section>
   );
 }
