@@ -69,7 +69,12 @@ export default function FreedivingPage() {
           <SectionLink href="/projects">Other projects</SectionLink>
         </div>
       </section>
-      <ChapterDoorways current="freediving" />
+      <div className="flex flex-wrap gap-6 border-t pt-6">
+        <SectionLink href="/sport">Sports overview</SectionLink>
+        <SectionLink href="/sport/running">Running</SectionLink>
+        <SectionLink href="/sport/hyrox">HYROX</SectionLink>
+      </div>
+      <ChapterDoorways current="sport" />
     </Page>
   );
 }

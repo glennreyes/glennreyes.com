@@ -185,10 +185,7 @@ test.describe('Navigation', () => {
       'Sessions',
       'About',
     ]);
-    await expect(secondary.getByRole('link')).toHaveText([
-      'Freediving',
-      'Running & fitness',
-    ]);
+    await expect(secondary.getByRole('link')).toHaveText(['Sports']);
     await primary.getByRole('link', { name: 'Sessions' }).click();
     await expect(page).toHaveURL('/speaking');
     for (const name of ['Talks & recordings', 'Workshops', 'Appearances']) {
@@ -196,25 +193,28 @@ test.describe('Navigation', () => {
         page.getByRole('main').getByRole('link', { name, exact: false }),
       ).toBeVisible();
     }
-    await secondary.getByRole('link', { name: 'Freediving' }).click();
+    await secondary.getByRole('link', { name: 'Sports' }).click();
+    await expect(page).toHaveURL('/sport');
+    await expect(primary.getByRole('link')).toHaveText([
+      'Overview',
+      'Freediving',
+      'Running',
+      'HYROX',
+    ]);
+    await expect(
+      primary.getByRole('link', { name: 'Overview' }),
+    ).toHaveAttribute('aria-current', 'page');
+    await primary.getByRole('link', { name: 'Freediving' }).click();
     await expect(page).toHaveURL('/freediving');
     await expect(primary.getByRole('link')).toHaveText([
+      'Overview',
       'Freediving',
-      'Gallery',
-      'Dive log',
-      'One breath',
-      'Unitydive',
+      'Running',
+      'HYROX',
     ]);
     await expect(
       primary.getByRole('link', { name: 'Freediving' }),
     ).toHaveAttribute('aria-current', 'page');
-    await secondary.getByRole('link', { name: 'Running & fitness' }).click();
-    await expect(page).toHaveURL('/sport');
-    await expect(primary.getByRole('link')).toHaveText([
-      'Overview',
-      'Running',
-      'HYROX',
-    ]);
     await primary.getByRole('link', { name: 'HYROX' }).click();
     await expect(page).toHaveURL('/sport/hyrox');
     await expect(primary.getByRole('link', { name: 'HYROX' })).toHaveAttribute(
@@ -256,14 +256,23 @@ test.describe('Navigation', () => {
     await expect(
       dialog.getByRole('list', { name: 'Chapter links' }).getByRole('link'),
     ).toHaveText(['Home', 'Posts', 'Projects', 'Sessions', 'About']);
+    await dialog.getByRole('link', { name: 'Sports' }).click();
+    await expect(page).toHaveURL('/sport');
+    await expect(dialog).toBeHidden();
+
+    await menu.click();
+    await expect(dialog).toHaveAccessibleName('Sports');
+    await expect(
+      dialog.getByRole('link', { name: 'Home', exact: true }),
+    ).toHaveAttribute('aria-current', 'page');
     await dialog.getByRole('link', { name: 'Freediving' }).click();
     await expect(page).toHaveURL('/freediving');
     await expect(dialog).toBeHidden();
 
     await menu.click();
-    await expect(dialog).toHaveAccessibleName('Freediving');
+    await expect(dialog).toHaveAccessibleName('Sports');
     await expect(
-      dialog.getByRole('link', { name: 'Home', exact: true }),
+      dialog.getByRole('link', { name: 'Freediving', exact: true }),
     ).toHaveAttribute('aria-current', 'page');
     await dialog.getByRole('link', { name: 'Tech' }).click();
     await expect(page).toHaveURL('/');

@@ -21,12 +21,13 @@ interface ChapterLink {
   label: string;
 }
 
-type Chapter = 'tech' | 'freediving' | 'sport';
+type Chapter = 'tech' | 'sport';
+
+type SurfaceChapter = Chapter | 'freediving';
 
 const chapterLinks: Record<Chapter, ChapterLink> = {
   tech: { href: '/', label: 'Tech' },
-  freediving: { href: '/freediving', label: 'Freediving' },
-  sport: { href: '/sport', label: 'Running & fitness' },
+  sport: { href: '/sport', label: 'Sports' },
 };
 
 const chapterNavigation: Record<Chapter, ChapterLink[]> = {
@@ -36,36 +37,34 @@ const chapterNavigation: Record<Chapter, ChapterLink[]> = {
     { href: '/speaking', label: 'Sessions' },
     { href: '/about', label: 'About' },
   ],
-  freediving: [
-    chapterLinks.freediving,
-    ...(personalChaptersPublished
-      ? [
-          { href: '#gallery', label: 'Gallery' },
-          { href: '#log', label: 'Dive log' },
-          { href: '#breath', label: 'One breath' },
-          { href: '#unitydive', label: 'Unitydive' },
-        ]
-      : []),
-  ],
   sport: personalChaptersPublished
     ? [
         { href: '/sport', label: 'Overview' },
+        { href: '/freediving', label: 'Freediving' },
         { href: '/sport/running', label: 'Running' },
         { href: '/sport/hyrox', label: 'HYROX' },
       ]
     : [chapterLinks.sport],
 };
 
-const chapters: Chapter[] = ['tech', 'freediving', 'sport'];
+const chapters: Chapter[] = ['tech', 'sport'];
 
 function getChapter(pathname: string): Chapter {
-  if (pathname === '/freediving') {
-    return 'freediving';
-  }
-  if (pathname === '/sport' || pathname.startsWith('/sport/')) {
+  if (
+    pathname === '/freediving' ||
+    pathname === '/sport' ||
+    pathname.startsWith('/sport/')
+  ) {
     return 'sport';
   }
   return 'tech';
+}
+
+function getSurfaceChapter(pathname: string): SurfaceChapter {
+  if (pathname === '/freediving') {
+    return 'freediving';
+  }
+  return getChapter(pathname);
 }
 
 function getCurrent(
@@ -302,10 +301,11 @@ export function Menu() {
     setPending(null);
   }
   const chapter = getChapter(pathname);
+  const surfaceChapter = getSurfaceChapter(pathname);
 
   useEffect(() => {
-    document.documentElement.dataset.chapter = chapter;
-  }, [chapter]);
+    document.documentElement.dataset.chapter = surfaceChapter;
+  }, [surfaceChapter]);
   const primary = chapterNavigation[chapter];
   const home = chapterLinks[chapter].href;
   const mobilePrimary = [

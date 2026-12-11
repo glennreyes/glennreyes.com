@@ -92,6 +92,7 @@ const nextConfig: NextConfig = {
       { source: '/tech', destination: '/', permanent: true },
       { source: '/work', destination: '/', permanent: true },
       { source: '/work/:path*', destination: '/tech/:path*', permanent: true },
+      { source: '/sports', destination: '/sport', permanent: true },
       {
         destination:
           'https://youtube.com/playlist?list=PLsRdk5eWpljHyLv2oJwTuefYzEMCIM7qq',

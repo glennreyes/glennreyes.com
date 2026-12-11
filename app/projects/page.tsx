@@ -27,7 +27,7 @@ export default function ProjectsPage() {
             Where software engineering and freediving meet.
           </p>
           <SectionLink href="/freediving#unitydive">
-            Explore Freediving chapter
+            Explore Freediving
           </SectionLink>
         </div>
       </section>
