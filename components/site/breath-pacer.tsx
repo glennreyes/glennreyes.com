@@ -25,55 +25,54 @@ const techniques: readonly TechniqueOption[] = [
     id: 'box',
     label: 'Box',
     summary:
-      'Equal inhale, full hold, exhale, and empty pause to steady focus before a dive.',
+      'Breathe in, hold, breathe out, hold. Same count for each side of the box.',
     benefits: [
-      'Steadies attention before a dive, a race, or a hard conversation.',
-      'Evens out the breath when stress starts to spike.',
-      'Simple enough to do anywhere, eyes open.',
+      'Gets my head straight before a dive or a race',
+      'Brings the breath back under control when stress kicks in',
+      'Works anywhere, even with my eyes open at my desk',
     ],
   },
   {
     id: 'tidal',
     label: 'Tidal 1:2',
     summary:
-      'Slow diaphragmatic inhale with a passive double-length exhale to lower heart rate.',
+      'A slow belly breath in, then let it out twice as long without forcing it.',
     benefits: [
-      'Long exhales nudge the body into rest mode and slow the heart rate.',
-      'The classic freediving breathe-up before a dive.',
-      'Helps you recover between intervals and sets.',
+      'Long exhales slow my heart rate down',
+      'It’s basically my breathe-up before every dive',
+      'Helps me recover between intervals and HYROX stations',
     ],
   },
   {
     id: 'relax',
     label: '4-7-8',
-    summary:
-      'Extended hold and slow exhale for parasympathetic down-regulation.',
+    summary: 'In for 4, hold for 7, out for 8. A slow one for winding down.',
     benefits: [
-      'Winds you down before sleep.',
-      'Takes the edge off anxious moments in a few rounds.',
-      'Builds comfort with a gentle, short breath hold.',
+      'Helps me switch off before sleep',
+      'Takes the edge off anxious moments in a few rounds',
+      'A gentle way to get used to short breath holds',
     ],
   },
   {
     id: 'co2',
     label: 'CO2 table',
     summary:
-      'Six dry apnea rounds with a fixed hold and 15 seconds less recovery each round.',
+      'Six dry breath holds of the same length, with 15 seconds less rest each round.',
     benefits: [
-      'Builds tolerance to the urge to breathe, which comes from CO2.',
-      'Makes contractions feel familiar instead of alarming.',
-      'Carries over to calmer breathing in hard endurance efforts.',
+      'Trains you to stay calm when the urge to breathe kicks in',
+      'Makes contractions feel familiar instead of scary',
+      'Carries over to staying relaxed in hard efforts on land',
     ],
   },
   {
     id: 'static',
     label: 'Static hold',
     summary:
-      'Take one calm peak breath, start the clock, and log diaphragm contractions.',
+      'Take one calm, full breath, start the clock and hold. Tap when contractions start.',
     benefits: [
-      'Measures your current breath hold so you can see progress.',
-      'Logs when contractions start, a key marker of comfort.',
-      'Teaches you to stay relaxed through discomfort.',
+      'Shows where your breath hold is today',
+      'Tracks when contractions start, a good sign of how relaxed you are',
+      'Teaches you to stay loose when it gets uncomfortable',
     ],
   },
 ];
@@ -82,17 +81,17 @@ const breathWorkUses = [
   {
     title: 'Freediving',
     detail:
-      'A calm breathe-up lowers your heart rate, saves oxygen, and keeps you relaxed at depth.',
+      'a slow breathe-up drops my heart rate, saves oxygen, and keeps me relaxed on the way down.',
   },
   {
-    title: 'Sports',
+    title: 'Running and HYROX',
     detail:
-      'Faster recovery between efforts and steadier pacing when the legs start to burn.',
+      'I recover faster between efforts and stay calm when the legs start burning.',
   },
   {
-    title: 'Mental health',
+    title: 'Everyday life',
     detail:
-      'Slow exhales help downshift stress, sharpen focus, and settle into sleep.',
+      'a few long exhales take the edge off a stressful day and help me fall asleep.',
   },
 ];
 
@@ -442,19 +441,22 @@ export function BreathPacer() {
         </div>
         <div className="grid gap-4 md:col-span-7">
           <p className="text-muted-foreground">
-            Breath is the one part of your nervous system you can steer on
-            purpose. In freediving it decides almost everything, but the same
-            skill carries into every sport and into everyday life. A few calm
-            minutes a day add up. This tool helps you get started.
+            Breathing runs on autopilot, but it’s also the one thing you can
+            take over any time. Freediving showed me how much that matters, and
+            now I use it way beyond the water:
           </p>
-          <ul className="grid gap-3 sm:grid-cols-3">
+          <ul className="grid list-disc gap-2 pl-5">
             {breathWorkUses.map((use) => (
-              <li className="grid content-start gap-1" key={use.title}>
-                <span className="font-medium">{use.title}</span>
+              <li key={use.title}>
+                <span className="font-medium">{use.title}:</span>{' '}
                 <span className="text-muted-foreground">{use.detail}</span>
               </li>
             ))}
           </ul>
+          <p className="text-muted-foreground">
+            No water or gear needed. Pick a technique, give it a few minutes,
+            and see how you feel. This tool helps you get started.
+          </p>
         </div>
       </div>
 

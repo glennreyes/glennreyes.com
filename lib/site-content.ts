@@ -194,10 +194,9 @@ export interface RaceCardContent {
   detail: string;
   stravaUrl: string;
   stats: readonly SportStat[];
-  story: string;
 }
 
-export const bim2026Race: RaceCardContent & { quote: string } = {
+export const bim2026Race: RaceCardContent & { quote: string; story: string } = {
   event: 'Bohol International Marathon 2026',
   date: '30 August 2026',
   detail: 'Half marathon · Panglao, Bohol',
@@ -213,7 +212,9 @@ export const bim2026Race: RaceCardContent & { quote: string } = {
     'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish, with lechon doing the heavy lifting for carb loading.',
 };
 
-export const hyroxBarcelonaRace: RaceCardContent = {
+export const hyroxBarcelonaRace: RaceCardContent & {
+  highlights: readonly string[];
+} = {
   event: 'HYROX Barcelona',
   date: '11 November 2026',
   detail: 'Doubles Mixed',
@@ -224,17 +225,31 @@ export const hyroxBarcelonaRace: RaceCardContent = {
     { label: 'Best run', value: '5:31' },
     { label: 'Age group', value: '#53' },
   ],
-  story:
-    'First HYROX, raced as mixed doubles. Sub-90 on the first try, with a 15s burpee broad jump penalty to remember it by. The sled pull and wall balls are where the next race gets faster.',
+  highlights: [
+    'My first HYROX, raced as mixed doubles',
+    'Sub-90 on the first try, even with a 15s burpee broad jump penalty',
+    'Sled pull and wall balls are where I’ll find time next race',
+  ],
 };
 
 export const freedivingPersonalBests: readonly SportStat[] = [
   { label: 'Depth', value: '35.7 m' },
   { label: 'Static (STA)', value: '4:37' },
-  { label: 'Dynamic bi-fins (DYNB)', value: '~85 m' },
+  { label: 'Dynamic bi-fins (DYNB)', value: '85 m' },
   { label: 'Dynamic no fins (DNF)', value: '75 m' },
   { label: 'Constant no fins (CNF)', value: '25.7 m' },
 ];
+
+export const wave3Certificate = {
+  level: 'Wave 3',
+  scope: 'Depth & Pool',
+  name: 'Glenn Reyes',
+  id: '40867',
+  certifiedOn: '08/09/2026',
+  instructor: 'Juniel “Niel” Montecino',
+  verifyUrl:
+    'https://move.molchanovs.com/certificate_preview/1789100435510x802390606718444900',
+};
 
 export interface CertificationRequirement {
   discipline: string;
@@ -247,7 +262,7 @@ export const wave3Requirements: readonly CertificationRequirement[] = [
   {
     discipline: 'Dynamic bi-fins (DYNB)',
     required: '75 m',
-    personalBest: '~85 m',
+    personalBest: '85 m',
   },
   {
     discipline: 'Dynamic no fins (DNF)',
