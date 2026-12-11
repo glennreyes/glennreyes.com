@@ -78,6 +78,21 @@ test('published personal chapters render full interactive sections', async ({
   await expect(
     page.getByRole('heading', { name: 'Molchanovs Wave 3' }),
   ).toBeVisible();
+  await expect(page.getByText('~85 m')).toHaveCount(0);
+  await expect(page.getByText('21/09/1987')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Show certificate QR code' }).click();
+  const certificateDialog = page.getByRole('dialog', {
+    name: 'Wave 3 certificate',
+  });
+  await expect(certificateDialog).toBeVisible();
+  await expect(
+    certificateDialog.getByRole('link', { name: 'Open certificate' }),
+  ).toHaveAttribute(
+    'href',
+    'https://move.molchanovs.com/certificate_preview/1789100435510x802390606718444900',
+  );
+  await page.keyboard.press('Escape');
+  await expect(certificateDialog).toBeHidden();
   await expect(
     page.getByRole('heading', { name: 'What it does' }),
   ).toBeVisible();

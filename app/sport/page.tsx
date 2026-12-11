@@ -33,19 +33,19 @@ export default function SportPage() {
       </header>
       <section
         aria-labelledby="freediving-heading"
-        className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10"
+        className="grid overflow-hidden rounded-xl border md:grid-cols-12"
       >
-        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl md:col-span-4">
+        <div className="aspect-portrait bg-muted relative border-b md:col-span-4 md:border-r md:border-b-0">
           <Image
             alt="A freediver silhouetted in blue water between two rock walls"
             className="object-cover"
             fill
             priority
-            sizes="(max-width: 767px) 100vw, 24rem"
+            sizes="(max-width: 767px) 100vw, 26rem"
             src="/media/freediving/blue-canyon.webp"
           />
         </div>
-        <div className="grid justify-items-start gap-4 md:col-span-8">
+        <div className="grid content-center justify-items-start gap-4 p-6 md:col-span-8 md:p-10">
           <h2 className="font-medium" id="freediving-heading">
             Freediving
           </h2>
@@ -59,10 +59,10 @@ export default function SportPage() {
       </section>
       <div className="grid gap-6 md:grid-cols-2">
         <section className="flex flex-col overflow-hidden rounded-xl border">
-          <div className="bg-muted relative aspect-4/3 border-b">
+          <div className="bg-muted relative aspect-3/4 border-b">
             <Image
               alt="Glenn running at dawn during a half marathon"
-              className="object-cover object-top"
+              className="object-cover object-center"
               fill
               sizes="(max-width: 767px) 100vw, 38rem"
               src="/media/sport/running.webp"
@@ -79,10 +79,10 @@ export default function SportPage() {
           </div>
         </section>
         <section className="flex flex-col overflow-hidden rounded-xl border">
-          <div className="bg-muted relative aspect-4/3 border-b">
+          <div className="bg-muted relative aspect-3/4 border-b">
             <Image
               alt="Glenn pulling the sled rope during HYROX"
-              className="object-cover object-top"
+              className="object-cover object-bottom"
               fill
               sizes="(max-width: 767px) 100vw, 38rem"
               src="/media/sport/hyrox-sled-pull.jpg"

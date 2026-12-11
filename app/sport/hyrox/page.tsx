@@ -46,7 +46,11 @@ export default function HyroxPage() {
         stats={hyroxBarcelonaRace.stats}
         title={hyroxBarcelonaRace.event}
       >
-        <p className="text-muted-foreground">{hyroxBarcelonaRace.story}</p>
+        <ul className="text-muted-foreground grid list-disc gap-1 pl-5">
+          {hyroxBarcelonaRace.highlights.map((highlight) => (
+            <li key={highlight}>{highlight}</li>
+          ))}
+        </ul>
       </StatCard>
       <HyroxLedger />
       <ChapterDoorways current="sport" />
