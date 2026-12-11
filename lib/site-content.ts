@@ -120,7 +120,7 @@ export const hyroxStations: readonly HyroxStation[] = [
     baselineSeconds: 143,
     targetSeconds: 135,
     place: 235,
-    note: 'Moved smoothly in Barcelona—keep the low drive and tight turns.',
+    note: 'Moved smoothly in Barcelona. Keep the low drive and tight turns.',
   },
   {
     id: 'sled-pull',
@@ -140,7 +140,7 @@ export const hyroxStations: readonly HyroxStation[] = [
     baselineSeconds: 228,
     targetSeconds: 210,
     place: 268,
-    note: 'First real wave of fatigue in Barcelona plus a 15s penalty—keep clean foot placement and steady step-ups.',
+    note: 'First real wave of fatigue in Barcelona plus a 15s penalty. Keep clean foot placement and steady step-ups.',
   },
   {
     id: 'rowing',
@@ -160,7 +160,7 @@ export const hyroxStations: readonly HyroxStation[] = [
     baselineSeconds: 137,
     targetSeconds: 130,
     place: 427,
-    note: 'Felt solid in Barcelona—keep fast posture and crisp handoffs.',
+    note: 'Felt solid in Barcelona. Keep fast posture and crisp handoffs.',
   },
   {
     id: 'sandbag-lunges',
@@ -195,8 +195,7 @@ export const bim2026Race = {
   startTime: '03:00',
   quote: 'You don’t have to be fast. You just have to keep going.',
   story:
-    'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish—with lechon doing the heavy lifting for carb loading.',
-  instagramUrl: 'https://www.instagram.com/glnnreyes/p/Dc1dH2hjebG/',
+    'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish, with lechon doing the heavy lifting for carb loading.',
 };
 
 export interface TrainingPhase {

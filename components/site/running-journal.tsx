@@ -50,7 +50,7 @@ function getPaceSeconds(run: PublicRun, unit: DistanceUnit): number {
 
 function formatPaceSeconds(secondsPerUnit: number, unit: DistanceUnit): string {
   if (secondsPerUnit <= 0) {
-    return '—';
+    return '-';
   }
   const minutes = Math.floor(secondsPerUnit / 60);
   const seconds = String(secondsPerUnit % 60).padStart(2, '0');

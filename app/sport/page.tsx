@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
@@ -52,18 +51,15 @@ export default function SportPage() {
           </h2>
           <p className="text-muted-foreground max-w-xl">
             Quiet, depth, and one breath at a time. Freediving is the closest
-            thing to total stillness I’ve found—part sport, part meditation, and
-            something I always come back to.
+            thing to total stillness I’ve found. Part sport, part meditation,
+            and something I always come back to.
           </p>
-          <SectionLink href="/freediving">
-            <span>Explore Freediving</span>
-            <ArrowRight aria-hidden="true" className="ml-2 size-4" />
-          </SectionLink>
+          <SectionLink href="/freediving">Explore Freediving</SectionLink>
         </div>
       </section>
-      <div className="grid gap-8 md:grid-cols-2">
-        <section className="grid content-start gap-4">
-          <div className="bg-muted relative aspect-4/3 overflow-hidden rounded-xl">
+      <div className="grid gap-6 md:grid-cols-2">
+        <section className="flex flex-col overflow-hidden rounded-xl border">
+          <div className="bg-muted relative aspect-4/3 border-b">
             <Image
               alt="Glenn running at dawn during a half marathon"
               className="object-cover object-top"
@@ -72,19 +68,18 @@ export default function SportPage() {
               src="/media/sport/running.webp"
             />
           </div>
-          <h2>
-            <SectionLink href="/sport/running">
-              <span>Running</span>
-              <ArrowRight aria-hidden="true" className="ml-2 size-4" />
-            </SectionLink>
-          </h2>
-          <p className="text-muted-foreground">
-            Road mileage, race stories, and building toward Vienna City Marathon
-            2027.
-          </p>
+          <div className="grid gap-3 p-6">
+            <h2>
+              <SectionLink href="/sport/running">Running</SectionLink>
+            </h2>
+            <p className="text-muted-foreground">
+              Road mileage, race stories, and building toward Vienna City
+              Marathon 2027.
+            </p>
+          </div>
         </section>
-        <section className="grid content-start gap-4">
-          <div className="bg-muted relative aspect-4/3 overflow-hidden rounded-xl">
+        <section className="flex flex-col overflow-hidden rounded-xl border">
+          <div className="bg-muted relative aspect-4/3 border-b">
             <Image
               alt="Glenn pulling the sled rope during HYROX"
               className="object-cover object-top"
@@ -93,16 +88,15 @@ export default function SportPage() {
               src="/media/sport/hyrox-sled-pull.jpg"
             />
           </div>
-          <h2>
-            <SectionLink href="/sport/hyrox">
-              <span>HYROX</span>
-              <ArrowRight aria-hidden="true" className="ml-2 size-4" />
-            </SectionLink>
-          </h2>
-          <p className="text-muted-foreground">
-            Running meets strength. Barcelona Doubles Mixed splits and what’s
-            next.
-          </p>
+          <div className="grid gap-3 p-6">
+            <h2>
+              <SectionLink href="/sport/hyrox">HYROX</SectionLink>
+            </h2>
+            <p className="text-muted-foreground">
+              Running meets strength. Barcelona Doubles Mixed splits and what’s
+              next.
+            </p>
+          </div>
         </section>
       </div>
       <Suspense fallback={null}>
