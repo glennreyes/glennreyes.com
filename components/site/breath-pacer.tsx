@@ -597,7 +597,7 @@ export function BreathPacer() {
           </div>
 
           <p className="text-muted-foreground">
-            Dry practice only—never practice breath-hold exercises alone in or
+            Dry practice only. Never practice breath-hold exercises alone in or
             near water.
           </p>
         </div>

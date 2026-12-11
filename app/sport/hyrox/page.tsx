@@ -40,7 +40,7 @@ export default function HyroxPage() {
         <div className="grid justify-items-start gap-4 md:col-span-8">
           <h1 className="font-medium">HYROX.</h1>
           <p className="text-muted-foreground max-w-xl">
-            Running meets strength—8 × 1 km and 8 stations. First race was
+            Running meets strength: 8 × 1 km and 8 stations. First race was
             Barcelona Doubles Mixed at 1:27:56, sub-90 achieved. The next one is
             already locked in, aiming faster.
           </p>

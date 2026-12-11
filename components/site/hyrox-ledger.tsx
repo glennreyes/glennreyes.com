@@ -69,7 +69,7 @@ export function HyroxLedger() {
           <p className="text-muted-foreground">
             {mode === 'baseline'
               ? `${hyroxSummary.baseline.event} · ${hyroxSummary.baseline.division} (#${hyroxSummary.baseline.rankAgeGroup} AG, #${hyroxSummary.baseline.rankOverall} M/W).`
-              : 'Next race is on the calendar (location under wraps)—aiming for 6:00/km runs and a sub-1:25 finish.'}
+              : 'Next race is on the calendar (location under wraps). Aiming for 6:00/km runs and a sub-1:25 finish.'}
           </p>
         </div>
         <fieldset
@@ -175,16 +175,40 @@ export function HyroxLedger() {
                 </span>
                 <span
                   aria-hidden="true"
-                  className="bg-border hidden h-2 w-40 shrink-0 overflow-hidden rounded-full md:block"
+                  className="bg-border relative hidden h-2.5 w-44 shrink-0 overflow-hidden rounded-full md:block"
                 >
-                  <span
-                    className={cn(
-                      'bg-foreground block h-full rounded-full transition-all',
-                      getWidthClass(seconds, maxSeconds),
-                    )}
-                  />
+                  {mode === 'target' ? (
+                    <>
+                      <span
+                        className={cn(
+                          'bg-foreground/25 absolute inset-y-0 left-0 rounded-full transition-all',
+                          getWidthClass(station.baselineSeconds, maxSeconds),
+                        )}
+                      />
+                      <span
+                        className={cn(
+                          'bg-foreground absolute inset-y-0 left-0 rounded-full transition-all',
+                          getWidthClass(station.targetSeconds, maxSeconds),
+                        )}
+                      />
+                    </>
+                  ) : (
+                    <span
+                      className={cn(
+                        'bg-foreground block h-full rounded-full transition-all',
+                        getWidthClass(seconds, maxSeconds),
+                      )}
+                    />
+                  )}
                 </span>
-                <span className="text-muted-foreground hidden w-16 shrink-0 text-right tabular-nums md:block">
+                <span
+                  className={cn(
+                    'w-16 shrink-0 text-right tabular-nums',
+                    mode === 'target'
+                      ? 'text-foreground'
+                      : 'text-muted-foreground hidden md:block',
+                  )}
+                >
                   {mode === 'target' ? `${deltaSeconds}s` : 'split'}
                 </span>
                 <span className="w-16 shrink-0 text-right font-medium tabular-nums">

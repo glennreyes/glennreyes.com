@@ -37,8 +37,8 @@ export default function FreedivingPage() {
           <h1 className="font-medium">Freediving.</h1>
           <p className="text-muted-foreground max-w-xl">
             Quiet, depth, and one breath at a time. Freediving is the closest
-            thing to total stillness I’ve found—part sport, part meditation, and
-            something I always come back to.
+            thing to total stillness I’ve found. Part sport, part meditation,
+            and something I always come back to.
           </p>
         </div>
       </header>

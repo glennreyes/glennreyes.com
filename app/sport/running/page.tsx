@@ -1,4 +1,4 @@
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { Suspense } from 'react';
@@ -32,7 +32,7 @@ export default function RunningPage() {
         <div className="grid gap-1">
           <h1 className="font-medium">Running.</h1>
           <p className="text-muted-foreground">
-            One mile at a time—from comeback half marathon to Vienna 2027.
+            One mile at a time, from comeback half marathon to Vienna 2027.
           </p>
         </div>
         <SectionLink href={stravaProfile}>
@@ -82,22 +82,14 @@ export default function RunningPage() {
             </div>
           </dl>
 
-          <blockquote className="border-l-2 pl-4 font-medium">
-            “{bim2026Race.quote}”
-          </blockquote>
+          <p className="font-medium">“{bim2026Race.quote}”</p>
 
           <p className="text-muted-foreground">{bim2026Race.story}</p>
 
-          <div className="flex flex-wrap gap-6">
-            <SectionLink href={bim2026Race.instagramUrl}>
-              <span>Race recap on Instagram</span>
-              <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
-            </SectionLink>
-            <SectionLink href={stravaProfile}>
-              <span>Full log on Strava</span>
-              <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
-            </SectionLink>
-          </div>
+          <SectionLink href={stravaProfile}>
+            <span>Full log on Strava</span>
+            <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
+          </SectionLink>
         </div>
       </section>
 
@@ -127,17 +119,24 @@ export default function RunningPage() {
           </p>
         </div>
 
-        <ol className="grid gap-3 md:grid-cols-5">
+        <ol className="grid gap-2">
           {vcm2027Plan.map(({ month, phase, focus }, index) => (
-            <li
-              className="grid content-start gap-2 rounded-xl border p-5"
-              key={month}
-            >
-              <span className="text-muted-foreground tabular-nums">
-                {String(index + 1).padStart(2, '0')} · {month}
-              </span>
-              <h3 className="font-medium">{phase}</h3>
-              <p className="text-muted-foreground">{focus}</p>
+            <li className="grid gap-2" key={month}>
+              <div className="grid gap-2 rounded-xl border p-5 md:grid-cols-12 md:items-baseline md:gap-4">
+                <span className="text-muted-foreground tabular-nums md:col-span-3">
+                  {String(index + 1).padStart(2, '0')} · {month}
+                </span>
+                <h3 className="font-medium md:col-span-3">{phase}</h3>
+                <p className="text-muted-foreground md:col-span-6">{focus}</p>
+              </div>
+              {index < vcm2027Plan.length - 1 ? (
+                <div
+                  aria-hidden="true"
+                  className="text-muted-foreground flex justify-center py-0.5"
+                >
+                  <ArrowDown className="size-4" />
+                </div>
+              ) : null}
             </li>
           ))}
         </ol>

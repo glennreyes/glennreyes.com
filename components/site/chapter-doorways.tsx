@@ -15,7 +15,7 @@ export function ChapterDoorways({ current }: ChapterDoorwaysProps) {
   const destinations = chapterDoorways.filter((item) => item.id !== current);
 
   return (
-    <section aria-label="Switch chapter" className="grid gap-4 pt-4">
+    <section aria-label="Switch chapter" className="grid gap-4 pt-12 md:pt-16">
       <p className="text-muted-foreground">
         Switch between the different sides of what I do.
       </p>
