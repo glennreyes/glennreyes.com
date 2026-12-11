@@ -1,6 +1,5 @@
 import { ArrowDown, ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 import { Suspense } from 'react';
 
 import { ActivitySummary } from '@/components/site/activity-summary';
@@ -8,6 +7,7 @@ import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
 import { RaceCountdown } from '@/components/site/race-countdown';
 import { SectionLink } from '@/components/site/section-link';
+import { StatCard } from '@/components/site/stat-card';
 import { Page } from '@/components/ui/layout/page';
 import { personalChaptersPublished, stravaProfile } from '@/lib/constants';
 import { bim2026Race, vcm2027Plan } from '@/lib/site-content';
@@ -41,57 +41,22 @@ export default function RunningPage() {
         </SectionLink>
       </header>
 
-      <section
-        aria-labelledby="bim-2026-heading"
-        className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:items-stretch md:gap-8 md:p-6"
+      <StatCard
+        eyebrow={`${bim2026Race.date} · ${bim2026Race.detail}`}
+        headingId="bim-2026-heading"
+        image={{
+          alt: 'Glenn running at dawn during the Bohol International Marathon 2026 half marathon',
+          objectPosition: 'top',
+          src: '/media/sport/running.webp',
+        }}
+        link={{ href: bim2026Race.stravaUrl, label: 'View run on Strava' }}
+        priority
+        stats={bim2026Race.stats}
+        title={bim2026Race.event}
       >
-        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-lg md:col-span-4 md:aspect-auto md:h-full md:min-h-80">
-          <Image
-            alt="Glenn running at dawn during the Bohol International Marathon 2026 half marathon"
-            className="object-cover object-top"
-            fill
-            priority
-            sizes="(max-width: 767px) 100vw, 24rem"
-            src="/media/sport/running.webp"
-          />
-        </div>
-        <div className="grid content-center gap-5 md:col-span-8">
-          <div className="grid gap-1">
-            <span className="text-muted-foreground">
-              {bim2026Race.date} · {bim2026Race.location}
-            </span>
-            <h2 className="font-medium" id="bim-2026-heading">
-              {bim2026Race.event}
-            </h2>
-          </div>
-
-          <dl className="grid grid-cols-3 gap-3 border-y py-4 tabular-nums">
-            <div className="grid gap-1">
-              <dt className="text-muted-foreground">Distance</dt>
-              <dd className="font-medium">{bim2026Race.distance}</dd>
-            </div>
-            <div className="grid gap-1">
-              <dt className="text-muted-foreground">Category</dt>
-              <dd className="font-medium">{bim2026Race.category}</dd>
-            </div>
-            <div className="grid gap-1">
-              <dt className="text-muted-foreground">Start · Bib</dt>
-              <dd className="font-medium">
-                {bim2026Race.startTime} · {bim2026Race.bib}
-              </dd>
-            </div>
-          </dl>
-
-          <p className="font-medium">“{bim2026Race.quote}”</p>
-
-          <p className="text-muted-foreground">{bim2026Race.story}</p>
-
-          <SectionLink href={stravaProfile}>
-            <span>Full log on Strava</span>
-            <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
-          </SectionLink>
-        </div>
-      </section>
+        <p className="font-medium">“{bim2026Race.quote}”</p>
+        <p className="text-muted-foreground">{bim2026Race.story}</p>
+      </StatCard>
 
       <section
         aria-labelledby="vcm-2027-heading"

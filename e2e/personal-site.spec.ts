@@ -72,9 +72,18 @@ test('published personal chapters render full interactive sections', async ({
   ).toHaveCount(0);
   await expect(page.getByText('Unitydive')).toHaveCount(0);
   await expect(page.getByText('Sports overview')).toHaveCount(0);
-  await page.getByRole('button', { name: 'CO2 table' }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Personal bests' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'Molchanovs Wave 3' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'What it does' }),
+  ).toBeVisible();
+  await page.getByRole('radio', { name: 'CO2 table' }).check();
   await expect(page.getByText('Round 1', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Static hold' }).click();
+  await page.getByRole('radio', { name: 'Static hold' }).check();
   await expect(
     page.getByRole('button', { name: 'Mark contraction' }),
   ).toBeVisible();
@@ -90,6 +99,9 @@ test('published personal chapters render full interactive sections', async ({
     page.getByRole('heading', { name: '8-station benchmark ledger' }),
   ).toBeVisible();
   await expect(page.getByText('1:27:56').first()).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: 'HYROX Barcelona' }),
+  ).toBeVisible();
   await expect(page.getByText(/Verona/i)).toHaveCount(0);
   await expect(page.getByText('Sports overview')).toHaveCount(0);
   await page.getByRole('button', { name: 'Next target' }).click();
@@ -109,6 +121,8 @@ test('published personal chapters render full interactive sections', async ({
     page.getByRole('heading', { name: 'Vienna City Marathon 2027' }),
   ).toBeVisible();
   await expect(page.getByText('Marathon season')).toHaveCount(0);
+  await expect(page.getByText('7:21 /km')).toBeVisible();
+  await expect(page.getByText(/Bib/)).toHaveCount(0);
   await expect(page.getByText('over 12 weeks')).toBeVisible();
   await expect(page.getByText('Pace trend')).toBeVisible();
   await expect(page.locator('#journal svg polyline')).toBeVisible();

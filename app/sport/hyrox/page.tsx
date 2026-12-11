@@ -1,14 +1,12 @@
-import { ArrowUpRight } from 'lucide-react';
 import type { Metadata } from 'next';
-import Image from 'next/image';
 
 import { ChapterDoorways } from '@/components/site/chapter-doorways';
 import { ChapterPreview } from '@/components/site/chapter-preview';
 import { HyroxLedger } from '@/components/site/hyrox-ledger';
-import { SectionLink } from '@/components/site/section-link';
+import { StatCard } from '@/components/site/stat-card';
 import { Page } from '@/components/ui/layout/page';
 import { personalChaptersPublished } from '@/lib/constants';
-import { hyroxSummary } from '@/lib/site-content';
+import { hyroxBarcelonaRace } from '@/lib/site-content';
 
 export const metadata: Metadata = {
   robots: personalChaptersPublished
@@ -26,30 +24,30 @@ export default function HyroxPage() {
 
   return (
     <Page>
-      <header className="grid gap-8 md:grid-cols-12 md:items-center md:gap-10">
-        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl md:col-span-4">
-          <Image
-            alt="Glenn pulling the sled rope during HYROX"
-            className="object-cover object-top"
-            fill
-            priority
-            sizes="(max-width: 767px) 100vw, 24rem"
-            src="/media/sport/hyrox-sled-pull.jpg"
-          />
-        </div>
-        <div className="grid justify-items-start gap-4 md:col-span-8">
-          <h1 className="font-medium">HYROX.</h1>
-          <p className="text-muted-foreground max-w-xl">
-            Running meets strength: 8 × 1 km and 8 stations. First race was
-            Barcelona Doubles Mixed at 1:27:56, sub-90 achieved. The next one is
-            already locked in, aiming faster.
-          </p>
-          <SectionLink href={hyroxSummary.baseline.recapUrl}>
-            <span>Barcelona race recap</span>
-            <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
-          </SectionLink>
-        </div>
+      <header className="grid gap-1">
+        <h1 className="font-medium">HYROX.</h1>
+        <p className="text-muted-foreground">
+          Running meets strength: 8 × 1 km and 8 stations.
+        </p>
       </header>
+      <StatCard
+        eyebrow={`${hyroxBarcelonaRace.date} · ${hyroxBarcelonaRace.detail}`}
+        headingId="hyrox-barcelona-heading"
+        image={{
+          alt: 'Glenn pulling the sled rope during HYROX',
+          objectPosition: 'top',
+          src: '/media/sport/hyrox-sled-pull.jpg',
+        }}
+        link={{
+          href: hyroxBarcelonaRace.stravaUrl,
+          label: 'View race on Strava',
+        }}
+        priority
+        stats={hyroxBarcelonaRace.stats}
+        title={hyroxBarcelonaRace.event}
+      >
+        <p className="text-muted-foreground">{hyroxBarcelonaRace.story}</p>
+      </StatCard>
       <HyroxLedger />
       <ChapterDoorways current="sport" />
     </Page>

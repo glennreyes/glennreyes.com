@@ -1,5 +1,6 @@
 'use client';
 
+import { Check, Pause, Play, Plus, RotateCcw } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { cn } from '@/lib/utils';
@@ -16,6 +17,7 @@ interface TechniqueOption {
   id: TechniqueId;
   label: string;
   summary: string;
+  benefits: readonly string[];
 }
 
 const techniques: readonly TechniqueOption[] = [
@@ -24,32 +26,121 @@ const techniques: readonly TechniqueOption[] = [
     label: 'Box',
     summary:
       'Equal inhale, full hold, exhale, and empty pause to steady focus before a dive.',
+    benefits: [
+      'Steadies attention before a dive, a race, or a hard conversation.',
+      'Evens out the breath when stress starts to spike.',
+      'Simple enough to do anywhere, eyes open.',
+    ],
   },
   {
     id: 'tidal',
     label: 'Tidal 1:2',
     summary:
       'Slow diaphragmatic inhale with a passive double-length exhale to lower heart rate.',
+    benefits: [
+      'Long exhales nudge the body into rest mode and slow the heart rate.',
+      'The classic freediving breathe-up before a dive.',
+      'Helps you recover between intervals and sets.',
+    ],
   },
   {
     id: 'relax',
     label: '4-7-8',
     summary:
       'Extended hold and slow exhale for parasympathetic down-regulation.',
+    benefits: [
+      'Winds you down before sleep.',
+      'Takes the edge off anxious moments in a few rounds.',
+      'Builds comfort with a gentle, short breath hold.',
+    ],
   },
   {
     id: 'co2',
     label: 'CO2 table',
     summary:
       'Six dry apnea rounds with a fixed hold and 15 seconds less recovery each round.',
+    benefits: [
+      'Builds tolerance to the urge to breathe, which comes from CO2.',
+      'Makes contractions feel familiar instead of alarming.',
+      'Carries over to calmer breathing in hard endurance efforts.',
+    ],
   },
   {
     id: 'static',
     label: 'Static hold',
     summary:
       'Take one calm peak breath, start the clock, and log diaphragm contractions.',
+    benefits: [
+      'Measures your current breath hold so you can see progress.',
+      'Logs when contractions start, a key marker of comfort.',
+      'Teaches you to stay relaxed through discomfort.',
+    ],
   },
 ];
+
+const breathWorkUses = [
+  {
+    title: 'Freediving',
+    detail:
+      'A calm breathe-up lowers your heart rate, saves oxygen, and keeps you relaxed at depth.',
+  },
+  {
+    title: 'Sports',
+    detail:
+      'Faster recovery between efforts and steadier pacing when the legs start to burn.',
+  },
+  {
+    title: 'Mental health',
+    detail:
+      'Slow exhales help downshift stress, sharpen focus, and settle into sleep.',
+  },
+];
+
+interface SegmentedOption<Value extends string | number> {
+  value: Value;
+  label: string;
+}
+
+interface SegmentedControlProps<Value extends string | number> {
+  name: string;
+  legend: string;
+  options: readonly SegmentedOption<Value>[];
+  value: Value;
+  onChange: (value: Value) => void;
+}
+
+function SegmentedControl<Value extends string | number>({
+  name,
+  legend,
+  options,
+  value,
+  onChange,
+}: SegmentedControlProps<Value>) {
+  return (
+    <fieldset className="grid min-w-0 gap-2">
+      <legend className="text-muted-foreground mb-2">{legend}</legend>
+      <div className="bg-muted flex w-full max-w-full gap-1 overflow-x-auto rounded-full border p-1 sm:w-fit">
+        {options.map((option) => (
+          <label className="relative shrink-0 grow" key={option.value}>
+            <input
+              checked={option.value === value}
+              className="peer absolute inset-0 z-10 cursor-pointer appearance-none rounded-full opacity-0"
+              name={name}
+              onChange={() => {
+                onChange(option.value);
+              }}
+              type="radio"
+              value={option.value}
+            />
+            <span className="text-muted-foreground peer-hover:text-foreground peer-checked:bg-background peer-checked:text-foreground peer-focus-visible:ring-foreground pointer-events-none flex min-h-11 items-center justify-center rounded-full px-4 whitespace-nowrap tabular-nums transition-colors peer-checked:shadow-sm peer-focus-visible:ring-2">
+              {option.label}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}
 
 const cadenceOptions = [4, 5, 6] as const;
 const co2HoldOptions = [45, 60, 90, 120] as const;
@@ -327,279 +418,282 @@ export function BreathPacer() {
   const co2Preview =
     technique === 'co2' ? getCo2State(elapsedSeconds, co2HoldSeconds) : null;
 
+  const startLabel = running
+    ? 'Pause'
+    : elapsedSeconds > 0 &&
+        !(technique === 'co2' && elapsedSeconds >= co2TotalDuration)
+      ? 'Resume'
+      : 'Start';
+
   return (
     <section
       aria-labelledby="breath-heading"
       className="grid scroll-mt-28 gap-6 border-t pt-8"
       id="breath"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-medium" id="breath-heading">
-          Breath Work
-        </h2>
-        <p className="text-muted-foreground">
-          Guided cadences, CO2 tables, and static hold practice.
-        </p>
+      <div className="grid gap-4 md:grid-cols-12 md:gap-10">
+        <div className="grid content-start gap-1 md:col-span-5">
+          <h2 className="font-medium" id="breath-heading">
+            Breath Work
+          </h2>
+          <p className="text-muted-foreground">
+            Guided cadences, CO2 tables, and static hold practice.
+          </p>
+        </div>
+        <div className="grid gap-4 md:col-span-7">
+          <p className="text-muted-foreground">
+            Breath is the one part of your nervous system you can steer on
+            purpose. In freediving it decides almost everything, but the same
+            skill carries into every sport and into everyday life. A few calm
+            minutes a day add up. This tool helps you get started.
+          </p>
+          <ul className="grid gap-3 sm:grid-cols-3">
+            {breathWorkUses.map((use) => (
+              <li className="grid content-start gap-1" key={use.title}>
+                <span className="font-medium">{use.title}</span>
+                <span className="text-muted-foreground">{use.detail}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
-      <fieldset
-        aria-label="Breath work technique"
-        className="flex min-w-0 flex-wrap gap-2"
-      >
-        {techniques.map((item) => {
-          const active = item.id === technique;
-          return (
-            <button
-              aria-pressed={active}
-              className={cn(
-                'inline-flex min-h-11 items-center rounded-full border px-4 transition-colors',
-                active
-                  ? 'bg-foreground text-background border-foreground'
-                  : 'hover:bg-accent',
-              )}
-              key={item.id}
-              onClick={() => {
-                selectTechnique(item.id);
-              }}
-              type="button"
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </fieldset>
+      <div className="grid gap-8 rounded-xl border p-5 md:p-8">
+        <SegmentedControl
+          legend="Technique"
+          name="breath-technique"
+          onChange={selectTechnique}
+          options={techniques.map((item) => ({
+            value: item.id,
+            label: item.label,
+          }))}
+          value={technique}
+        />
 
-      <div className="grid items-center gap-8 rounded-xl border p-6 md:grid-cols-12 md:p-8">
-        <div className="grid justify-items-center gap-4 md:col-span-5">
-          <div className="relative grid size-56 place-items-center">
-            <svg
-              aria-hidden="true"
-              className="absolute inset-0 size-full -rotate-90"
-              viewBox="0 0 208 208"
-            >
-              <circle
-                className="stroke-border"
-                cx="104"
-                cy="104"
-                fill="none"
-                r={ringRadius}
-                strokeWidth="2"
+        <div className="grid items-start gap-8 md:grid-cols-12">
+          <div className="grid justify-items-center gap-6 md:col-span-5">
+            <div className="relative grid size-56 place-items-center">
+              <svg
+                aria-hidden="true"
+                className="absolute inset-0 size-full -rotate-90"
+                viewBox="0 0 208 208"
+              >
+                <circle
+                  className="stroke-border"
+                  cx="104"
+                  cy="104"
+                  fill="none"
+                  r={ringRadius}
+                  strokeWidth="2"
+                />
+                <circle
+                  className="stroke-foreground transition-all duration-700 ease-linear motion-reduce:transition-none"
+                  cx="104"
+                  cy="104"
+                  fill="none"
+                  r={ringRadius}
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={dashOffset}
+                  strokeLinecap="round"
+                  strokeWidth="3"
+                />
+              </svg>
+              <div
+                aria-hidden="true"
+                className={cn(
+                  'bg-foreground/10 border-foreground/25 absolute inset-6 rounded-full border transition-transform duration-1000 ease-in-out motion-reduce:transition-none',
+                  expanded ? 'scale-100' : 'scale-75',
+                )}
               />
-              <circle
-                className="stroke-foreground transition-all duration-700 ease-linear motion-reduce:transition-none"
-                cx="104"
-                cy="104"
-                fill="none"
-                r={ringRadius}
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={dashOffset}
-                strokeLinecap="round"
-                strokeWidth="3"
-              />
-            </svg>
-            <div
-              aria-hidden="true"
-              className={cn(
-                'bg-foreground/10 border-foreground/25 absolute inset-6 rounded-full border transition-transform duration-1000 ease-in-out motion-reduce:transition-none',
-                expanded ? 'scale-100' : 'scale-75',
-              )}
-            />
-            <div aria-live="polite" className="relative grid gap-1 text-center">
-              <span className="font-medium">{phaseLabel}</span>
-              <span className="tabular-nums">{displayClock}</span>
-              <span className="text-muted-foreground tabular-nums">
-                {metaLabel}
-              </span>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid gap-5 md:col-span-7">
-          <p className="text-muted-foreground">
-            {activeTechnique?.summary ?? ''}
-          </p>
-
-          {technique === 'box' || technique === 'tidal' ? (
-            <fieldset
-              aria-label="Inhale pace"
-              className="flex min-w-0 flex-wrap items-center gap-2"
-            >
-              <span className="text-muted-foreground mr-2">Pace</span>
-              {cadenceOptions.map((seconds) => {
-                const selected = paceSeconds === seconds;
-                const label =
-                  technique === 'box'
-                    ? `${seconds}-${seconds}-${seconds}-${seconds}s`
-                    : `${seconds}s in · ${seconds * 2}s out`;
-                return (
-                  <button
-                    aria-pressed={selected}
-                    className={cn(
-                      'inline-flex min-h-11 items-center rounded-full border px-4 tabular-nums transition-colors',
-                      selected
-                        ? 'bg-foreground text-background border-foreground'
-                        : 'hover:bg-accent',
-                    )}
-                    key={seconds}
-                    onClick={() => {
-                      setPaceSeconds(seconds);
-                      setRunning(false);
-                      setElapsedSeconds(0);
-                    }}
-                    type="button"
-                  >
-                    {label}
-                  </button>
-                );
-              })}
-            </fieldset>
-          ) : null}
-
-          {technique === 'co2' ? (
-            <fieldset
-              aria-label="CO2 hold duration"
-              className="flex min-w-0 flex-wrap items-center gap-2"
-            >
-              <span className="text-muted-foreground mr-2">Hold target</span>
-              {co2HoldOptions.map((seconds) => {
-                const selected = co2HoldSeconds === seconds;
-                return (
-                  <button
-                    aria-pressed={selected}
-                    className={cn(
-                      'inline-flex min-h-11 items-center rounded-full border px-4 tabular-nums transition-colors',
-                      selected
-                        ? 'bg-foreground text-background border-foreground'
-                        : 'hover:bg-accent',
-                    )}
-                    key={seconds}
-                    onClick={() => {
-                      setCo2HoldSeconds(seconds);
-                      setRunning(false);
-                      setElapsedSeconds(0);
-                    }}
-                    type="button"
-                  >
-                    {formatClock(seconds)}
-                  </button>
-                );
-              })}
-            </fieldset>
-          ) : null}
-
-          {phaseSteps.length > 0 ? (
-            <ul
-              aria-label="Cadence phases"
-              className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
-            >
-              {phaseSteps.map((step, index) => {
-                const active = index === activeStepIndex;
-                return (
-                  <li
-                    className={cn(
-                      'flex items-center justify-between rounded-lg border px-3 py-2 tabular-nums transition-colors',
-                      active
-                        ? 'border-foreground bg-muted font-medium'
-                        : 'text-muted-foreground',
-                    )}
-                    key={`${step.label}-${index}`}
-                  >
-                    <span>{step.label}</span>
-                    <span>{step.durationSeconds}s</span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-
-          {technique === 'co2' && co2Preview !== null ? (
-            <ul
-              aria-label="CO2 table rounds"
-              className="grid gap-2 sm:grid-cols-3"
-            >
-              {co2RestSchedule.map((restSeconds, index) => {
-                const isCurrent =
-                  !co2Preview.completed &&
-                  (running || elapsedSeconds > 0) &&
-                  index === co2Preview.roundIndex;
-                const isDone =
-                  co2Preview.completed ||
-                  (elapsedSeconds > 0 && index < co2Preview.roundIndex);
-                return (
-                  <li
-                    className={cn(
-                      'grid gap-0.5 rounded-lg border px-3 py-2 tabular-nums transition-colors',
-                      isCurrent
-                        ? 'border-foreground bg-muted'
-                        : isDone
-                          ? 'bg-muted/50 text-muted-foreground'
-                          : 'text-muted-foreground',
-                    )}
-                    key={restSeconds}
-                  >
-                    <span
-                      className={cn(isCurrent && 'text-foreground font-medium')}
-                    >
-                      Round {index + 1}
-                    </span>
-                    <span>
-                      {formatClock(restSeconds)} / {formatClock(co2HoldSeconds)}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : null}
-
-          {technique === 'static' && contractions.length > 0 ? (
-            <div className="flex flex-wrap gap-2 tabular-nums">
-              {contractions.map((time, index) => (
-                <span
-                  className="bg-muted rounded-full border px-3 py-1"
-                  key={time}
-                >
-                  C{index + 1} · {formatClock(time)}
+              <div
+                aria-live="polite"
+                className="relative grid gap-1 text-center"
+              >
+                <span className="font-medium">{phaseLabel}</span>
+                <span className="tabular-nums">{displayClock}</span>
+                <span className="text-muted-foreground tabular-nums">
+                  {metaLabel}
                 </span>
-              ))}
+              </div>
             </div>
-          ) : null}
 
-          <div className="flex flex-wrap gap-3">
-            <button
-              className="bg-foreground text-background inline-flex min-h-11 items-center rounded-xl px-5 transition-opacity hover:opacity-90"
-              onClick={toggleRunning}
-              type="button"
-            >
-              {running
-                ? 'Pause'
-                : elapsedSeconds > 0 &&
-                    !(technique === 'co2' && elapsedSeconds >= co2TotalDuration)
-                  ? 'Resume'
-                  : 'Start'}
-            </button>
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                className="bg-foreground text-background focus-visible:ring-foreground focus-visible:ring-offset-background inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium shadow-sm transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                onClick={toggleRunning}
+                type="button"
+              >
+                {running ? (
+                  <Pause aria-hidden="true" className="size-4 fill-current" />
+                ) : (
+                  <Play aria-hidden="true" className="size-4 fill-current" />
+                )}
+                {startLabel}
+              </button>
+              <button
+                aria-label="Reset"
+                className="hover:bg-accent focus-visible:ring-foreground focus-visible:ring-offset-background grid size-12 place-items-center rounded-full border transition hover:-rotate-45 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:hover:rotate-0"
+                onClick={resetSession}
+                title="Reset"
+                type="button"
+              >
+                <RotateCcw aria-hidden="true" className="size-4" />
+              </button>
+            </div>
+
             {technique === 'static' ? (
               <button
-                className="hover:bg-accent inline-flex min-h-11 items-center rounded-xl border px-5 transition-colors disabled:opacity-50"
+                className="hover:bg-accent focus-visible:ring-foreground inline-flex min-h-11 items-center gap-2 rounded-full border px-5 transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
                 disabled={!running}
                 onClick={logContraction}
                 type="button"
               >
+                <Plus aria-hidden="true" className="size-4" />
                 Mark contraction
               </button>
             ) : null}
-            <button
-              className="hover:bg-accent inline-flex min-h-11 items-center rounded-xl border px-5 transition-colors"
-              onClick={resetSession}
-              type="button"
-            >
-              Reset
-            </button>
           </div>
 
-          <p className="text-muted-foreground">
-            Dry practice only. Never practice breath-hold exercises alone in or
-            near water.
-          </p>
+          <div className="grid gap-6 md:col-span-7">
+            <p>{activeTechnique?.summary ?? ''}</p>
+
+            {technique === 'box' || technique === 'tidal' ? (
+              <SegmentedControl
+                legend="Pace"
+                name="breath-pace"
+                onChange={(seconds) => {
+                  setPaceSeconds(seconds);
+                  setRunning(false);
+                  setElapsedSeconds(0);
+                }}
+                options={cadenceOptions.map((seconds) => ({
+                  value: seconds,
+                  label:
+                    technique === 'box'
+                      ? `${seconds}-${seconds}-${seconds}-${seconds}s`
+                      : `${seconds}s in · ${seconds * 2}s out`,
+                }))}
+                value={paceSeconds}
+              />
+            ) : null}
+
+            {technique === 'co2' ? (
+              <SegmentedControl
+                legend="Hold target"
+                name="breath-co2-hold"
+                onChange={(seconds) => {
+                  setCo2HoldSeconds(seconds);
+                  setRunning(false);
+                  setElapsedSeconds(0);
+                }}
+                options={co2HoldOptions.map((seconds) => ({
+                  value: seconds,
+                  label: formatClock(seconds),
+                }))}
+                value={co2HoldSeconds}
+              />
+            ) : null}
+
+            {phaseSteps.length > 0 ? (
+              <ul
+                aria-label="Cadence phases"
+                className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4"
+              >
+                {phaseSteps.map((step, index) => {
+                  const active = index === activeStepIndex;
+                  return (
+                    <li
+                      className={cn(
+                        'flex items-center justify-between rounded-lg border px-3 py-2 tabular-nums transition-colors',
+                        active
+                          ? 'border-foreground bg-muted font-medium'
+                          : 'text-muted-foreground',
+                      )}
+                      key={`${step.label}-${index}`}
+                    >
+                      <span>{step.label}</span>
+                      <span>{step.durationSeconds}s</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+
+            {technique === 'co2' && co2Preview !== null ? (
+              <ul
+                aria-label="CO2 table rounds"
+                className="grid gap-2 sm:grid-cols-3"
+              >
+                {co2RestSchedule.map((restSeconds, index) => {
+                  const isCurrent =
+                    !co2Preview.completed &&
+                    (running || elapsedSeconds > 0) &&
+                    index === co2Preview.roundIndex;
+                  const isDone =
+                    co2Preview.completed ||
+                    (elapsedSeconds > 0 && index < co2Preview.roundIndex);
+                  return (
+                    <li
+                      className={cn(
+                        'grid gap-0.5 rounded-lg border px-3 py-2 tabular-nums transition-colors',
+                        isCurrent
+                          ? 'border-foreground bg-muted'
+                          : isDone
+                            ? 'bg-muted/50 text-muted-foreground'
+                            : 'text-muted-foreground',
+                      )}
+                      key={restSeconds}
+                    >
+                      <span
+                        className={cn(
+                          isCurrent && 'text-foreground font-medium',
+                        )}
+                      >
+                        Round {index + 1}
+                      </span>
+                      <span>
+                        {formatClock(restSeconds)} /{' '}
+                        {formatClock(co2HoldSeconds)}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : null}
+
+            {technique === 'static' && contractions.length > 0 ? (
+              <div className="flex flex-wrap gap-2 tabular-nums">
+                {contractions.map((time, index) => (
+                  <span
+                    className="bg-muted rounded-full border px-3 py-1"
+                    key={time}
+                  >
+                    C{index + 1} · {formatClock(time)}
+                  </span>
+                ))}
+              </div>
+            ) : null}
+
+            <div className="grid gap-3 rounded-xl border border-emerald-600/25 bg-emerald-500/10 p-5 text-emerald-950 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-50">
+              <h3 className="font-medium">What it does</h3>
+              <ul className="grid gap-2">
+                {(activeTechnique?.benefits ?? []).map((benefit) => (
+                  <li className="flex gap-3" key={benefit}>
+                    <Check
+                      aria-hidden="true"
+                      className="mt-1 size-4 shrink-0 text-emerald-700 dark:text-emerald-300"
+                    />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <p className="text-muted-foreground">
+              Dry practice only. Never practice breath-hold exercises alone in
+              or near water.
+            </p>
+          </div>
         </div>
       </div>
     </section>
