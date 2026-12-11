@@ -91,7 +91,6 @@ export const hyroxSummary = {
     rankOverall: 339,
     rankAgeGroup: 53,
     penaltyNote: 'Includes 15s Burpee Broad Jump penalty',
-    recapUrl: 'https://www.instagram.com/glnnreyes/p/DfsuyEcjXUJ/',
   },
   target: {
     label: 'Next race · Location undisclosed',
@@ -184,19 +183,88 @@ export const hyroxStations: readonly HyroxStation[] = [
   },
 ];
 
-export const bim2026Race = {
+export interface SportStat {
+  label: string;
+  value: string;
+}
+
+export interface RaceCardContent {
+  event: string;
+  date: string;
+  detail: string;
+  stravaUrl: string;
+  stats: readonly SportStat[];
+  story: string;
+}
+
+export const bim2026Race: RaceCardContent & { quote: string } = {
   event: 'Bohol International Marathon 2026',
-  shortTitle: 'BIM 2026',
   date: '30 August 2026',
-  location: 'Panglao, Bohol',
-  distance: '21.1 km',
-  category: 'Half Marathon',
-  bib: '2286A',
-  startTime: '03:00',
+  detail: 'Half marathon · Panglao, Bohol',
+  stravaUrl: 'https://www.strava.com/activities/19954777207',
+  stats: [
+    { label: 'Distance', value: '21.28 km' },
+    { label: 'Time', value: '2:36:37' },
+    { label: 'Avg pace', value: '7:21 /km' },
+    { label: 'Conditions', value: '28 °C · 81% humidity' },
+  ],
   quote: 'You don’t have to be fast. You just have to keep going.',
   story:
     'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish, with lechon doing the heavy lifting for carb loading.',
 };
+
+export const hyroxBarcelonaRace: RaceCardContent = {
+  event: 'HYROX Barcelona',
+  date: '11 November 2026',
+  detail: 'Doubles Mixed',
+  stravaUrl: 'https://www.strava.com/activities/20949931920',
+  stats: [
+    { label: 'Finish', value: '1:27:56' },
+    { label: 'Avg run', value: '5:44 /km' },
+    { label: 'Best run', value: '5:31' },
+    { label: 'Age group', value: '#53' },
+  ],
+  story:
+    'First HYROX, raced as mixed doubles. Sub-90 on the first try, with a 15s burpee broad jump penalty to remember it by. The sled pull and wall balls are where the next race gets faster.',
+};
+
+export const freedivingPersonalBests: readonly SportStat[] = [
+  { label: 'Depth', value: '35.7 m' },
+  { label: 'Static (STA)', value: '4:37' },
+  { label: 'Dynamic bi-fins (DYNB)', value: '~85 m' },
+  { label: 'Dynamic no fins (DNF)', value: '75 m' },
+  { label: 'Constant no fins (CNF)', value: '25.7 m' },
+];
+
+export interface CertificationRequirement {
+  discipline: string;
+  required: string;
+  personalBest: string;
+}
+
+export const wave3Requirements: readonly CertificationRequirement[] = [
+  { discipline: 'Static (STA)', required: '3:30', personalBest: '4:37' },
+  {
+    discipline: 'Dynamic bi-fins (DYNB)',
+    required: '75 m',
+    personalBest: '~85 m',
+  },
+  {
+    discipline: 'Dynamic no fins (DNF)',
+    required: '50 m',
+    personalBest: '75 m',
+  },
+  {
+    discipline: 'Depth (CWTB & FIM)',
+    required: '34 to 40 m',
+    personalBest: '35.7 m',
+  },
+  {
+    discipline: 'Constant no fins (CNF)',
+    required: '25 to 30 m',
+    personalBest: '25.7 m',
+  },
+];
 
 export interface TrainingPhase {
   month: string;
