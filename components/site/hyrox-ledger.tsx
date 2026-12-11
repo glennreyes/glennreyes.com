@@ -270,16 +270,11 @@ export function HyroxLedger() {
                   />
                 )}
               </span>
-              <span
-                className={cn(
-                  'w-16 shrink-0 text-right tabular-nums',
-                  mode === 'target'
-                    ? 'text-foreground'
-                    : 'text-muted-foreground hidden md:block',
-                )}
-              >
-                {mode === 'target' ? formatDelta(deltaSeconds) : 'split'}
-              </span>
+              {mode === 'target' ? (
+                <span className="w-16 shrink-0 text-right tabular-nums">
+                  {formatDelta(deltaSeconds)}
+                </span>
+              ) : null}
               <span className="w-16 shrink-0 text-right font-medium tabular-nums">
                 {formatDurationClock(seconds)}
               </span>
