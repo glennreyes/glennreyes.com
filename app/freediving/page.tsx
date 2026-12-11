@@ -39,7 +39,7 @@ export default function FreedivingPage() {
         headingId="freediving-pbs-heading"
         image={{
           alt: 'A freediver silhouetted in blue water between two rock walls',
-          objectPosition: 'center',
+          aspectRatio: '4/5',
           src: '/media/freediving/blue-canyon.webp',
         }}
         priority

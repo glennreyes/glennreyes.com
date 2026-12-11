@@ -13,7 +13,7 @@ interface StatCardProps {
   image: {
     src: string;
     alt: string;
-    objectPosition: 'top' | 'center';
+    aspectRatio: '2/3' | '4/5';
   };
   stats: readonly SportStat[];
   link?: {
@@ -37,22 +37,24 @@ export function StatCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:items-stretch md:gap-8 md:p-6"
+      className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:gap-8 md:p-6"
     >
-      <div className="aspect-portrait bg-muted relative overflow-hidden rounded-lg md:col-span-4 md:aspect-auto md:h-full md:min-h-80">
+      <div
+        className={cn(
+          'bg-muted relative self-start overflow-hidden rounded-lg md:col-span-4',
+          image.aspectRatio === '2/3' ? 'aspect-2/3' : 'aspect-portrait',
+        )}
+      >
         <Image
           alt={image.alt}
-          className={cn(
-            'object-cover',
-            image.objectPosition === 'top' ? 'object-top' : 'object-center',
-          )}
+          className="object-cover"
           fill
           priority={priority}
           sizes="(max-width: 767px) 100vw, 24rem"
           src={image.src}
         />
       </div>
-      <div className="grid content-center gap-5 md:col-span-8">
+      <div className="flex flex-col gap-5 md:col-span-8">
         <div className="grid gap-1">
           <span className="text-muted-foreground">{eyebrow}</span>
           <h2 className="font-medium" id={headingId}>
@@ -72,10 +74,12 @@ export function StatCard({
         {children}
 
         {link === undefined ? null : (
-          <SectionLink href={link.href}>
-            <span>{link.label}</span>
-            <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
-          </SectionLink>
+          <div className="mt-auto">
+            <SectionLink href={link.href}>
+              <span>{link.label}</span>
+              <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
+            </SectionLink>
+          </div>
         )}
       </div>
     </section>
