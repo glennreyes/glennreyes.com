@@ -35,7 +35,7 @@ export default function HyroxPage() {
         headingId="hyrox-barcelona-heading"
         image={{
           alt: 'Glenn pulling the sled rope during HYROX',
-          objectPosition: 'top',
+          aspectRatio: '2/3',
           src: '/media/sport/hyrox-sled-pull.jpg',
         }}
         link={{
