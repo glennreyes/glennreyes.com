@@ -66,14 +66,13 @@ export default function FreedivingPage() {
         </div>
 
         <div className="grid gap-12 lg:grid-cols-12 lg:items-center lg:gap-14">
-          <div className="flex min-w-0 justify-center px-3 lg:col-span-7 lg:justify-start lg:px-0">
+          <div className="flex min-w-0 justify-center lg:col-span-7 lg:justify-start">
             <CertificationCard />
           </div>
           <div className="grid min-w-0 gap-4 lg:col-span-5">
             <p>
-              I got my Wave 3, depth and pool, in September 2026 with my
-              instructor Niel. It’s the Master Freediving level, and the one I’m
-              proudest of so far.
+              I got my Wave 3, depth and pool, in September 2026. It’s the
+              Master Freediving level, and the one I’m proudest of so far.
             </p>
             <p className="text-muted-foreground">To pass, I had to:</p>
             <ul className="grid list-disc gap-1 pl-5">

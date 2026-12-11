@@ -246,7 +246,6 @@ export const wave3Certificate = {
   name: 'Glenn Reyes',
   id: '40867',
   certifiedOn: '08/09/2026',
-  instructor: 'Juniel “Niel” Montecino',
   verifyUrl:
     'https://move.molchanovs.com/certificate_preview/1789100435510x802390606718444900',
 };

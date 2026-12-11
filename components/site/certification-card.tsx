@@ -17,17 +17,24 @@ import {
 } from '@/components/ui/dialog';
 import { Link } from '@/components/ui/link/link';
 import { wave3Certificate } from '@/lib/site-content';
+import { cn } from '@/lib/utils';
 
-const maxTiltDegrees = 8;
+const maxTiltDegrees = 7;
 
 const certificateRows = [
   { label: 'Name', value: wave3Certificate.name },
   { label: 'ID', value: wave3Certificate.id },
   { label: 'Cert.date', value: wave3Certificate.certifiedOn },
-  { label: 'Instructor', value: wave3Certificate.instructor },
 ];
 
-function setFoil(element: HTMLElement, x: number, y: number) {
+const glintPositions = [
+  'wave3-glint--badge',
+  'wave3-glint--edge',
+  'wave3-glint--wordmark',
+  'wave3-glint--corner',
+];
+
+function setTilt(element: HTMLElement, x: number, y: number) {
   element.style.setProperty('--wave3-x', `${(x * 100).toFixed(1)}%`);
   element.style.setProperty('--wave3-y', `${(y * 100).toFixed(1)}%`);
   element.style.setProperty(
@@ -44,7 +51,7 @@ function Wave3Badge() {
   return (
     <svg
       aria-hidden="true"
-      className="h-full w-full drop-shadow-lg"
+      className="h-auto w-full drop-shadow-lg"
       viewBox="-6 -6 112 127.5"
     >
       <defs>
@@ -56,8 +63,8 @@ function Wave3Badge() {
           <stop offset="100%" stopColor="#f5d77a" />
         </linearGradient>
         <linearGradient id="wave3-plum" x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor="#b2478a" />
-          <stop offset="100%" stopColor="#6d2350" />
+          <stop offset="0%" stopColor="#9a3a72" />
+          <stop offset="100%" stopColor="#6e2350" />
         </linearGradient>
       </defs>
       <polygon
@@ -96,15 +103,15 @@ function Wave3Badge() {
   );
 }
 
-function Sparkle({ className }: { className: string }) {
+function Glint({ className }: { className: string }) {
   return (
     <svg
       aria-hidden="true"
-      className={className}
-      fill="#f5d77a"
+      className={cn('wave3-glint', className)}
+      fill="currentColor"
       viewBox="0 0 24 24"
     >
-      <path d="M12 0c.6 6.4 5.6 11.4 12 12-6.4.6-11.4 5.6-12 12-.6-6.4-5.6-11.4-12-12C6.4 11.4 11.4 6.4 12 0Z" />
+      <path d="M12 0c.5 6.6 5.4 11.5 12 12-6.6.5-11.5 5.4-12 12-.5-6.6-5.4-11.5-12-12C6.6 11.5 11.5 6.6 12 0Z" />
     </svg>
   );
 }
@@ -113,7 +120,7 @@ export function CertificationCard() {
   function handlePointerMove(event: PointerEvent<HTMLDivElement>) {
     const element = event.currentTarget;
     const rect = element.getBoundingClientRect();
-    setFoil(
+    setTilt(
       element,
       (event.clientX - rect.left) / rect.width,
       (event.clientY - rect.top) / rect.height,
@@ -121,94 +128,94 @@ export function CertificationCard() {
   }
 
   function handlePointerLeave(event: PointerEvent<HTMLDivElement>) {
-    setFoil(event.currentTarget, 0.5, 0.3);
+    setTilt(event.currentTarget, 0.5, 0.5);
   }
 
   return (
     <Dialog>
-      <div className="relative w-full max-w-xl min-w-0">
+      <div className="relative w-full max-w-xl">
         <div
           aria-hidden="true"
-          className="wave3-aura pointer-events-none absolute -inset-6 rounded-3xl blur-2xl"
+          className="wave3-aura pointer-events-none absolute -inset-3 rounded-3xl blur-2xl sm:-inset-6"
         />
-        <div aria-hidden="true" className="pointer-events-none">
-          <Sparkle className="wave3-sparkle absolute -top-3 right-10 z-10 size-5" />
-          <Sparkle className="wave3-sparkle absolute top-1/3 -right-3 z-10 size-3" />
-          <Sparkle className="wave3-sparkle absolute -bottom-3 left-1/3 z-10 size-4" />
-          <Sparkle className="wave3-sparkle absolute top-1/2 -left-3 z-10 size-3" />
-        </div>
+        <div className="wave3-frame relative">
+          <div
+            className="wave3-card"
+            onPointerLeave={handlePointerLeave}
+            onPointerMove={handlePointerMove}
+          >
+            <div className="wave3-band-top">
+              <MolchanovsWordmark
+                className="wave3-wordmark"
+                fill="url(#wave3-gold)"
+              />
+              <svg
+                aria-hidden="true"
+                className="wave3-edu"
+                fill="url(#wave3-gold)"
+                viewBox="0 0 104 34"
+              >
+                <text fontSize="14" fontWeight="600" letterSpacing="0.9" y="13">
+                  FREEDIVING
+                </text>
+                <text fontSize="14" fontWeight="600" letterSpacing="0.9" y="31">
+                  EDUCATION
+                </text>
+              </svg>
+              <span className="sr-only">Molchanovs Freediving Education</span>
+            </div>
 
-        <div
-          className="wave3-card relative isolate overflow-hidden rounded-2xl text-white"
-          onPointerLeave={handlePointerLeave}
-          onPointerMove={handlePointerMove}
-        >
-          <div className="wave3-band flex flex-wrap items-center justify-end gap-x-3 gap-y-1 py-4 pr-4 pl-28 sm:pr-5 sm:pl-40">
-            <MolchanovsWordmark
-              className="h-6 w-auto max-w-full drop-shadow-md sm:h-9"
-              fill="url(#wave3-gold)"
-            />
-            <span className="wave3-gold-text hidden leading-tight font-medium tracking-wide uppercase sm:grid">
-              <span>Freediving</span>
-              <span>Education</span>
-            </span>
-          </div>
+            <div className="wave3-badge">
+              <Wave3Badge />
+            </div>
 
-          <div className="absolute top-3 left-4 z-10 h-24 w-20 sm:left-6 sm:h-32 sm:w-28">
-            <Wave3Badge />
-          </div>
-
-          <div className="grid grid-cols-3">
-            <div className="col-span-2 grid min-w-0 content-end gap-4 px-4 pt-14 pb-5 sm:px-6 sm:pt-20">
-              <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-                <span className="wave3-gold-text font-medium">
+            <div className="wave3-info">
+              <div className="wave3-info-head">
+                <span className="wave3-shiny font-semibold">
                   {wave3Certificate.level}
                 </span>
-                <span className="text-white/85">{wave3Certificate.scope}</span>
+                <Glint className="wave3-glint--title" />
+                <span>{wave3Certificate.scope}</span>
               </div>
-              <dl className="grid gap-2">
+              <span className="wave3-title wave3-shiny font-semibold uppercase">
+                Master Freediver
+              </span>
+              <dl className="wave3-rows">
                 {certificateRows.map((row) => (
-                  <div className="grid sm:flex sm:gap-4" key={row.label}>
-                    <dt className="font-medium text-white/85 sm:w-24 sm:shrink-0">
-                      {row.label}
-                    </dt>
+                  <div className="contents" key={row.label}>
+                    <dt>{row.label}</dt>
                     <dd>{row.value}</dd>
                   </div>
                 ))}
               </dl>
-              <DialogTrigger
-                aria-label="Show certificate QR code"
-                className="grid size-11 place-items-center justify-self-end rounded-full bg-white/10 text-amber-100 ring-1 ring-amber-200/50 transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-amber-200"
-                type="button"
-              >
-                <QrCode aria-hidden="true" className="size-5" />
-              </DialogTrigger>
             </div>
-            <div className="wave3-photo relative col-span-1 min-h-48">
+
+            <DialogTrigger
+              aria-label="Show certificate QR code"
+              className="wave3-qr"
+              type="button"
+            >
+              <QrCode aria-hidden="true" className="size-1/2" />
+            </DialogTrigger>
+
+            <div className="wave3-photo">
               <Image
-                alt="Glenn in a wetsuit in the pool on the day of his Wave 3 course"
+                alt="Glenn in a wetsuit in the pool during his Wave 3 course"
                 className="object-cover"
                 fill
-                sizes="12rem"
+                sizes="(max-width: 639px) 33vw, 12rem"
                 src="/media/freediving/wave-3-certificate-photo.webp"
               />
             </div>
+
+            <div className="wave3-band-bottom" />
+
+            {glintPositions.map((position) => (
+              <Glint className={position} key={position} />
+            ))}
+            <div aria-hidden="true" className="wave3-spot" />
+            <div aria-hidden="true" className="wave3-glare" />
           </div>
-
-          <div className="wave3-band wave3-band--bottom h-4" />
-
-          <div
-            aria-hidden="true"
-            className="wave3-foil pointer-events-none absolute inset-0 z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="wave3-glare pointer-events-none absolute inset-0 z-20"
-          />
-          <div
-            aria-hidden="true"
-            className="wave3-sheen pointer-events-none absolute inset-0 z-20"
-          />
         </div>
       </div>
 

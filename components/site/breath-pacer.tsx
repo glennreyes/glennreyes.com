@@ -1,7 +1,18 @@
 'use client';
 
-import { Check, Pause, Play, Plus, RotateCcw } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  Check,
+  Footprints,
+  Moon,
+  Pause,
+  Play,
+  Plus,
+  RotateCcw,
+  Volume2,
+  VolumeX,
+  Waves,
+} from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { cn } from '@/lib/utils';
 
@@ -81,17 +92,20 @@ const breathWorkUses = [
   {
     title: 'Freediving',
     detail:
-      'a slow breathe-up drops my heart rate, saves oxygen, and keeps me relaxed on the way down.',
+      'A slow breathe-up drops my heart rate, saves oxygen, and keeps me relaxed on the way down.',
+    Icon: Waves,
   },
   {
     title: 'Running and HYROX',
     detail:
       'I recover faster between efforts and stay calm when the legs start burning.',
+    Icon: Footprints,
   },
   {
     title: 'Everyday life',
     detail:
-      'a few long exhales take the edge off a stressful day and help me fall asleep.',
+      'A few long exhales take the edge off a stressful day and help me fall asleep.',
+    Icon: Moon,
   },
 ];
 
@@ -251,6 +265,57 @@ function getCo2State(elapsedSeconds: number, holdSeconds: number): Co2State {
   };
 }
 
+interface ToneOptions {
+  frequency: number;
+  durationSeconds: number;
+  gain: number;
+  type: OscillatorType;
+  delaySeconds?: number;
+}
+
+function playTone(
+  context: AudioContext,
+  { frequency, durationSeconds, gain, type, delaySeconds = 0 }: ToneOptions,
+) {
+  const start = context.currentTime + delaySeconds;
+  const oscillator = context.createOscillator();
+  const envelope = context.createGain();
+  oscillator.type = type;
+  oscillator.frequency.setValueAtTime(frequency, start);
+  envelope.gain.setValueAtTime(0.0001, start);
+  envelope.gain.exponentialRampToValueAtTime(gain, start + 0.004);
+  envelope.gain.exponentialRampToValueAtTime(0.0001, start + durationSeconds);
+  oscillator.connect(envelope).connect(context.destination);
+  oscillator.start(start);
+  oscillator.stop(start + durationSeconds + 0.02);
+}
+
+function playSwitch(context: AudioContext, turningOn: boolean) {
+  const [first, second] = turningOn ? [1400, 2100] : [2100, 1400];
+  playTone(context, {
+    frequency: first,
+    durationSeconds: 0.035,
+    gain: 0.05,
+    type: 'triangle',
+  });
+  playTone(context, {
+    frequency: second,
+    durationSeconds: 0.045,
+    gain: 0.05,
+    type: 'triangle',
+    delaySeconds: 0.04,
+  });
+}
+
+function playTick(context: AudioContext, accent: boolean) {
+  playTone(context, {
+    frequency: accent ? 1580 : 1050,
+    durationSeconds: accent ? 0.09 : 0.05,
+    gain: accent ? 0.06 : 0.03,
+    type: 'sine',
+  });
+}
+
 export function BreathPacer() {
   const [technique, setTechnique] = useState<TechniqueId>('box');
   const [paceSeconds, setPaceSeconds] = useState<number>(4);
@@ -259,6 +324,29 @@ export function BreathPacer() {
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [contractions, setContractions] = useState<number[]>([]);
   const [bestHoldSeconds, setBestHoldSeconds] = useState<number>(0);
+  const [soundOn, setSoundOn] = useState(true);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const lastTickRef = useRef(0);
+
+  useEffect(
+    () => () => {
+      void audioContextRef.current?.close();
+    },
+    [],
+  );
+
+  function getAudioContext(): AudioContext | null {
+    if (typeof window.AudioContext === 'undefined') {
+      return null;
+    }
+    if (audioContextRef.current === null) {
+      audioContextRef.current = new window.AudioContext();
+    }
+    if (audioContextRef.current.state === 'suspended') {
+      void audioContextRef.current.resume();
+    }
+    return audioContextRef.current;
+  }
 
   const activeTechnique =
     techniques.find((item) => item.id === technique) ?? techniques[0];
@@ -309,6 +397,12 @@ export function BreathPacer() {
   }
 
   function toggleRunning() {
+    if (soundOn) {
+      const context = getAudioContext();
+      if (context !== null) {
+        playSwitch(context, !running);
+      }
+    }
     if (technique === 'co2' && elapsedSeconds >= co2TotalDuration) {
       setElapsedSeconds(0);
       setRunning(true);
@@ -336,6 +430,7 @@ export function BreathPacer() {
   let expanded = false;
   let activeStepIndex = -1;
   let phaseSteps: BreathPhase[] = [];
+  let phaseStarted = false;
 
   if (technique === 'static') {
     phaseLabel = running
@@ -352,6 +447,7 @@ export function BreathPacer() {
           : 'Single breath hold';
     progressRatio = (elapsedSeconds % 60) / 60;
     expanded = running;
+    phaseStarted = elapsedSeconds % 60 === 0;
   } else if (technique === 'co2') {
     const co2 = getCo2State(elapsedSeconds, co2HoldSeconds);
     if (co2.completed) {
@@ -373,6 +469,7 @@ export function BreathPacer() {
       progressRatio =
         (co2.phaseDuration - co2.phaseRemaining) / co2.phaseDuration;
       expanded = co2.phase === 'Hold';
+      phaseStarted = co2.phaseRemaining === co2.phaseDuration;
     }
   } else {
     phaseSteps = getCadencePhases(technique, paceSeconds);
@@ -410,8 +507,21 @@ export function BreathPacer() {
       progressRatio = cursor / currentPhase.durationSeconds;
       expanded = currentPhase.ringScale === 'expanded';
       activeStepIndex = currentPhaseIndex;
+      phaseStarted = cursor === 0;
     }
   }
+
+  useEffect(() => {
+    if (elapsedSeconds === lastTickRef.current) {
+      return;
+    }
+    lastTickRef.current = elapsedSeconds;
+    const context = audioContextRef.current;
+    if (!running || !soundOn || elapsedSeconds === 0 || context === null) {
+      return;
+    }
+    playTick(context, phaseStarted);
+  }, [elapsedSeconds, phaseStarted, running, soundOn]);
 
   const dashOffset = ringCircumference * (1 - progressRatio);
   const co2Preview =
@@ -430,37 +540,35 @@ export function BreathPacer() {
       className="grid scroll-mt-28 gap-6 border-t pt-8"
       id="breath"
     >
-      <div className="grid gap-4 md:grid-cols-12 md:gap-10">
-        <div className="grid content-start gap-1 md:col-span-5">
-          <h2 className="font-medium" id="breath-heading">
-            Breath Work
-          </h2>
-          <p className="text-muted-foreground">
-            Guided cadences, CO2 tables, and static hold practice.
-          </p>
-        </div>
-        <div className="grid gap-4 md:col-span-7">
-          <p className="text-muted-foreground">
-            Breathing runs on autopilot, but it’s also the one thing you can
-            take over any time. Freediving showed me how much that matters, and
-            now I use it way beyond the water:
-          </p>
-          <ul className="grid list-disc gap-2 pl-5">
-            {breathWorkUses.map((use) => (
-              <li key={use.title}>
-                <span className="font-medium">{use.title}:</span>{' '}
-                <span className="text-muted-foreground">{use.detail}</span>
-              </li>
-            ))}
-          </ul>
-          <p className="text-muted-foreground">
-            No water or gear needed. Pick a technique, give it a few minutes,
-            and see how you feel. This tool helps you get started.
-          </p>
-        </div>
+      <div className="grid max-w-2xl gap-1">
+        <h2 className="font-medium" id="breath-heading">
+          Breath Work
+        </h2>
+        <p className="text-muted-foreground">
+          Breathing runs on autopilot, but it’s also the one thing you can take
+          over any time. Freediving showed me how much that matters, and now I
+          use it way beyond the water.
+        </p>
       </div>
 
+      <ul className="grid gap-3 sm:grid-cols-3">
+        {breathWorkUses.map(({ title, detail, Icon }) => (
+          <li
+            className="grid content-start gap-2 rounded-xl border p-5"
+            key={title}
+          >
+            <Icon aria-hidden="true" className="text-muted-foreground size-5" />
+            <span className="font-medium">{title}</span>
+            <span className="text-muted-foreground">{detail}</span>
+          </li>
+        ))}
+      </ul>
+
       <div className="grid gap-8 rounded-xl border p-5 md:p-8">
+        <p className="text-muted-foreground max-w-2xl">
+          No water or gear needed. Pick a technique, give it a few minutes, and
+          see how you feel. This tool helps you get started.
+        </p>
         <SegmentedControl
           legend="Technique"
           name="breath-technique"
@@ -519,6 +627,19 @@ export function BreathPacer() {
               </div>
             </div>
 
+            <div aria-hidden="true" className="relative mx-3 h-4 w-48">
+              <span className="bg-border absolute inset-x-0 top-1/2 h-px" />
+              <span className="bg-muted-foreground absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
+              <span className="bg-muted-foreground absolute top-1/2 left-1/2 h-2 w-px -translate-y-1/2" />
+              <span className="bg-muted-foreground absolute top-1/2 right-0 size-1.5 translate-x-1/2 -translate-y-1/2 rounded-full" />
+              <span
+                className={cn(
+                  'metronome-dot',
+                  running && 'metronome-dot--running',
+                )}
+              />
+            </div>
+
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 className="bg-foreground text-background focus-visible:ring-foreground focus-visible:ring-offset-background inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium shadow-sm transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
@@ -540,6 +661,25 @@ export function BreathPacer() {
                 type="button"
               >
                 <RotateCcw aria-hidden="true" className="size-4" />
+              </button>
+              <button
+                aria-label="Sound"
+                aria-pressed={soundOn}
+                className="hover:bg-accent focus-visible:ring-foreground focus-visible:ring-offset-background grid size-12 place-items-center rounded-full border transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                onClick={() => {
+                  if (!soundOn) {
+                    getAudioContext();
+                  }
+                  setSoundOn(!soundOn);
+                }}
+                title={soundOn ? 'Mute sounds' : 'Turn sounds on'}
+                type="button"
+              >
+                {soundOn ? (
+                  <Volume2 aria-hidden="true" className="size-4" />
+                ) : (
+                  <VolumeX aria-hidden="true" className="size-4" />
+                )}
               </button>
             </div>
 
