@@ -43,9 +43,9 @@ export default function RunningPage() {
 
       <section
         aria-labelledby="bim-2026-heading"
-        className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:items-center md:gap-8 md:p-6"
+        className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:items-stretch md:gap-8 md:p-6"
       >
-        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-lg md:col-span-4">
+        <div className="aspect-portrait bg-muted relative overflow-hidden rounded-lg md:col-span-4 md:aspect-auto md:h-full md:min-h-80">
           <Image
             alt="Glenn running at dawn during the Bohol International Marathon 2026 half marathon"
             className="object-cover object-top"
@@ -55,7 +55,7 @@ export default function RunningPage() {
             src="/media/sport/running.webp"
           />
         </div>
-        <div className="grid gap-5 md:col-span-8">
+        <div className="grid content-center gap-5 md:col-span-8">
           <div className="grid gap-1">
             <span className="text-muted-foreground">
               {bim2026Race.date} · {bim2026Race.location}
