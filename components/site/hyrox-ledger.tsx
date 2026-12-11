@@ -8,7 +8,21 @@ import { cn } from '@/lib/utils';
 
 type LedgerMode = 'baseline' | 'target';
 
+type SegmentKind = 'run' | 'station' | 'roxzone';
+
+interface LedgerSegment {
+  id: string;
+  kind: SegmentKind;
+  order: string;
+  name: string;
+  detail: string;
+  baselineSeconds: number;
+  targetSeconds: number;
+  note?: string;
+}
+
 const widthSteps = [
+  'w-1/12',
   'w-2/12',
   'w-3/12',
   'w-4/12',
@@ -24,13 +38,72 @@ const widthSteps = [
 
 function getWidthClass(seconds: number, maxSeconds: number): string {
   if (maxSeconds <= 0) {
-    return 'w-2/12';
+    return 'w-1/12';
   }
   const index = Math.min(
     widthSteps.length - 1,
     Math.max(0, Math.round((seconds / maxSeconds) * (widthSteps.length - 1))),
   );
-  return widthSteps[index] ?? 'w-2/12';
+  return widthSteps[index] ?? 'w-1/12';
+}
+
+function formatDelta(seconds: number): string {
+  if (seconds > 0) {
+    return `+${seconds}s`;
+  }
+  return `${seconds}s`;
+}
+
+function buildSegments(): LedgerSegment[] {
+  const { runSplitSeconds } = hyroxSummary.baseline;
+  const { runCeilingSeconds } = hyroxSummary.target;
+  const segments = hyroxStations.flatMap((station, index): LedgerSegment[] => {
+    const runSeconds = runSplitSeconds[index] ?? 0;
+    return [
+      {
+        id: `run-${index + 1}`,
+        kind: 'run',
+        order: `R${index + 1}`,
+        name: `Run ${index + 1}`,
+        detail: '1 km',
+        baselineSeconds: runSeconds,
+        targetSeconds: Math.min(runSeconds, runCeilingSeconds),
+      },
+      {
+        id: station.id,
+        kind: 'station',
+        order: station.order,
+        name: station.name,
+        detail: station.distance,
+        baselineSeconds: station.baselineSeconds,
+        targetSeconds: station.targetSeconds,
+        note: station.note,
+      },
+    ];
+  });
+  segments.push({
+    id: 'roxzone',
+    kind: 'roxzone',
+    order: 'RZ',
+    name: 'Roxzone',
+    detail: 'all transitions',
+    baselineSeconds: hyroxSummary.baseline.roxzoneSeconds,
+    targetSeconds: hyroxSummary.target.roxzoneSeconds,
+  });
+  return segments;
+}
+
+const segments = buildSegments();
+
+function sumSeconds(kind: SegmentKind, mode: LedgerMode): number {
+  return segments
+    .filter((segment) => segment.kind === kind)
+    .reduce(
+      (sum, segment) =>
+        sum +
+        (mode === 'baseline' ? segment.baselineSeconds : segment.targetSeconds),
+      0,
+    );
 }
 
 export function HyroxLedger() {
@@ -38,38 +111,29 @@ export function HyroxLedger() {
   const [expandedId, setExpandedId] = useState<string | null>('sled-pull');
 
   const maxSeconds = Math.max(
-    ...hyroxStations.map((station) => station.baselineSeconds),
+    ...segments
+      .filter((segment) => segment.kind !== 'roxzone')
+      .map((segment) => segment.baselineSeconds),
   );
-  const stationTotalSeconds = hyroxStations.reduce(
-    (sum, station) =>
-      sum +
-      (mode === 'baseline' ? station.baselineSeconds : station.targetSeconds),
-    0,
-  );
-  const runTotalSeconds =
-    mode === 'baseline'
-      ? hyroxSummary.baseline.runSeconds
-      : hyroxSummary.target.runSeconds;
-  const roxzoneSeconds =
-    mode === 'baseline'
-      ? hyroxSummary.baseline.roxzoneSeconds
-      : hyroxSummary.target.roxzoneSeconds;
+  const runTotalSeconds = sumSeconds('run', mode);
+  const stationTotalSeconds = sumSeconds('station', mode);
+  const roxzoneSeconds = sumSeconds('roxzone', mode);
   const finishSeconds =
     mode === 'baseline'
       ? hyroxSummary.baseline.finishSeconds
-      : stationTotalSeconds + runTotalSeconds + roxzoneSeconds;
+      : runTotalSeconds + stationTotalSeconds + roxzoneSeconds;
 
   return (
     <section aria-labelledby="station-ledger" className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="grid gap-1">
           <h2 className="font-medium" id="station-ledger">
-            8-station benchmark ledger
+            Race splits
           </h2>
           <p className="text-muted-foreground">
             {mode === 'baseline'
               ? `${hyroxSummary.baseline.event} · ${hyroxSummary.baseline.division} (#${hyroxSummary.baseline.rankAgeGroup} AG, #${hyroxSummary.baseline.rankOverall} M/W).`
-              : 'Next race is on the calendar (location under wraps). Aiming for 6:00/km runs and a sub-1:25 finish.'}
+              : 'Next race is on the calendar (location under wraps). No run slower than 6:00/km, cleaner stations, and less time in the Roxzone.'}
           </p>
         </div>
         <fieldset
@@ -120,7 +184,7 @@ export function HyroxLedger() {
         </li>
         <li className="grid gap-1 rounded-xl border p-5">
           <span className="text-muted-foreground">
-            {mode === 'baseline' ? '8 × 1 km runs' : '8 × 1 km @ 6:00/km'}
+            {mode === 'baseline' ? '8 × 1 km runs' : '8 × 1 km, 6:00/km max'}
           </span>
           <span className="font-medium tabular-nums">
             {formatDurationClock(runTotalSeconds)}
@@ -141,87 +205,123 @@ export function HyroxLedger() {
       </ul>
 
       <ul className="grid border-b">
-        {hyroxStations.map((station) => {
+        {segments.map((segment) => {
           const seconds =
             mode === 'baseline'
-              ? station.baselineSeconds
-              : station.targetSeconds;
-          const deltaSeconds = station.targetSeconds - station.baselineSeconds;
-          const expanded = expandedId === station.id;
-
-          return (
-            <li className="border-t" key={station.id}>
-              <button
-                aria-expanded={expanded}
+              ? segment.baselineSeconds
+              : segment.targetSeconds;
+          const deltaSeconds = segment.targetSeconds - segment.baselineSeconds;
+          const expandable = segment.note !== undefined;
+          const expanded = expandable && expandedId === segment.id;
+          const barSeconds = Math.min(seconds, maxSeconds);
+          const rowContent = (
+            <>
+              <span className="text-muted-foreground w-8 shrink-0 tabular-nums">
+                {segment.order}
+              </span>
+              <span
                 className={cn(
-                  'hover:bg-muted focus-visible:bg-muted flex min-h-14 w-full items-center gap-4 px-3 py-3 text-left transition-colors',
-                  expanded && 'bg-muted',
+                  'min-w-0 flex-1',
+                  segment.kind === 'station' ? '' : 'text-muted-foreground',
                 )}
-                onClick={() => {
-                  setExpandedId((current) =>
-                    current === station.id ? null : station.id,
-                  );
-                }}
-                type="button"
               >
-                <span className="text-muted-foreground w-8 shrink-0 tabular-nums">
-                  {station.order}
+                {segment.name}{' '}
+                <span className="text-muted-foreground">
+                  · {segment.detail}
                 </span>
-                <span className="min-w-0 flex-1">
-                  {station.name}{' '}
-                  <span className="text-muted-foreground">
-                    · {station.distance}
-                  </span>
-                </span>
-                <span
-                  aria-hidden="true"
-                  className="bg-border relative hidden h-2.5 w-44 shrink-0 overflow-hidden rounded-full md:block"
-                >
-                  {mode === 'target' ? (
-                    <>
-                      <span
-                        className={cn(
-                          'bg-foreground/25 absolute inset-y-0 left-0 rounded-full transition-all',
-                          getWidthClass(station.baselineSeconds, maxSeconds),
-                        )}
-                      />
-                      <span
-                        className={cn(
-                          'bg-foreground absolute inset-y-0 left-0 rounded-full transition-all',
-                          getWidthClass(station.targetSeconds, maxSeconds),
-                        )}
-                      />
-                    </>
-                  ) : (
+              </span>
+              <span
+                aria-hidden="true"
+                className={cn(
+                  'bg-border relative hidden h-2.5 w-44 shrink-0 overflow-hidden rounded-full md:block',
+                  segment.kind === 'roxzone' && 'invisible',
+                )}
+              >
+                {mode === 'target' ? (
+                  <>
                     <span
                       className={cn(
-                        'bg-foreground block h-full rounded-full transition-all',
-                        getWidthClass(seconds, maxSeconds),
+                        'bg-foreground/25 absolute inset-y-0 left-0 rounded-full transition-all',
+                        getWidthClass(
+                          Math.min(segment.baselineSeconds, maxSeconds),
+                          maxSeconds,
+                        ),
                       )}
                     />
-                  )}
-                </span>
-                <span
+                    <span
+                      className={cn(
+                        'absolute inset-y-0 left-0 rounded-full transition-all',
+                        segment.kind === 'run'
+                          ? 'bg-foreground/60'
+                          : 'bg-foreground',
+                        getWidthClass(barSeconds, maxSeconds),
+                      )}
+                    />
+                  </>
+                ) : (
+                  <span
+                    className={cn(
+                      'block h-full rounded-full transition-all',
+                      segment.kind === 'run'
+                        ? 'bg-foreground/60'
+                        : 'bg-foreground',
+                      getWidthClass(barSeconds, maxSeconds),
+                    )}
+                  />
+                )}
+              </span>
+              <span
+                className={cn(
+                  'w-16 shrink-0 text-right tabular-nums',
+                  mode === 'target'
+                    ? 'text-foreground'
+                    : 'text-muted-foreground hidden md:block',
+                )}
+              >
+                {mode === 'target' ? formatDelta(deltaSeconds) : 'split'}
+              </span>
+              <span className="w-16 shrink-0 text-right font-medium tabular-nums">
+                {formatDurationClock(seconds)}
+              </span>
+            </>
+          );
+
+          return (
+            <li
+              className={cn(
+                'border-t',
+                segment.kind === 'roxzone' && 'border-t-foreground/40',
+              )}
+              key={segment.id}
+            >
+              {expandable ? (
+                <button
+                  aria-expanded={expanded}
                   className={cn(
-                    'w-16 shrink-0 text-right tabular-nums',
-                    mode === 'target'
-                      ? 'text-foreground'
-                      : 'text-muted-foreground hidden md:block',
+                    'hover:bg-muted focus-visible:bg-muted flex min-h-14 w-full items-center gap-4 px-3 py-3 text-left transition-colors',
+                    expanded && 'bg-muted',
                   )}
+                  onClick={() => {
+                    setExpandedId((current) =>
+                      current === segment.id ? null : segment.id,
+                    );
+                  }}
+                  type="button"
                 >
-                  {mode === 'target' ? `${deltaSeconds}s` : 'split'}
-                </span>
-                <span className="w-16 shrink-0 text-right font-medium tabular-nums">
-                  {formatDurationClock(seconds)}
-                </span>
-              </button>
+                  {rowContent}
+                </button>
+              ) : (
+                <div className="flex min-h-12 w-full items-center gap-4 px-3 py-2">
+                  {rowContent}
+                </div>
+              )}
               {expanded ? (
                 <div className="bg-muted/60 grid gap-2 px-4 py-4 md:pl-14">
-                  <p>{station.note}</p>
+                  <p>{segment.note}</p>
                   <p className="text-muted-foreground tabular-nums">
-                    Barcelona {formatDurationClock(station.baselineSeconds)} →
-                    Target {formatDurationClock(station.targetSeconds)} (
-                    {deltaSeconds}s)
+                    Barcelona {formatDurationClock(segment.baselineSeconds)} →
+                    Target {formatDurationClock(segment.targetSeconds)} (
+                    {formatDelta(deltaSeconds)})
                   </p>
                 </div>
               ) : null}
@@ -233,7 +333,8 @@ export function HyroxLedger() {
       {mode === 'baseline' ? (
         <p className="text-muted-foreground tabular-nums">
           {hyroxSummary.baseline.penaltyNote} · Best run lap{' '}
-          {formatDurationClock(hyroxSummary.baseline.bestRunSeconds)}.
+          {formatDurationClock(hyroxSummary.baseline.bestRunSeconds)} · Roxzone
+          is the combined time for all transitions.
         </p>
       ) : null}
     </section>
