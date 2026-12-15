@@ -158,11 +158,11 @@ export function SessionDetail({
           <H2 id="highlights" className="scroll-mt-24">
             {highlightsTitle}
           </H2>
-          <ul className="grid gap-3 md:grid-cols-3">
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {highlights.map(
               ({ title: itemTitle, description: itemDescription }) => (
                 <li
-                  className="border-border space-y-2 rounded-2xl border p-5"
+                  className="border-border space-y-2 rounded-2xl border p-5 sm:max-lg:odd:last:col-span-full"
                   key={itemTitle}
                 >
                   <p className="font-medium">{itemTitle}</p>

@@ -281,6 +281,34 @@ function cardBounds(cards: Locator) {
   );
 }
 
+async function expectTabletGrid(cards: Locator) {
+  await expect(cards).toHaveCount(3);
+  const [first, second, last] = await cardBounds(cards);
+  if (first === undefined || second === undefined || last === undefined) {
+    throw new Error('Expected three cards');
+  }
+  expect(second.y).toBe(first.y);
+  expect(second.x).toBeGreaterThan(first.x + first.width);
+  expect(last.y).toBeGreaterThan(first.y + first.height);
+  expect(last.x).toBe(first.x);
+  expect(last.width).toBeCloseTo(second.x + second.width - first.x, 0);
+}
+
+test('Speaking gives appearances a full row on tablets', async ({ page }) => {
+  await page.setViewportSize({ width: 799, height: 1024 });
+  await page.goto('/speaking');
+  const panels = page.getByRole('main').getByRole('region');
+  await expectTabletGrid(panels);
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const desktop = await cardBounds(panels);
+  expect(new Set(desktop.map(({ x }) => x)).size).toBe(3);
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const mobile = await cardBounds(panels);
+  expect(new Set(mobile.map(({ x }) => x)).size).toBe(1);
+});
+
 test('homepage cards align across breakpoints', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/');
@@ -338,6 +366,10 @@ test('homepage cards align across breakpoints', async ({ page }) => {
     expect(new Set(row.map(({ y }) => y)).size).toBe(1);
     expect(new Set(row.map(({ width }) => Math.round(width))).size).toBe(1);
   }
+
+  await page.setViewportSize({ width: 799, height: 1024 });
+  await expectTabletGrid(projectLinks);
+  await expectTabletGrid(sectionLinks);
 
   await page.setViewportSize({ width: 390, height: 844 });
   const mobileRows = await Promise.all([
