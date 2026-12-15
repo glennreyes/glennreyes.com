@@ -36,9 +36,21 @@ test.describe('Page Smoke Tests', () => {
       await expect(
         main.getByRole('link', { name: 'how a swipe feels' }),
       ).toHaveAttribute('href', '/posts/building-aguila-tattoo');
-      await expect(
-        main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
-      ).toBeVisible();
+      const stage = main.getByRole('img', {
+        name: 'Glenn Reyes speaking on stage',
+      });
+      await expect(stage).toBeVisible();
+      await expect(stage).toHaveCSS('object-position', '50% 100%');
+      const photo = await stage.boundingBox();
+      const projects = await main
+        .getByRole('region', { name: 'A few things I’ve built' })
+        .boundingBox();
+      if (photo === null || projects === null) {
+        throw new Error('The stage photo or project previews are missing');
+      }
+      expect(Math.abs(photo.x - projects.x)).toBeLessThan(1);
+      expect(Math.abs(photo.width - projects.width)).toBeLessThan(1);
+      expect(photo.height).toBeGreaterThan(photo.width / 2);
       const socials = main.getByRole('navigation', {
         name: 'Social links',
       });

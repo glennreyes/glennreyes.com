@@ -84,18 +84,18 @@ const projects = [
 
 function AboutPhotos() {
   return (
-    <div className="relative mx-auto mb-5 w-full max-w-lg lg:col-start-2 lg:row-span-2 lg:row-start-1">
+    <div>
       <Image
         alt={speakingPhotoAlt}
-        className="h-auto w-full rounded-xl lg:h-full lg:object-cover lg:object-[85%_center]"
+        className="h-auto w-full rounded-xl sm:aspect-11/6 sm:object-cover sm:object-bottom"
         placeholder="blur"
         preload
-        sizes="(min-width: 80rem) 32rem, (min-width: 64rem) 40vw, (min-width: 36rem) 32rem, 92vw"
+        sizes="(min-width: 80rem) 74rem, (min-width: 48rem) calc(100vw - 6rem), calc(100vw - 2.5rem)"
         src={aboutSpeaking}
       />
       <ul
         aria-label="Outside of tech"
-        className="absolute -bottom-4 left-5 flex sm:left-7"
+        className="relative -mt-4 ml-4 flex sm:-mt-10 sm:ml-7 lg:-mt-14"
       >
         {photos.map(({ href, src, alt }) => (
           <li
@@ -125,11 +125,14 @@ function AboutPhotos() {
 
 function ProjectPreviews() {
   return (
-    <section aria-labelledby="made-heading" className="grid gap-3">
+    <section
+      aria-labelledby="made-heading"
+      className="grid gap-y-3 border-t pt-8 lg:col-span-2 lg:grid-cols-subgrid"
+    >
       <h2 className="font-medium" id="made-heading">
         A few things I’ve built
       </h2>
-      <ul className="grid gap-2">
+      <ul className="grid gap-y-2 md:grid-cols-2 md:max-lg:gap-x-12 lg:col-span-2 lg:grid-cols-subgrid">
         {projects.map(({ title, href, image, detail }) => (
           <li key={href}>
             <Link
@@ -172,20 +175,20 @@ export default async function AboutPage() {
 
   return (
     <Page>
-      <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-6">
+      <div className="grid gap-7">
         <Page.Header lead={page.frontmatter.lead}>
           {page.frontmatter.heading ?? 'About Glenn Reyes'}
         </Page.Header>
         <AboutPhotos />
+      </div>
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-x-16">
         <div className="text-pretty marker:text-teal-700 dark:marker:text-teal-400">
           <Page.Body>{page.content}</Page.Body>
         </div>
-      </div>
-      <div className="grid gap-8 border-t pt-8 md:grid-cols-[2fr_1fr] md:gap-x-12 lg:grid-cols-[1.15fr_1fr] lg:gap-x-16">
         <ProjectPreviews />
         <nav
           aria-label="Social links"
-          className="grid w-full max-w-lg content-start gap-3 lg:justify-self-center"
+          className="grid content-start gap-3 lg:col-start-2 lg:row-start-1"
         >
           <h2 className="font-medium">Elsewhere</h2>
           <ul className="divide-y">
