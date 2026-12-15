@@ -112,7 +112,7 @@ test('composes custom requests and keeps raw prompts out of shared URLs', async 
   ).toBeVisible();
 });
 
-test('a shared skills remix lets visitors copy manually on a narrow screen', async ({
+test('a shared skills remix opens the AI Lab for manual copying on a narrow screen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -122,7 +122,18 @@ test('a shared skills remix lets visitors copy manually on a narrow screen', asy
   });
   await page.goto('/?remix=skills');
   const portfolio = page.getByRole('region', { name: 'Remixed portfolio' });
-  const performance = portfolio.getByText(
+  await expect(
+    portfolio.getByRole('button', { name: 'Copy prompt' }),
+  ).toHaveCount(0);
+  await portfolio
+    .getByRole('link', { name: /My favorite agent skills/ })
+    .click();
+  await expect(page).toHaveURL('/ai#skills');
+  const skills = page.getByRole('region', { name: 'My favorite agent skills' });
+  await expect(
+    skills.getByRole('textbox', { name: 'Try it on' }),
+  ).toBeEditable();
+  const performance = skills.getByText(
     'Find out why a Next.js page feels slow',
   );
   await performance.evaluate((node) =>
@@ -138,16 +149,16 @@ test('a shared skills remix lets visitors copy manually on a narrow screen', asy
     )
     .toBeGreaterThanOrEqual(headerBottom);
   const route = '/' + 'x'.repeat(110);
-  await portfolio.getByRole('textbox', { name: 'Route' }).fill(route);
-  await portfolio.getByRole('button', { name: 'Copy prompt' }).click();
+  await skills.getByRole('textbox', { name: 'Route' }).fill(route);
+  await skills.getByRole('button', { name: 'Copy prompt' }).click();
   await expect(
-    portfolio.getByText('Copy the selected prompt manually.'),
+    skills.getByText('Copy the selected prompt manually.'),
   ).toBeVisible();
   expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
-    await portfolio.getByText(/^Investigate why/).textContent(),
+    await skills.getByText(/^Investigate why/).textContent(),
   );
-  await expect(portfolio.getByText(/^Investigate why/)).toContainText(route);
-  await expect(page).toHaveURL('/?remix=skills');
+  await expect(skills.getByText(/^Investigate why/)).toContainText(route);
+  await expect(page).toHaveURL('/ai#skills');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

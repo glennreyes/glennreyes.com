@@ -12,8 +12,6 @@ import { availableSections } from '@/lib/remix';
 import { hyroxBarcelonaRace, projects } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
-import { AgentSkills } from './agent-skills';
-
 interface Story {
   category: string;
   title: string;
@@ -36,7 +34,20 @@ function project(slug: string) {
   return match;
 }
 
-const stories: Record<Exclude<SectionId, 'skills'>, Story> = {
+const stories: Record<SectionId, Story> = {
+  skills: {
+    category: 'AI Lab · Prompts',
+    title: 'My favorite agent skills',
+    description:
+      'Review a keyboard flow, track down a slow page or turn a fix into a post. Try the prompts on your own project.',
+    image: {
+      src: '/images/projects/ai-lab.svg',
+      alt: '',
+      centered: true,
+    },
+    href: '/ai#skills',
+    action: 'Try the prompts',
+  },
   consentfile: {
     ...project('consentfile'),
     category: 'Product · ConsentFile',
@@ -195,11 +206,7 @@ export function getRemixStories() {
   return Object.fromEntries(
     availableSections.map((id) => [
       id,
-      id === 'skills' ? (
-        <AgentSkills key={id} />
-      ) : (
-        <RemixStory key={id} story={stories[id]} />
-      ),
+      <RemixStory key={id} story={stories[id]} />,
     ]),
   );
 }

@@ -34,6 +34,7 @@ const chapterNavigation: Record<Chapter, ChapterLink[]> = {
   tech: [
     { href: '/posts', label: 'Posts' },
     { href: '/projects', label: 'Projects' },
+    { href: '/ai', label: 'AI Lab' },
     { href: '/speaking', label: 'Sessions' },
     { href: '/about', label: 'About' },
   ],

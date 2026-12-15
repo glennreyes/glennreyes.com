@@ -86,11 +86,13 @@ const staticCommands: readonly PaletteCommand[] = [
   {
     id: 'tech-ai',
     group: 'Tech',
-    title: 'AI & interfaces',
-    meta: '/tech/ai',
-    description: 'MCP, Generative UI, and interfaces that start with intent.',
-    keywords: 'ai mcp generative ui interfaces intent',
-    href: '/tech/ai',
+    title: 'AI Lab',
+    meta: '/ai',
+    description:
+      'My favorite agent skills, editable prompts and AI experiments.',
+    keywords:
+      'ai lab agent skills prompts workflows remix mcp generative ui interfaces intent',
+    href: '/ai',
   },
   {
     id: 'tech-mcp',

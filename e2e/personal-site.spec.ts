@@ -10,7 +10,7 @@ const routes = [
   '/sport',
   '/sport/running',
   '/sport/hyrox',
-  '/tech/ai',
+  '/ai',
   '/projects',
   '/speaking',
 ];
@@ -180,7 +180,32 @@ test('published personal chapters render full interactive sections', async ({
   ).toBeVisible();
 });
 
-test('homepage skills keep drafts local and copy the exact preview', async ({
+test('AI Lab keeps prompts off the homepage and links directly to the experiments', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const skills = page.getByRole('region', { name: 'My favorite agent skills' });
+  await expect(skills).toHaveCount(0);
+  const lab = page.getByRole('link', { name: 'AI Lab', exact: true });
+  await lab.click();
+  await expect(page).toHaveURL('/ai');
+  await expect(lab).toHaveAttribute('aria-current', 'page');
+  await expect(skills).toBeVisible();
+  await page.getByRole('link', { name: 'Remix my website' }).click();
+  await expect(page).toHaveURL('/#remix');
+  await expect(
+    page.getByRole('region', { name: 'Remix my website' }),
+  ).toBeInViewport();
+  await page.goto('/tech/ai');
+  await expect(page).toHaveURL('/ai');
+  await page.getByRole('link', { name: 'MCP sandbox' }).click();
+  await expect(page).toHaveURL('/mcp/about#sandbox');
+  await expect(
+    page.getByRole('heading', { name: 'Live MCP sandbox' }),
+  ).toBeInViewport();
+});
+
+test('AI Lab skills keep drafts local and copy the exact preview', async ({
   page,
   context,
 }) => {
@@ -191,7 +216,7 @@ test('homepage skills keep drafts local and copy the exact preview', async ({
       requests.push(request.url());
     }
   });
-  await page.goto('/#skills');
+  await page.goto('/ai#skills');
   const skills = page.getByRole('region', { name: 'My favorite agent skills' });
   const example = skills.getByRole('textbox', { name: 'Try it on' });
   await expect(example).toBeEditable();
@@ -228,7 +253,7 @@ test('homepage skills keep drafts local and copy the exact preview', async ({
   await example.clear();
   await expect(copy).toBeVisible();
   await expect(preview).toContainText('my checkout form');
-  await expect(page).toHaveURL('/#skills');
+  await expect(page).toHaveURL('/ai#skills');
   expect(requests).toEqual([]);
 });
 
@@ -265,6 +290,8 @@ test('intent switcher opens with ⌘K trigger and jumps between chapters', async
   const input = dialog.getByRole('searchbox', {
     name: 'Jump to chapter, post, or action',
   });
+  await input.fill('prompts');
+  await expect(dialog.getByRole('button', { name: /AI Lab/ })).toBeVisible();
   await input.fill('hyrox');
   await dialog.getByRole('button', { name: /HYROX 8-station ledger/ }).click();
   await expect(page).toHaveURL('/sport/hyrox');

@@ -97,6 +97,7 @@ const nextConfig: NextConfig = {
   redirects: () =>
     Promise.resolve([
       { source: '/tech', destination: '/', permanent: true },
+      { source: '/tech/ai', destination: '/ai', permanent: true },
       { source: '/work', destination: '/', permanent: true },
       { source: '/work/:path*', destination: '/tech/:path*', permanent: true },
       { source: '/sports', destination: '/sport', permanent: true },

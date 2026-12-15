@@ -360,7 +360,7 @@ export const nowSnapshot: readonly NowItem[] = [
     chapter: 'Tech',
     title: 'AI agent workflows',
     detail: 'Building with React, MCP, and AI agent workflows in Vienna.',
-    href: '/tech/ai',
+    href: '/ai',
   },
   {
     chapter: 'Sports · Freediving',

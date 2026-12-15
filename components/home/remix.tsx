@@ -277,6 +277,7 @@ export function Remix({ children, stories }: RemixProps) {
     <div className="space-y-8">
       <section
         ref={panel}
+        id="remix"
         aria-labelledby="remix-heading"
         className="remix-panel bg-muted/50 relative isolate grid scroll-mt-24 gap-5 rounded-2xl border border-teal-800/20 p-4 sm:p-6 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-8 lg:p-7 dark:border-teal-200/16"
       >
@@ -419,13 +420,10 @@ export function Remix({ children, stories }: RemixProps) {
             key={active}
             className={cn(
               'motion-safe:animate-remix grid gap-4',
-              selection.sections.length === 2 ||
-                selection.sections.includes('skills')
+              selection.sections.length === 2
                 ? 'grid-cols-1 md:[&>a]:grid-cols-2 md:[&>a]:items-center'
-                : [
-                    'md:grid-cols-2',
-                    selection.sections.length === 4 && 'lg:grid-cols-3',
-                  ],
+                : 'md:grid-cols-2',
+              selection.sections.length === 4 && 'lg:grid-cols-3',
             )}
           >
             {selection.sections.map((id) => stories[id])}
