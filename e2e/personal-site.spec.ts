@@ -27,6 +27,31 @@ for (const route of routes) {
     ).toEqual([]);
   });
 }
+test('HYROX portrait keeps its proportions and even card padding', async ({
+  page,
+}) => {
+  await page.goto('/sport/hyrox');
+  await page.evaluate(() => document.fonts.ready);
+  const card = page.getByRole('region', { name: 'HYROX Barcelona' });
+  const photo = card.getByRole('img');
+  for (const width of [390, 1024, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    const frame = await card.boundingBox();
+    const image = await photo.boundingBox();
+    if (frame === null || image === null) {
+      throw new Error('Missing HYROX card or portrait');
+    }
+    expect(image.height).toBeCloseTo(image.width * 1.5, 0);
+    const top = image.y - frame.y;
+    expect(image.x - frame.x).toBeCloseTo(top, 0);
+    if (width >= 1024) {
+      expect(frame.height - top - image.height).toBeCloseTo(top, 0);
+    } else {
+      expect(frame.width - top - image.width).toBeCloseTo(top, 0);
+    }
+  }
+});
+
 test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
