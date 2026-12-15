@@ -32,6 +32,7 @@ export default function HyroxPage() {
       </header>
       <StatCard
         eyebrow={`${hyroxBarcelonaRace.date} · ${hyroxBarcelonaRace.detail}`}
+        fixedPhoto
         headingId="hyrox-barcelona-heading"
         image={{
           alt: 'Glenn pulling the sled rope during HYROX',
