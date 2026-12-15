@@ -13,6 +13,7 @@ import { Html } from '@/components/ui/layout/html';
 import { Main } from '@/components/ui/layout/main';
 import { description, name, origin, x } from '@/lib/constants';
 
+import { GrainPreview } from './grain-preview';
 import { Providers, SiteTelemetry } from './providers';
 
 const title = { default: name, template: `%s | ${name}` };
@@ -73,6 +74,11 @@ export default function RootLayout({ children }: RootLayoutProps) {
             </Suspense>
           </Main>
           <Footer />
+          {process.env.VERCEL_ENV !== 'production' && (
+            <Suspense fallback={null}>
+              <GrainPreview />
+            </Suspense>
+          )}
         </Providers>
         <Suspense fallback={null}>
           <SiteTelemetry />

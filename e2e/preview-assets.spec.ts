@@ -97,6 +97,41 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   await expect(menu).toBeFocused();
 });
 
+test('previews grain on pure backgrounds and compares it with the original', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' });
+  const mask = page.waitForResponse('**/images/grain.png');
+  await page.goto('/?grain=fine');
+  const controls = page.getByRole('complementary', {
+    name: 'Background preview',
+  });
+  const texture = page.locator('[data-grain]');
+  await expect(texture).toHaveAttribute('data-grain', 'fine');
+  expect((await mask).ok()).toBe(true);
+  await expect(texture).toHaveCSS('pointer-events', 'none');
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(0, 0, 0)',
+  );
+  await expect(controls).toBeInViewport({ ratio: 1 });
+  await controls.getByRole('button', { name: 'Film' }).click();
+  await expect(page).toHaveURL('/?grain=film');
+  await expect(texture).toHaveAttribute('data-grain', 'film');
+  await controls.getByRole('button', { name: 'Preview on white' }).click();
+  await expect(page.locator('body')).toHaveCSS(
+    'background-color',
+    'rgb(255, 255, 255)',
+  );
+  await controls.getByRole('button', { name: 'Edges' }).press('Enter');
+  await expect(texture).toHaveCSS('background-image', /radial-gradient/);
+  await controls.getByRole('button', { name: 'Off' }).click();
+  await expect(texture).toHaveCount(0);
+  await controls.getByRole('button', { name: 'Grain controls' }).click();
+  await expect(controls.getByRole('group')).toBeHidden();
+});
+
 test('restores theme choices and follows the system setting', async ({
   page,
 }) => {

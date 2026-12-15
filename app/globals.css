@@ -82,6 +82,40 @@ html[data-chapter='sport'] [data-color-scheme] {
   --muted-foreground: light-dark(#4a4a4a, #a8a8a8);
   --border: light-dark(#dfdfdd, #262626);
 }
+@media screen {
+  html:has(.grain-controls) {
+    scroll-padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+  body:has(.grain-controls) {
+    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+  }
+}
+/* Use a sparse alpha mask so the gaps stay pure black or white. */
+@media (forced-colors: none) {
+  .grain-preview {
+    background: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 5%));
+    mask-image: url('/images/grain.png');
+  }
+  .grain-preview[data-grain='film'] {
+    background: light-dark(rgb(0 0 0 / 11%), rgb(255 255 255 / 8%));
+    mask-size: 480px;
+  }
+  .grain-preview[data-grain='edges'] {
+    background: radial-gradient(
+      ellipse closest-side,
+      transparent 42%,
+      light-dark(rgb(0 0 0 / 11%), rgb(255 255 255 / 8%)) 115%
+    );
+  }
+  @media (min-resolution: 2dppx) {
+    .grain-preview[data-grain='fine'] {
+      mask-size: 160px;
+    }
+    .grain-preview[data-grain='film'] {
+      mask-size: 320px;
+    }
+  }
+}
 /* Molchanovs Wave 3 card: credit card format, scaled with container units */
 .wave3-frame {
   container-type: inline-size;
