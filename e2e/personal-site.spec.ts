@@ -172,6 +172,7 @@ test('homepage skills keep drafts local and copy the exact preview', async ({
   await page.goto('/#skills');
   const skills = page.getByRole('region', { name: 'My favorite agent skills' });
   const example = skills.getByRole('textbox', { name: 'Try it on' });
+  await expect(example).toBeEditable();
   await expect(example).toHaveValue('my checkout form');
   await example.focus();
   await page.keyboard.type('my signup dialog');

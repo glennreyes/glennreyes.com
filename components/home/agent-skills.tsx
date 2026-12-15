@@ -1,15 +1,9 @@
-import {
-  ArrowUpRight,
-  ChevronDown,
-  Gauge,
-  Keyboard,
-  PenLine,
-} from 'lucide-react';
+import { ArrowUpRight, Gauge, Keyboard, PenLine } from 'lucide-react';
 
 import { InlineLink } from '@/components/ui/link/inline-link';
 import { agentSkills } from '@/lib/site-content';
 
-import { SkillPrompt } from './skill-prompt';
+import { SkillPrompt, SkillSummary } from './skill-prompt';
 
 const icons = {
   'web-design-guidelines': Keyboard,
@@ -42,17 +36,13 @@ export function AgentSkills() {
                 open={index === 0}
                 className="group/skill min-w-0 rounded-xl border"
               >
-                <summary className="hover:bg-accent flex min-h-14 cursor-pointer list-none items-center gap-3 rounded-xl px-4 py-3 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-600 sm:px-5 [&::-webkit-details-marker]:hidden">
+                <SkillSummary>
                   <Icon
                     aria-hidden="true"
                     className="size-5 shrink-0 text-teal-700 dark:text-teal-300"
                   />
                   {title}
-                  <ChevronDown
-                    aria-hidden="true"
-                    className="text-muted-foreground ml-auto size-5 shrink-0 group-open/skill:rotate-180 motion-safe:transition-transform"
-                  />
-                </summary>
+                </SkillSummary>
                 <div className="grid min-w-0 gap-4 px-4 pb-4 sm:px-5 sm:pb-5">
                   <p className="text-muted-foreground text-pretty">
                     {story}{' '}

@@ -122,7 +122,21 @@ test('a shared skills remix lets visitors copy manually on a narrow screen', asy
   });
   await page.goto('/?remix=skills');
   const portfolio = page.getByRole('region', { name: 'Remixed portfolio' });
-  await portfolio.getByText('Find out why a Next.js page feels slow').click();
+  const performance = portfolio.getByText(
+    'Find out why a Next.js page feels slow',
+  );
+  await performance.evaluate((node) =>
+    node.scrollIntoView({ block: 'center' }),
+  );
+  await performance.click();
+  const headerBottom = await page
+    .getByRole('banner')
+    .evaluate((node) => node.getBoundingClientRect().bottom);
+  await expect
+    .poll(() =>
+      performance.evaluate((node) => node.getBoundingClientRect().top),
+    )
+    .toBeGreaterThanOrEqual(headerBottom);
   const route = '/' + 'x'.repeat(110);
   await portfolio.getByRole('textbox', { name: 'Route' }).fill(route);
   await portfolio.getByRole('button', { name: 'Copy prompt' }).click();
