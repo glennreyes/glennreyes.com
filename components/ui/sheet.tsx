@@ -30,16 +30,12 @@ type SheetContentProps = Omit<
 function SheetContent({ className, children, ...props }: SheetContentProps) {
   return (
     <>
-      <DrawerBackdrop className="fixed inset-0 bg-black/25 dark:bg-black/35" />
+      <DrawerBackdrop className="nav-sheet-glass fixed inset-0" />
       <DrawerContent
         initialFocus="[data-close-menu]"
         className="text-foreground fixed inset-y-0 right-0 m-0 ml-auto flex h-dvh w-[min(24rem,92vw)] flex-col outline-none motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:opacity-0"
         {...props}
       >
-        <span
-          aria-hidden="true"
-          className="nav-sheet-glass pointer-events-none absolute inset-0 -z-10"
-        />
         <div
           className={cn(
             'relative flex min-h-0 flex-1 flex-col gap-4',
