@@ -551,10 +551,10 @@ export function BreathPacer() {
         </p>
       </div>
 
-      <ul className="grid gap-3 sm:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {breathWorkUses.map(({ title, detail, Icon }) => (
           <li
-            className="grid content-start gap-2 rounded-xl border p-5"
+            className="grid content-start gap-2 rounded-xl border p-5 sm:max-lg:odd:last:col-span-full"
             key={title}
           >
             <Icon aria-hidden="true" className="text-muted-foreground size-5" />
@@ -564,7 +564,7 @@ export function BreathPacer() {
         ))}
       </ul>
 
-      <div className="grid gap-8 rounded-xl border p-5 md:p-8">
+      <div className="grid gap-8 rounded-xl border p-5 lg:p-8">
         <p className="text-muted-foreground max-w-2xl">
           No water or gear needed. Pick a technique, give it a few minutes, and
           see how you feel. This tool helps you get started.
@@ -580,7 +580,7 @@ export function BreathPacer() {
           value={technique}
         />
 
-        <div className="grid items-start gap-8 md:grid-cols-12">
+        <div className="grid items-start gap-8 md:grid-cols-12 md:max-lg:gap-4">
           <div className="grid justify-items-center gap-6 md:col-span-5">
             <div className="relative grid size-56 place-items-center">
               <svg
@@ -764,7 +764,7 @@ export function BreathPacer() {
             {technique === 'co2' && co2Preview !== null ? (
               <ul
                 aria-label="CO2 table rounds"
-                className="grid gap-2 sm:grid-cols-3"
+                className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
               >
                 {co2RestSchedule.map((restSeconds, index) => {
                   const isCurrent =
