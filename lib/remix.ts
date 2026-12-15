@@ -44,22 +44,26 @@ export function readRemix(value: string | null) {
 
 export const presets: {
   label: string;
+  prompt: string;
   sections: SectionId[];
   pattern: RegExp;
 }[] = [
   {
     label: 'I’m hiring',
+    prompt: 'Show me your best work',
     pattern:
       /\b(hir\w*|jobs?|projects?|products?|work|portfolio|engineer\w*)\b/i,
     sections: ['consentfile', 'aguila', 'workshop', 'about'],
   },
   {
     label: 'Find a speaker',
+    prompt: 'Show me your talks',
     pattern: /\b(speak\w*|conferences?|meetups?|keynotes?|stage)\b/i,
     sections: ['talk', 'workshop', 'appearances', 'about'],
   },
   {
     label: 'Teach me AI',
+    prompt: 'Teach me to build AI apps',
     pattern: /\b(ai|learn\w*|teach\w*|generative|interfaces?|ui)\b/i,
     sections: ['workshop', 'mcp', 'writing', 'aguila'],
   },
@@ -68,6 +72,7 @@ export const presets: {
 if (personalChaptersPublished) {
   presets.push({
     label: 'Outside tech',
+    prompt: 'What do you do for fun?',
     pattern: /\b(sports?|athlet\w*|outside|hobbies|personal)\b/i,
     sections: sports,
   });

@@ -16,9 +16,16 @@ test('presets work without AI and restore through history and shared links', asy
   const projects = page.getByRole('region', { name: 'Selected projects' });
   await expect(projects).toBeVisible();
   const portfolio = page.getByRole('region', { name: 'Remixed portfolio' });
+  const input = page.getByRole('textbox', {
+    name: 'What would you like to see?',
+  });
   const preset = page.getByRole('button', { name: 'Find a speaker' });
   await expect(preset).toBeEnabled();
   await preset.press('Enter');
+  await expect(input).toHaveValue('Show me your talks');
+  await expect(input).toBeEditable();
+  await expect(page.getByText(/Custom requests use AI/)).toBeHidden();
+  await input.press('Enter');
   await expect(preset).toHaveAttribute('aria-pressed', 'true');
   await expect(portfolio.getByRole('link').first()).toHaveAttribute(
     'href',
@@ -31,14 +38,17 @@ test('presets work without AI and restore through history and shared links', asy
     page.url(),
   );
   await page.getByRole('button', { name: 'Outside tech' }).click();
+  await expect(input).toHaveValue('What do you do for fun?');
   await expect(portfolio.getByRole('link').first()).toHaveAttribute(
     'href',
     '/freediving',
   );
   await page.goBack();
   await expect(preset).toHaveAttribute('aria-pressed', 'true');
+  await expect(input).toHaveValue('Show me your talks');
   await page.reload();
   await expect(portfolio.getByRole('link')).toHaveCount(4);
+  await expect(input).toHaveValue('Show me your talks');
   await page.getByText('Under the hood', { exact: true }).click();
   await expect(
     portfolio.getByText('Shared layout', { exact: true }),
@@ -47,9 +57,12 @@ test('presets work without AI and restore through history and shared links', asy
   await page.getByRole('button', { name: 'Reset' }).click();
   await expect(page).toHaveURL('/');
   await expect(projects).toBeVisible();
-  await expect(
-    page.getByRole('textbox', { name: 'What would you like to see?' }),
-  ).toBeFocused();
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await page.getByRole('button', { name: 'I’m hiring' }).click();
+  await expect(input).toHaveValue('Show me your best work');
+  await page.getByRole('button', { name: 'Surprise me' }).click();
+  await expect(input).toHaveValue('Pick three stories for me');
   expect(calls).toHaveLength(0);
 });
 
@@ -73,7 +86,9 @@ test('composes custom requests and keeps raw prompts out of shared URLs', async 
   const prompt = page.getByRole('textbox', {
     name: 'What would you like to see?',
   });
+  await expect(prompt).toHaveValue('Teach me to build AI apps');
   await prompt.fill('Only keep the tattoo project and add freediving');
+  await expect(page.getByText(/Custom requests use AI/)).toBeVisible();
   await prompt.press('Enter');
   await expect(page).toHaveURL('/?remix=aguila.freediving');
   expect(requests).toEqual([

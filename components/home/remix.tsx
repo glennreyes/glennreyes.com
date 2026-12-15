@@ -39,6 +39,8 @@ interface RemixProps {
   stories: Record<string, ReactNode>;
 }
 
+const shufflePrompt = 'Pick three stories for me';
+
 const sourceNames = {
   preset: 'Instant preset',
   shared: 'Shared layout',
@@ -147,6 +149,10 @@ export function Remix({ children, stories }: RemixProps) {
   const request = useRef<AbortController | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const panel = useRef<HTMLElement>(null);
+  const text = prompt.trim();
+  const suggestion = presets.find((preset) => preset.prompt === text);
+  const custom =
+    text !== '' && suggestion === undefined && text !== shufflePrompt;
 
   useEffect(() => {
     function restore() {
@@ -157,7 +163,10 @@ export function Remix({ children, stories }: RemixProps) {
       setSelection(sections.length > 0 ? { sections, source: 'shared' } : null);
       setPending(false);
       setMessage('');
-      setPrompt('');
+      const preset = presets.find(
+        (item) => item.sections.join('.') === sections.join('.'),
+      );
+      setPrompt(preset?.prompt ?? '');
     }
     restore();
     window.addEventListener('popstate', restore);
@@ -167,7 +176,7 @@ export function Remix({ children, stories }: RemixProps) {
     };
   }, []);
 
-  function apply(next: Selection | null) {
+  function apply(next: Selection | null, nextPrompt = '') {
     request.current?.abort();
     const url = new URL(window.location.href);
     url.hash = '';
@@ -194,15 +203,30 @@ export function Remix({ children, stories }: RemixProps) {
     }
     setSelection(next);
     setPending(false);
-    setPrompt('');
+    setPrompt(nextPrompt);
     setMessage('');
+  }
+
+  function choosePreset(preset: (typeof presets)[number]) {
+    apply({ sections: preset.sections, source: 'preset' }, preset.prompt);
+  }
+
+  function shuffle() {
+    apply({ sections: surprise(), source: 'shuffle' }, shufflePrompt);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const text = prompt.trim();
     if (text === '' || pending) {
       input.current?.focus();
+      return;
+    }
+    if (suggestion !== undefined) {
+      choosePreset(suggestion);
+      return;
+    }
+    if (text === shufflePrompt) {
+      shuffle();
       return;
     }
     const controller = new AbortController();
@@ -279,7 +303,7 @@ export function Remix({ children, stories }: RemixProps) {
             <div className="bg-background flex min-w-0 items-center rounded-2xl border p-1.5 pl-4 shadow-xs focus-within:ring-2 focus-within:ring-teal-600">
               <input
                 aria-label="What would you like to see?"
-                aria-describedby="remix-help"
+                aria-describedby={custom ? 'remix-help' : undefined}
                 autoComplete="off"
                 className="placeholder:text-muted-foreground min-h-11 min-w-0 flex-1 bg-transparent pr-2 outline-none"
                 maxLength={promptLimit}
@@ -315,10 +339,8 @@ export function Remix({ children, stories }: RemixProps) {
               </button>
             </div>
             <p
-              className={cn(
-                'text-muted-foreground text-pretty',
-                prompt === '' && 'sr-only',
-              )}
+              className="text-muted-foreground text-pretty"
+              hidden={!custom}
               id="remix-help"
             >
               Custom requests use AI via Vercel and Amazon. Leave out personal
@@ -326,18 +348,18 @@ export function Remix({ children, stories }: RemixProps) {
             </p>
           </form>
           <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-            {presets.map(({ label, sections }) => (
+            {presets.map((preset) => (
               <button
-                key={label}
+                key={preset.label}
                 type="button"
-                aria-pressed={active === sections.join('.')}
+                aria-pressed={active === preset.sections.join('.')}
                 className={cn(
                   chipStyle,
                   'aria-pressed:border-foreground aria-pressed:bg-foreground aria-pressed:text-background',
                 )}
-                onClick={() => apply({ sections, source: 'preset' })}
+                onClick={() => choosePreset(preset)}
               >
-                {label}
+                {preset.label}
               </button>
             ))}
             <button
@@ -348,7 +370,7 @@ export function Remix({ children, stories }: RemixProps) {
                 chipStyle,
                 'max-sm:absolute max-sm:top-2 max-sm:right-2 max-sm:size-11 max-sm:border-none max-sm:bg-transparent',
               )}
-              onClick={() => apply({ sections: surprise(), source: 'shuffle' })}
+              onClick={shuffle}
             >
               <Dices aria-hidden="true" className="size-4" />
               <span className="max-sm:sr-only lg:max-xl:sr-only">
