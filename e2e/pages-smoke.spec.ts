@@ -25,7 +25,11 @@ async function expectContentWidthStagePhoto(main: Locator) {
     await image.decode();
     return image.naturalHeight / image.naturalWidth;
   });
-  expect(Math.abs(photo.height - photo.width * ratio)).toBeLessThan(1);
+  await expect(stage).toHaveCSS('object-fit', 'cover');
+  await expect(stage).toHaveCSS('object-position', '50% 100%');
+  const visibleFraction = photo.height / (photo.width * ratio);
+  expect(visibleFraction).toBeGreaterThan(0.85);
+  expect(visibleFraction).toBeLessThan(0.9);
 }
 
 test.describe('Page Smoke Tests', () => {

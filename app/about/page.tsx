@@ -88,7 +88,7 @@ function AboutPhotos() {
     <div>
       <ProgressiveImage
         alt={speakingPhotoAlt}
-        className="h-auto w-full rounded-xl"
+        className="aspect-20/11 h-auto w-full rounded-xl object-cover object-bottom"
         preload
         sizes="(min-width: 80rem) 74rem, (min-width: 48rem) calc(100vw - 6rem), calc(100vw - 2.5rem)"
         src={aboutSpeaking}
