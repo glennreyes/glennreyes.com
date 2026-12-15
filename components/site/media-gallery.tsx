@@ -1,7 +1,6 @@
 'use client';
 
 import { Play, Plus } from 'lucide-react';
-import Image from 'next/image';
 import { useState } from 'react';
 
 import {
@@ -11,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import type { MediaTag, SiteMedia } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
@@ -73,17 +73,17 @@ export function MediaGallery({ items }: MediaGalleryProps) {
             <div className="grid gap-4">
               <DialogTrigger
                 aria-label={'Open ' + media.collection + ': ' + media.caption}
-                className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl"
                 type="button"
               >
-                <Image
+                <ProgressiveImage
                   alt={media.alt}
                   className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
                   fill
                   sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   src={media.src}
                 />
-                <span className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-md bg-black text-white">
+                <span className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-md bg-black text-white group-focus-visible:bg-white group-focus-visible:text-black">
                   {media.video !== undefined ? (
                     <Play aria-hidden="true" className="size-4" />
                   ) : (
@@ -113,7 +113,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
                 </video>
               ) : (
                 <div className="aspect-portrait bg-muted max-h-gallery relative w-full overflow-hidden rounded-md">
-                  <Image
+                  <ProgressiveImage
                     alt={media.alt}
                     className="object-contain"
                     fill

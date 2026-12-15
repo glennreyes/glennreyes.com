@@ -2,9 +2,9 @@ import type { VariantProps } from 'class-variance-authority';
 import type { ComponentPropsWithoutRef } from 'react';
 
 import { cva } from 'class-variance-authority';
-import Image from 'next/image';
 
 import photo from '@/assets/images/photo.jpg';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { name } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -27,7 +27,7 @@ const avatarImageSizes = {
 interface AvatarProps
   extends
     Omit<
-      ComponentPropsWithoutRef<typeof Image>,
+      ComponentPropsWithoutRef<typeof ProgressiveImage>,
       'alt' | 'className' | 'height' | 'placeholder' | 'src' | 'width'
     >,
     VariantProps<typeof avatarVariants> {
@@ -41,10 +41,9 @@ export function Avatar({ size, className, ...props }: AvatarProps) {
   return (
     <div className={classes}>
       <div className="absolute inset-0 rounded-full bg-linear-to-r from-transparent via-neutral-200 to-transparent motion-safe:animate-spin motion-safe:[animation-duration:10s] dark:from-transparent dark:via-neutral-800/50 dark:to-transparent" />
-      <Image
+      <ProgressiveImage
         alt={name}
         className="relative rounded-full"
-        placeholder="blur"
         src={photo}
         {...imageSize}
         {...props}

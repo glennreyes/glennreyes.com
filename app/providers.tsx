@@ -6,6 +6,7 @@ import { Preferences } from '@ui-sdk/react/preferences';
 import dynamic from 'next/dynamic';
 import { useEffect, useState } from 'react';
 
+import { useHistoryTransition } from '@/components/navigation/use-history-transition';
 import { colorScheme } from '@/lib/theme';
 
 const Analytics = dynamic(
@@ -23,6 +24,7 @@ interface ProvidersProps {
 }
 
 export function Providers({ children }: ProvidersProps) {
+  useHistoryTransition();
   return <Preferences preferences={[colorScheme]}>{children}</Preferences>;
 }
 

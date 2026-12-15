@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/elements/badge';
 import { DateDisplay } from '@/components/ui/elements/date-display';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
+import { TitleTransition } from '@/components/ui/typography/h1';
 import { getAllEvents, groupFeedEventsByDate, toFeedEvent } from '@/lib/events';
 import { getMarkdownExcerpt } from '@/lib/mdx/excerpt';
 import { composePlaceByLocation } from '@/lib/place';
@@ -53,9 +54,15 @@ function PreviewEntry({
           <DateDisplay value={date} />
         </span>
       ) : null}
-      <span className="font-medium text-balance" id={titleId}>
-        {title}
-      </span>
+      <TitleTransition href={href} preview>
+        <span
+          className="w-fit font-medium text-balance"
+          data-shared={href}
+          id={titleId}
+        >
+          {title}
+        </span>
+      </TitleTransition>
       {description !== undefined && description !== '' ? (
         <p className="text-muted-foreground line-clamp-3">{description}</p>
       ) : null}

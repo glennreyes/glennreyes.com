@@ -124,6 +124,68 @@ test('loads the Remix texture and the two personal story photos', async ({
   }
 });
 
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`fades the photo preview in place only when motion is allowed (${motion})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route(
+      (url) =>
+        url.searchParams.get('url') === '/media/freediving/blue-canyon.webp',
+      async (route) => {
+        await promise;
+        await route.continue();
+      },
+    );
+    await page.goto('/sport', { waitUntil: 'domcontentloaded' });
+    const photo = page
+      .getByRole('img', { name: /freediver silhouetted/ })
+      .first();
+    await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
+    await expect(photo).toHaveCSS('background-image', /data:image/);
+    // Pause just the image fade so the intermediate frame is deterministic.
+    await page.addStyleTag({
+      content:
+        'main img + [aria-hidden="true"] { animation-play-state: paused !important; }',
+    });
+    const preview = photo.locator('..').locator('[aria-hidden="true"]');
+    if (motion === 'no-preference') {
+      const background = await photo.evaluate(
+        (element) => getComputedStyle(element).backgroundImage,
+      );
+      await expect(preview).toHaveCSS('background-image', background);
+      await expect(preview).toHaveCSS('opacity', '1');
+    }
+    const frame = await photo.boundingBox();
+    resolve();
+    await photo.evaluate((element) => {
+      if (!(element instanceof HTMLImageElement)) {
+        throw new Error('Expected the Sports cover photo');
+      }
+      return element.decode();
+    });
+    await expect(photo).toHaveCSS('background-image', 'none');
+    if (motion === 'no-preference') {
+      await expect(preview).toHaveCSS('animation-name', 'fade-out');
+      const halfway = await preview.evaluate((element) => {
+        const [fade] = element.getAnimations();
+        if (fade === undefined || fade.effect === null) {
+          throw new Error('Expected the preview to fade over the photo');
+        }
+        fade.currentTime = Number(fade.effect.getComputedTiming().endTime) / 2;
+        const opacity = getComputedStyle(element).opacity;
+        fade.finish();
+        return Number(opacity);
+      });
+      expect(halfway).toBeCloseTo(0.5);
+    }
+    await expect(preview).toHaveCount(0);
+    await expect(photo).toHaveCSS('opacity', '1');
+    expect(await photo.boundingBox()).toEqual(frame);
+  });
+}
+
 test('loads the background grain on screen and omits it from print', async ({
   page,
 }) => {

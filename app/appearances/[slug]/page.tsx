@@ -32,6 +32,7 @@ export default async function AppearancePage(
   return (
     <Page>
       <Page.Header
+        titleHref={`/appearances/${params.slug}`}
         lead={<EventLead location={event.location} url={event.url} />}
         meta={<EventDate endDate={event.endDate} startDate={event.startDate} />}
       >

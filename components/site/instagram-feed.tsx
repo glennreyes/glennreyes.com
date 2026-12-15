@@ -1,8 +1,8 @@
-import Image from 'next/image';
 import { Play } from 'lucide-react';
 
 import { SectionLink } from '@/components/site/section-link';
 import { Link } from '@/components/ui/link/link';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { getInstagramPosts } from '@/lib/instagram';
 
 export async function InstagramFeed() {
@@ -25,8 +25,8 @@ export async function InstagramFeed() {
         {posts.map((post) => (
           <li key={post.id}>
             <Link className="grid gap-4" href={post.href}>
-              <div className="aspect-portrait relative overflow-hidden rounded-xl">
-                <Image
+              <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl">
+                <ProgressiveImage
                   alt={post.caption}
                   className="object-cover"
                   fill

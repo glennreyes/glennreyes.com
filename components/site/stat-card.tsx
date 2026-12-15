@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 import type { ReactNode } from 'react';
 
 import { SectionLink } from '@/components/site/section-link';
+import { SportPhoto } from '@/components/site/sport-photo';
 import type { SportStat } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
@@ -45,11 +45,10 @@ export function StatCard({
           image.aspectRatio === '2/3' ? 'aspect-2/3' : 'aspect-portrait',
         )}
       >
-        <Image
+        <SportPhoto
           alt={image.alt}
           className="object-cover"
-          fill
-          priority={priority}
+          preload={priority}
           sizes="(max-width: 767px) 100vw, 24rem"
           src={image.src}
         />

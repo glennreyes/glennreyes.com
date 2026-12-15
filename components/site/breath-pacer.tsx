@@ -137,7 +137,7 @@ function SegmentedControl<Value extends string | number>({
           <label className="relative shrink-0 grow" key={option.value}>
             <input
               checked={option.value === value}
-              className="peer absolute inset-0 z-10 cursor-pointer appearance-none rounded-full opacity-0"
+              className="peer absolute inset-0 z-10 cursor-pointer appearance-none rounded-full opacity-0 outline-hidden"
               name={name}
               onChange={() => {
                 onChange(option.value);
@@ -145,7 +145,7 @@ function SegmentedControl<Value extends string | number>({
               type="radio"
               value={option.value}
             />
-            <span className="text-muted-foreground peer-hover:text-foreground peer-checked:bg-background peer-checked:text-foreground peer-focus-visible:ring-foreground pointer-events-none flex min-h-11 items-center justify-center rounded-full px-4 whitespace-nowrap tabular-nums transition-colors peer-checked:shadow-sm peer-focus-visible:ring-2">
+            <span className="text-muted-foreground peer-hover:text-foreground peer-checked:bg-background peer-checked:text-foreground pointer-events-none flex min-h-11 items-center justify-center rounded-full px-4 whitespace-nowrap tabular-nums decoration-2 underline-offset-4 transition-colors peer-checked:shadow-sm peer-focus-visible:underline">
               {option.label}
             </span>
           </label>
@@ -642,7 +642,7 @@ export function BreathPacer() {
 
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
-                className="bg-foreground text-background focus-visible:ring-foreground focus-visible:ring-offset-background inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium shadow-sm transition hover:opacity-90 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                className="bg-foreground text-background inline-flex min-h-12 items-center gap-2 rounded-full px-6 font-medium shadow-sm transition duration-100 hover:opacity-90 motion-safe:active:scale-98 motion-reduce:transition-none"
                 onClick={toggleRunning}
                 type="button"
               >
@@ -655,7 +655,7 @@ export function BreathPacer() {
               </button>
               <button
                 aria-label="Reset"
-                className="hover:bg-accent focus-visible:ring-foreground focus-visible:ring-offset-background grid size-12 place-items-center rounded-full border transition hover:-rotate-45 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none motion-reduce:hover:rotate-0"
+                className="hover:bg-accent focus-visible:bg-foreground focus-visible:text-background grid size-12 place-items-center rounded-full border transition duration-100 hover:-rotate-45 motion-safe:active:scale-98 motion-reduce:transition-none motion-reduce:hover:rotate-0"
                 onClick={resetSession}
                 title="Reset"
                 type="button"
@@ -665,7 +665,7 @@ export function BreathPacer() {
               <button
                 aria-label="Sound"
                 aria-pressed={soundOn}
-                className="hover:bg-accent focus-visible:ring-foreground focus-visible:ring-offset-background grid size-12 place-items-center rounded-full border transition focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none active:scale-95 motion-reduce:transition-none"
+                className="hover:bg-accent focus-visible:bg-foreground focus-visible:text-background grid size-12 place-items-center rounded-full border transition duration-100 motion-safe:active:scale-98 motion-reduce:transition-none"
                 onClick={() => {
                   if (!soundOn) {
                     getAudioContext();
@@ -685,7 +685,7 @@ export function BreathPacer() {
 
             {technique === 'static' ? (
               <button
-                className="hover:bg-accent focus-visible:ring-foreground inline-flex min-h-11 items-center gap-2 rounded-full border px-5 transition-colors focus-visible:ring-2 focus-visible:outline-none disabled:opacity-50"
+                className="hover:bg-accent pressable inline-flex min-h-11 items-center gap-2 rounded-full border px-5 disabled:opacity-50"
                 disabled={!running}
                 onClick={logContraction}
                 type="button"

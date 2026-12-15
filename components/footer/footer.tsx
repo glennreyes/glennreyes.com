@@ -36,7 +36,7 @@ export function Footer() {
             </Link>
             <Link
               aria-label="Glenn Reyes on X"
-              className="hover:bg-accent focus-visible:bg-accent inline-flex min-h-11 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors"
+              className="hover:bg-accent focus-visible:bg-foreground focus-visible:text-background inline-flex min-h-11 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors"
               href={`https://x.com/${x}`}
             >
               <svg

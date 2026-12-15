@@ -1,13 +1,12 @@
 import type { Metadata } from 'next';
 
-import Image from 'next/image';
-
 import type { SessionEditorial } from '@/lib/speaking-content';
 
 import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
 import { SessionAppearances } from '@/components/appearances/session-appearances';
 import { SessionDetail } from '@/components/appearances/session-detail';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { generativeUIWorkshop } from '@/lib/speaking-content';
 import { getTimestamp } from '@/lib/time';
 import { workshopArchiveContent } from '@/lib/workshop-archive-content';
@@ -64,12 +63,13 @@ export default async function WorkshopPage({
       }
       resources={slideResource === undefined ? [] : [slideResource]}
       summary={workshop.summary}
+      slug={slug}
       tags={workshop.tags}
       title={workshop.title}
       visual={
         isGenerativeUI ? (
           <figure className="flex flex-col justify-center gap-3 bg-teal-50/80 p-5 sm:p-8 dark:bg-teal-950/45">
-            <Image
+            <ProgressiveImage
               alt="Conference Agenda Assistant comparing three React Alicante sessions by time, room and speaker."
               className="h-auto w-full rounded-2xl border border-teal-900/20 dark:border-teal-100/20"
               loading="eager"

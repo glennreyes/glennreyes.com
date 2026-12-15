@@ -1,6 +1,5 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { StaticImageData } from 'next/image';
-import Image from 'next/image';
 
 import type { SectionId } from '@/lib/remix';
 
@@ -8,6 +7,7 @@ import stage from '@/assets/images/about-speaking.jpg';
 import workshop from '@/assets/images/dutch-ai-conference-workshop.webp';
 import portrait from '@/assets/images/photo-speaking.jpg';
 import { Link } from '@/components/ui/link/link';
+import { SiteImage } from '@/components/ui/site-image';
 import { availableSections } from '@/lib/remix';
 import { hyroxBarcelonaRace, projects } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
@@ -163,7 +163,7 @@ function RemixStory({ story }: { story: Story }) {
       prefetch={false}
     >
       <div className="bg-muted relative aspect-video overflow-hidden md:group-first/story:aspect-auto md:group-first/story:min-h-64 md:group-first/story:self-stretch lg:group-first/story:min-h-72">
-        <Image
+        <SiteImage
           alt={story.image.alt}
           className={cn(
             'object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/story:scale-105',
