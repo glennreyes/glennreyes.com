@@ -139,8 +139,12 @@ test.describe('Accessibility', () => {
     await expect(main).toHaveCSS('outline-style', 'none');
     await expect(heading).toHaveCSS('outline-style', 'solid');
 
+    const remixInput = main.getByRole('textbox', {
+      name: 'What would you like to see?',
+    });
+    await expect(remixInput).toBeEnabled();
     await page.keyboard.press('Tab');
-    await expect(main.getByRole('link').first()).toBeFocused();
+    await expect(remixInput).toBeFocused();
     await expect(heading).toHaveCSS('outline-style', 'none');
   });
 
