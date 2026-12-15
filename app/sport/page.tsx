@@ -35,12 +35,12 @@ export default function SportPage() {
         <Link
           href="/freediving"
           aria-labelledby="explore-freediving"
-          className="hover:bg-accent/70 focus-visible:bg-accent/70 grid overflow-hidden rounded-xl border transition-colors md:grid-cols-12"
+          className="group hover:bg-accent/70 focus-visible:bg-accent/70 grid overflow-hidden rounded-xl border transition-colors md:grid-cols-12"
         >
-          <div className="aspect-portrait bg-muted relative border-b md:col-span-4 md:border-r md:border-b-0">
+          <div className="aspect-portrait bg-muted relative overflow-hidden border-b md:col-span-4 md:border-r md:border-b-0">
             <SportPhoto
               alt="A freediver silhouetted in blue water between two rock walls"
-              className="object-cover"
+              className="object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
               preload
               sizes="(max-width: 767px) 100vw, 26rem"
               src="/media/freediving/blue-canyon.webp"
@@ -68,12 +68,12 @@ export default function SportPage() {
         <Link
           href="/sport/running"
           aria-labelledby="running-heading"
-          className="hover:bg-accent/70 focus-visible:bg-accent/70 flex flex-col overflow-hidden rounded-xl border transition-colors"
+          className="group hover:bg-accent/70 focus-visible:bg-accent/70 flex flex-col overflow-hidden rounded-xl border transition-colors"
         >
-          <div className="bg-muted relative aspect-3/4 border-b">
+          <div className="bg-muted relative aspect-3/4 overflow-hidden border-b">
             <SportPhoto
               alt="Glenn running at dawn during a half marathon"
-              className="object-cover object-center"
+              className="object-cover object-center motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
               sizes="(max-width: 767px) 100vw, 38rem"
               src="/media/sport/running-bohol.webp"
             />
@@ -91,12 +91,12 @@ export default function SportPage() {
         <Link
           href="/sport/hyrox"
           aria-labelledby="hyrox-heading"
-          className="hover:bg-accent/70 focus-visible:bg-accent/70 flex flex-col overflow-hidden rounded-xl border transition-colors"
+          className="group hover:bg-accent/70 focus-visible:bg-accent/70 flex flex-col overflow-hidden rounded-xl border transition-colors"
         >
-          <div className="bg-muted relative aspect-3/4 border-b">
+          <div className="bg-muted relative aspect-3/4 overflow-hidden border-b">
             <SportPhoto
               alt="Glenn pulling the sled rope during HYROX"
-              className="object-cover object-bottom"
+              className="object-cover object-bottom motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105"
               sizes="(max-width: 767px) 100vw, 38rem"
               src="/media/sport/hyrox-barcelona-sled-pull.webp"
             />
