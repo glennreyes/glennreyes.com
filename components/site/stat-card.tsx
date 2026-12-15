@@ -7,6 +7,7 @@ import type { SportStat } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
 interface StatCardProps {
+  widePhoto?: boolean;
   headingId: string;
   eyebrow: string;
   title: string;
@@ -25,6 +26,7 @@ interface StatCardProps {
 }
 
 export function StatCard({
+  widePhoto = false,
   headingId,
   eyebrow,
   title,
@@ -37,11 +39,15 @@ export function StatCard({
   return (
     <section
       aria-labelledby={headingId}
-      className="grid gap-6 rounded-xl border p-5 md:grid-cols-12 md:gap-8 md:p-6"
+      className={cn(
+        'grid gap-6 rounded-xl border p-5 md:gap-8 md:p-6',
+        widePhoto ? 'lg:grid-cols-12' : 'md:grid-cols-12',
+      )}
     >
       <div
         className={cn(
-          'bg-muted relative self-start overflow-hidden rounded-lg md:col-span-4',
+          'bg-muted relative self-start overflow-hidden rounded-lg',
+          widePhoto ? 'lg:col-span-5 xl:col-span-4' : 'md:col-span-4',
           image.aspectRatio === '2/3' ? 'aspect-2/3' : 'aspect-portrait',
         )}
       >
@@ -49,11 +55,20 @@ export function StatCard({
           alt={image.alt}
           className="object-cover"
           preload={priority}
-          sizes="(max-width: 767px) 100vw, 24rem"
+          sizes={
+            widePhoto
+              ? '(min-width: 64rem) 27rem, 100vw'
+              : '(max-width: 767px) 100vw, 24rem'
+          }
           src={image.src}
         />
       </div>
-      <div className="flex flex-col gap-5 md:col-span-8">
+      <div
+        className={cn(
+          'flex flex-col gap-5',
+          widePhoto ? 'lg:col-span-7 xl:col-span-8' : 'md:col-span-8',
+        )}
+      >
         <div className="grid gap-1">
           <span className="text-muted-foreground">{eyebrow}</span>
           <h2 className="font-medium" id={headingId}>

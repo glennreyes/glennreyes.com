@@ -45,6 +45,7 @@ export default function HyroxPage() {
         priority
         stats={hyroxBarcelonaRace.stats}
         title={hyroxBarcelonaRace.event}
+        widePhoto
       >
         <ul className="text-muted-foreground grid list-disc gap-1 pl-5">
           {hyroxBarcelonaRace.highlights.map((highlight) => (
