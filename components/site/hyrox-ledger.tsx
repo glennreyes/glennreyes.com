@@ -115,7 +115,10 @@ export function HyroxLedger() {
       .filter((segment) => segment.kind !== 'roxzone')
       .map((segment) => segment.baselineSeconds),
   );
-  const runTotalSeconds = sumSeconds('run', mode);
+  const runTotalSeconds =
+    mode === 'baseline'
+      ? hyroxSummary.baseline.runTotalSeconds
+      : sumSeconds('run', mode);
   const stationTotalSeconds = sumSeconds('station', mode);
   const roxzoneSeconds = sumSeconds('roxzone', mode);
   const finishSeconds =
@@ -329,7 +332,8 @@ export function HyroxLedger() {
         <p className="text-muted-foreground tabular-nums">
           {hyroxSummary.baseline.penaltyNote} · Best run lap{' '}
           {formatDurationClock(hyroxSummary.baseline.bestRunSeconds)} · Roxzone
-          is the combined time for all transitions.
+          is the combined time for all transitions. Individual splits are
+          rounded to whole seconds, so the totals can differ slightly.
         </p>
       ) : null}
     </section>

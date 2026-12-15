@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { formatDurationClock, formatPace } from '@/lib/running';
+
 const mediaTagSchema = z.enum(['napaling', 'moalboal', 'film']);
 
 export type MediaTag = z.infer<typeof mediaTagSchema>;
@@ -85,6 +87,9 @@ export const hyroxSummary = {
     event: 'HYROX Barcelona · 11 Nov 2026',
     division: 'Doubles Mixed · AG 35–39',
     finishSeconds: 5276,
+    // HYROX reports the total separately from the eight rounded run splits.
+    // https://results.hyrox.com/season-9/?content=detail&fpid=list&pid=list&idp=LR3MS4JI5BF215&lang=EN_CAP&event=HD_LR3MS4JI19B6&pidp=ranking_nav&search_event=HD_LR3MS4JI19B6
+    runTotalSeconds: 2755,
     runSplitSeconds: [332, 335, 352, 341, 339, 331, 344, 384],
     roxzoneSeconds: 481,
     bestRunSeconds: 331,
@@ -210,6 +215,12 @@ export const bim2026Race: RaceCardContent & { quote: string; story: string } = {
     'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish, with lechon doing the heavy lifting for carb loading.',
 };
 
+const barcelona = hyroxSummary.baseline;
+const stationTotalSeconds = hyroxStations.reduce(
+  (total, station) => total + station.baselineSeconds,
+  0,
+);
+
 export const hyroxBarcelonaRace: RaceCardContent & {
   highlights: readonly string[];
 } = {
@@ -218,11 +229,18 @@ export const hyroxBarcelonaRace: RaceCardContent & {
   detail: 'Doubles Mixed',
   stravaUrl: 'https://www.strava.com/activities/20949931920',
   stats: [
-    { label: 'Finish', value: '1:27:56' },
-    { label: 'Runs', value: '45:58' },
-    { label: 'Stations', value: '34:04' },
-    { label: 'Roxzone', value: '8:01' },
-    { label: 'Avg run', value: '5:44 /km' },
+    { label: 'Finish', value: formatDurationClock(barcelona.finishSeconds) },
+    { label: 'Runs', value: formatDurationClock(barcelona.runTotalSeconds) },
+    { label: 'Stations', value: formatDurationClock(stationTotalSeconds) },
+    { label: 'Roxzone', value: formatDurationClock(barcelona.roxzoneSeconds) },
+    {
+      label: 'Avg run',
+      value: formatPace(
+        barcelona.runSplitSeconds.length,
+        barcelona.runTotalSeconds,
+        'km',
+      ),
+    },
     { label: 'Age group', value: '35–39' },
   ],
   highlights: [

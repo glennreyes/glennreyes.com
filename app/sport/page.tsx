@@ -85,7 +85,7 @@ export default function SportPage() {
               className="object-cover object-bottom"
               fill
               sizes="(max-width: 767px) 100vw, 38rem"
-              src="/media/sport/hyrox-sled-pull.jpg"
+              src="/media/sport/hyrox-barcelona-sled-pull.webp"
             />
           </div>
           <div className="grid gap-3 p-6">

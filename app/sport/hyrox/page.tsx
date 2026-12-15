@@ -36,7 +36,7 @@ export default function HyroxPage() {
         image={{
           alt: 'Glenn pulling the sled rope during HYROX',
           aspectRatio: '2/3',
-          src: '/media/sport/hyrox-sled-pull.jpg',
+          src: '/media/sport/hyrox-barcelona-sled-pull.webp',
         }}
         link={{
           href: hyroxBarcelonaRace.stravaUrl,

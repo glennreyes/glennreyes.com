@@ -120,6 +120,7 @@ test('published personal chapters render full interactive sections', async ({
     page.getByRole('heading', { name: 'Race splits' }),
   ).toBeVisible();
   await expect(page.getByText('1:27:56').first()).toBeVisible();
+  await expect(page.getByText('45:55', { exact: true })).toHaveCount(2);
   await expect(
     page.getByRole('heading', { name: 'HYROX Barcelona' }),
   ).toBeVisible();
