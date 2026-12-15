@@ -130,7 +130,9 @@ test('published personal chapters render full interactive sections', async ({
   await expect(page.getByText('Sports overview')).toHaveCount(0);
   await page.getByRole('button', { name: 'Next target' }).click();
   await expect(page.getByText('Target finish')).toBeVisible();
-  await expect(page.getByText('1:22:04')).toBeVisible();
+  await expect(page.getByText('1:19:55')).toBeVisible();
+  await expect(page.getByText('8 × 1 km, 6:15–6:30/km')).toBeVisible();
+  await expect(page.getByText('50:40', { exact: true })).toBeVisible();
   await expect(
     page
       .getByRole('region', { name: 'Switch chapter' })

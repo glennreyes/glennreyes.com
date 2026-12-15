@@ -56,7 +56,7 @@ function formatDelta(seconds: number): string {
 
 function buildSegments(): LedgerSegment[] {
   const { runSplitSeconds } = hyroxSummary.baseline;
-  const { runCeilingSeconds } = hyroxSummary.target;
+  const { runSplitSeconds: targetRuns } = hyroxSummary.target;
   const segments = hyroxStations.flatMap((station, index): LedgerSegment[] => {
     const runSeconds = runSplitSeconds[index] ?? 0;
     return [
@@ -67,7 +67,7 @@ function buildSegments(): LedgerSegment[] {
         name: `Run ${index + 1}`,
         detail: '1 km',
         baselineSeconds: runSeconds,
-        targetSeconds: Math.min(runSeconds, runCeilingSeconds),
+        targetSeconds: targetRuns[index] ?? runSeconds,
       },
       {
         id: station.id,
@@ -113,7 +113,9 @@ export function HyroxLedger() {
   const maxSeconds = Math.max(
     ...segments
       .filter((segment) => segment.kind !== 'roxzone')
-      .map((segment) => segment.baselineSeconds),
+      .map((segment) =>
+        Math.max(segment.baselineSeconds, segment.targetSeconds),
+      ),
   );
   const runTotalSeconds =
     mode === 'baseline'
@@ -136,7 +138,7 @@ export function HyroxLedger() {
           <p className="text-muted-foreground">
             {mode === 'baseline'
               ? `${hyroxSummary.baseline.event} · ${hyroxSummary.baseline.division} (#${hyroxSummary.baseline.rankAgeGroup} AG, #${hyroxSummary.baseline.rankOverall} M/W).`
-              : 'Next race is on the calendar (location under wraps). No run slower than 6:00/km, cleaner stations, and less time in the Roxzone.'}
+              : 'Next race is on the calendar (location under wraps). I’m aiming for under 1:20 with steadier runs, faster stations, and less time in the Roxzone.'}
           </p>
         </div>
         <fieldset
@@ -187,7 +189,7 @@ export function HyroxLedger() {
         </li>
         <li className="grid gap-1 rounded-xl border p-5">
           <span className="text-muted-foreground">
-            {mode === 'baseline' ? '8 × 1 km runs' : '8 × 1 km, 6:00/km max'}
+            {mode === 'baseline' ? '8 × 1 km runs' : '8 × 1 km, 6:15–6:30/km'}
           </span>
           <span className="font-medium tabular-nums">
             {formatDurationClock(runTotalSeconds)}
