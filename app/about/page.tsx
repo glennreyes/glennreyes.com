@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
 import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
-import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import {
@@ -81,20 +80,14 @@ const projects = [
     image: '/images/coding-agent-consent-system/handoff-and-mobile.webp',
     detail: 'A signing flow I built with Codex for a tattoo studio.',
   },
-  {
-    title: 'Guitar tuner',
-    href: '/posts/tuner',
-    image: '/images/tuner/tuner.png',
-    detail: 'My excuse to learn the Web Audio API.',
-  },
 ];
 
 function AboutPhotos() {
   return (
-    <div className="mx-auto w-full max-w-lg lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:self-center">
+    <div className="relative mx-auto mb-5 w-full max-w-lg lg:col-start-2 lg:row-span-2 lg:row-start-1">
       <Image
         alt={speakingPhotoAlt}
-        className="h-auto w-full rounded-xl"
+        className="h-auto w-full rounded-xl lg:h-full lg:object-cover lg:object-[85%_center]"
         placeholder="blur"
         preload
         sizes="(min-width: 80rem) 32rem, (min-width: 64rem) 40vw, (min-width: 36rem) 32rem, 92vw"
@@ -102,23 +95,23 @@ function AboutPhotos() {
       />
       <ul
         aria-label="Outside of tech"
-        className="relative -mt-[10%] flex justify-center pb-3"
+        className="absolute -bottom-4 left-5 flex sm:left-7"
       >
         {photos.map(({ href, src, alt }) => (
           <li
             key={href}
-            className="relative w-[28%] first:-rotate-6 last:rotate-6 even:z-10 even:-mx-2 even:translate-y-2 focus-within:z-20 hover:z-20"
+            className="relative w-12 first:-rotate-6 last:rotate-6 even:z-10 even:-mx-1 even:translate-y-1 focus-within:z-20 hover:z-20 sm:w-16 sm:even:-mx-2"
           >
             <Link
-              className="bg-background block rounded-xl p-1 shadow-md ring-1 ring-black/5 transition-transform motion-safe:hover:-translate-y-2 motion-safe:hover:scale-105 motion-safe:focus-visible:-translate-y-2 motion-safe:focus-visible:scale-105"
+              className="bg-background block rounded-lg p-0.5 shadow-md ring-1 ring-black/5 transition-transform motion-safe:hover:-translate-y-1 motion-safe:hover:scale-110 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:scale-110 dark:ring-white/20"
               href={href}
             >
-              <span className="bg-muted aspect-portrait relative block overflow-hidden rounded-lg">
+              <span className="bg-muted aspect-portrait relative block overflow-hidden rounded-md">
                 <Image
                   alt={alt}
                   className="object-cover"
                   fill
-                  sizes="(min-width: 36rem) 9rem, 26vw"
+                  sizes="(min-width: 40rem) 4rem, 3rem"
                   src={src}
                 />
               </span>
@@ -132,26 +125,23 @@ function AboutPhotos() {
 
 function ProjectPreviews() {
   return (
-    <section
-      aria-labelledby="made-heading"
-      className="grid gap-3 border-t pt-8"
-    >
+    <section aria-labelledby="made-heading" className="grid gap-3">
       <h2 className="font-medium" id="made-heading">
         A few things I’ve built
       </h2>
-      <ul className="grid gap-y-2 lg:grid-cols-3 lg:gap-x-8">
+      <ul className="grid gap-2">
         {projects.map(({ title, href, image, detail }) => (
           <li key={href}>
             <Link
-              className="group hover:bg-accent focus-visible:bg-accent -mx-3 flex h-full items-start gap-4 rounded-xl p-3 transition-colors sm:items-center lg:items-start"
+              className="group hover:bg-accent focus-visible:bg-accent -mx-3 flex h-full items-start gap-4 rounded-xl p-3 transition-colors sm:items-center"
               href={href}
             >
-              <span className="bg-muted relative aspect-3/2 w-1/4 shrink-0 overflow-hidden rounded-lg border sm:w-32 lg:w-24 xl:w-28">
+              <span className="bg-muted relative aspect-3/2 w-1/4 shrink-0 overflow-hidden rounded-lg border sm:w-28">
                 <Image
                   alt=""
                   className="object-cover"
                   fill
-                  sizes="(min-width: 40rem) 8rem, 24vw"
+                  sizes="(min-width: 40rem) 7rem, 24vw"
                   src={image}
                 />
               </span>
@@ -182,34 +172,40 @@ export default async function AboutPage() {
 
   return (
     <Page>
-      <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_1fr_auto] lg:gap-x-16 lg:gap-y-6">
+      <div className="grid gap-7 lg:grid-cols-[1.15fr_1fr] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-6">
         <Page.Header lead={page.frontmatter.lead}>
           {page.frontmatter.heading ?? 'About Glenn Reyes'}
         </Page.Header>
         <AboutPhotos />
-        <div className="text-pretty marker:text-teal-700 lg:row-span-2 dark:marker:text-teal-400">
+        <div className="text-pretty marker:text-teal-700 dark:marker:text-teal-400">
           <Page.Body>{page.content}</Page.Body>
         </div>
+      </div>
+      <div className="grid gap-8 border-t pt-8 md:grid-cols-[2fr_1fr] md:gap-x-12 lg:grid-cols-[1.15fr_1fr] lg:gap-x-16">
+        <ProjectPreviews />
         <nav
           aria-label="Social links"
-          className="lg:col-start-2 lg:row-start-3"
+          className="grid w-full max-w-lg content-start gap-3 lg:justify-self-center"
         >
-          <ul className="grid grid-cols-2 gap-x-7 sm:flex sm:flex-wrap lg:justify-center">
+          <h2 className="font-medium">Elsewhere</h2>
+          <ul className="divide-y">
             {socialLinks.map(({ label, href }) => (
               <li key={label}>
-                <SectionLink href={href}>
+                <Link
+                  className="hover:bg-accent focus-visible:bg-accent -mx-3 flex min-h-11 items-center justify-between gap-3 px-3 py-2 transition-colors"
+                  href={href}
+                >
                   {label}
                   <ArrowUpRight
                     aria-hidden="true"
-                    className="text-muted-foreground ml-1.5 size-4"
+                    className="text-muted-foreground size-4"
                   />
-                </SectionLink>
+                </Link>
               </li>
             ))}
           </ul>
         </nav>
       </div>
-      <ProjectPreviews />
     </Page>
   );
 }

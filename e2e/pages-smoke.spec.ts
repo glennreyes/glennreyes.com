@@ -29,10 +29,13 @@ test.describe('Page Smoke Tests', () => {
         /about-speaking/,
       );
       await expect(main.getByRole('listitem')).toContainText([
-        'Zephyr Cloud',
-        'Ketryx',
-        'Adverity',
+        'AI agents',
+        'coding agents',
+        'generative UI and MCP Apps',
       ]);
+      await expect(
+        main.getByRole('link', { name: 'how a swipe feels' }),
+      ).toHaveAttribute('href', '/posts/building-aguila-tattoo');
       await expect(
         main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
       ).toBeVisible();
@@ -67,12 +70,16 @@ test.describe('Page Smoke Tests', () => {
       ).toHaveAttribute('href', '/freediving');
     });
 
-    test('about photos and project previews link to their stories on mobile', async ({
+    test('about page keeps photo, project and social links usable on mobile', async ({
       page,
     }) => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto('/about');
       const main = page.getByRole('main');
+      const projects = main.getByRole('region', {
+        name: 'A few things I’ve built',
+      });
+      await expect(projects.getByRole('link')).toHaveCount(2);
       for (const [name, href] of [
         [/Freediving between/, '/freediving'],
         [/running a half marathon/, '/sport/running'],
@@ -82,12 +89,14 @@ test.describe('Page Smoke Tests', () => {
           '/workshops/building-generative-ui-with-mcp-in-react',
         ],
         [/ConsentFile/, '/posts/coding-agent-consent-system'],
-        [/Guitar tuner/, '/posts/tuner'],
       ] as const) {
         const link = main.getByRole('link', { name });
         await expect(link).toHaveAttribute('href', href);
+        await link.click({ trial: true });
+        const bounds = await link.boundingBox();
+        expect(bounds?.width).toBeGreaterThanOrEqual(44);
+        expect(bounds?.height).toBeGreaterThanOrEqual(44);
         const image = link.locator('img');
-        await image.scrollIntoViewIfNeeded();
         await expect
           .poll(() =>
             image.evaluate(
@@ -97,6 +106,13 @@ test.describe('Page Smoke Tests', () => {
           )
           .toBe(true);
       }
+      const socials = main.getByRole('navigation', { name: 'Social links' });
+      const rows = await socials
+        .getByRole('link')
+        .evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().top),
+        );
+      expect(new Set(rows).size).toBe(4);
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(375);
