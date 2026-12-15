@@ -7,15 +7,15 @@ import { Link } from '../link/link';
 import { H1 } from '../typography/h1';
 import { Lead } from '../typography/lead';
 import { Meta } from '../typography/meta';
-import { Container } from './container';
+import { Page } from './page';
 
 type ArticleProps = Omit<ComponentPropsWithoutRef<'article'>, 'className'>;
 
 function Article({ children, ...props }: ArticleProps) {
   return (
-    <Container asChild className="space-y-12" {...props}>
+    <Page asChild {...props}>
       <article>{children}</article>
-    </Container>
+    </Page>
   );
 }
 
@@ -31,6 +31,7 @@ interface ArticleHeaderProps extends Omit<
   back?: ArticleBackLink;
   lead?: ReactNode;
   meta?: ReactNode;
+  titleHref?: string;
 }
 
 function ArticleHeader({
@@ -38,6 +39,7 @@ function ArticleHeader({
   children,
   lead,
   meta,
+  titleHref,
   ...props
 }: ArticleHeaderProps) {
   const hasMeta = meta !== null && meta !== undefined;
@@ -48,13 +50,10 @@ function ArticleHeader({
         <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <Link
             aria-label={`Back to ${back.label}`}
-            className="group text-muted-foreground hover:bg-foreground/5 hover:text-foreground -ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 transition-colors"
+            className="text-muted-foreground hover:bg-foreground/5 hover:text-foreground -ml-3 inline-flex min-h-11 items-center gap-1.5 rounded-full px-3 transition-colors"
             href={back.href}
           >
-            <ArrowLeft
-              aria-hidden="true"
-              className="size-4 transition-transform duration-200 group-hover:-translate-x-0.5 motion-reduce:transition-none"
-            />
+            <ArrowLeft aria-hidden="true" className="size-4" />
             <span>{back.label}</span>
           </Link>
           {hasMeta ? <Meta>{meta}</Meta> : null}
@@ -62,7 +61,7 @@ function ArticleHeader({
       ) : hasMeta ? (
         <Meta>{meta}</Meta>
       ) : null}
-      <H1>{children}</H1>
+      <H1 titleHref={titleHref}>{children}</H1>
       {lead !== null && lead !== undefined ? <Lead>{lead}</Lead> : null}
     </header>
   );

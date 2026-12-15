@@ -43,7 +43,7 @@ function DialogContent({
         {showCloseButton ? (
           <DialogClose
             aria-label="Close"
-            className="hover:bg-accent absolute top-4 right-4 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+            className="hover:bg-accent focus-visible:bg-foreground focus-visible:text-background absolute top-4 right-4 grid size-11 place-items-center rounded-full"
           >
             <XIcon aria-hidden="true" className="size-4" />
           </DialogClose>

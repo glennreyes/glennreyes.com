@@ -57,6 +57,7 @@ export default async function PostPage(props: PageProps<'/posts/[slug]'>) {
       <Article.Header
         back={{ href: '/posts', label: 'Posts' }}
         lead={post.frontmatter.lead}
+        titleHref={`/posts/${slug}`}
         meta={<DateDisplay value={post.frontmatter.publishedAt} />}
       >
         {post.frontmatter.title}

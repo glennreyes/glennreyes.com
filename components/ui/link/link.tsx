@@ -7,10 +7,7 @@ import { cn } from '@/lib/utils';
 type LinkProps = ComponentPropsWithoutRef<typeof NextLink>;
 
 export function Link({ children, className, href, ...props }: LinkProps) {
-  const classes = cn(
-    'rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-neutral-300 dark:focus-visible:ring-neutral-700/50 dark:focus-visible:ring-offset-neutral-950',
-    className,
-  );
+  const classes = cn('rounded-lg', className);
   const source = typeof href === 'object' ? (href.pathname ?? '/') : href;
 
   if (source.startsWith('#')) {

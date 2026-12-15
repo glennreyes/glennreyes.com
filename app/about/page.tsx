@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
@@ -9,6 +8,8 @@ import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
 import { Container } from '@/components/ui/layout/container';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
+import { SiteImage } from '@/components/ui/site-image';
 import {
   github,
   instagramProfile,
@@ -86,10 +87,9 @@ const projects = [
 function AboutPhotos() {
   return (
     <div>
-      <Image
+      <ProgressiveImage
         alt={speakingPhotoAlt}
         className="h-auto w-full"
-        placeholder="blur"
         preload
         sizes="100vw"
         src={aboutSpeaking}
@@ -108,7 +108,7 @@ function AboutPhotos() {
               href={href}
             >
               <span className="bg-muted aspect-portrait relative block overflow-hidden rounded-md">
-                <Image
+                <SiteImage
                   alt={alt}
                   className="object-cover"
                   fill
@@ -141,7 +141,7 @@ function ProjectPreviews() {
               href={href}
             >
               <span className="bg-muted relative aspect-3/2 w-1/4 shrink-0 overflow-hidden rounded-lg border sm:w-28">
-                <Image
+                <SiteImage
                   alt=""
                   className="object-cover"
                   fill

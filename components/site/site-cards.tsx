@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
 import type { StaticImageData } from 'next/image';
-import Image from 'next/image';
 
 import { Link } from '@/components/ui/link/link';
+import { SiteImage } from '@/components/ui/site-image';
 import { cn } from '@/lib/utils';
 
 interface SiteCardsProps {
@@ -40,7 +40,7 @@ export function SiteCards({ headingLevel: Heading, items }: SiteCardsProps) {
           >
             {image === undefined ? null : (
               <div className="bg-muted relative aspect-video border-b @lg:w-1/2 @lg:border-r @lg:border-b-0">
-                <Image
+                <SiteImage
                   alt={image.alt}
                   className="object-cover grayscale"
                   fill

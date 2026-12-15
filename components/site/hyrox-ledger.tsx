@@ -146,7 +146,7 @@ export function HyroxLedger() {
           <button
             aria-pressed={mode === 'baseline'}
             className={cn(
-              'inline-flex min-h-11 items-center rounded-full border px-4 transition-colors',
+              'pressable inline-flex min-h-11 items-center rounded-full border px-4',
               mode === 'baseline'
                 ? 'bg-foreground text-background border-foreground'
                 : 'hover:bg-accent',
@@ -161,7 +161,7 @@ export function HyroxLedger() {
           <button
             aria-pressed={mode === 'target'}
             className={cn(
-              'inline-flex min-h-11 items-center rounded-full border px-4 transition-colors',
+              'pressable inline-flex min-h-11 items-center rounded-full border px-4',
               mode === 'target'
                 ? 'bg-foreground text-background border-foreground'
                 : 'hover:bg-accent',

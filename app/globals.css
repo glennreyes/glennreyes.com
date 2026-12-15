@@ -13,6 +13,13 @@
   }
 }
 @theme {
+  --animate-remix: remix-in 320ms ease-out;
+  @keyframes remix-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
   --spacing-hero: 37rem;
   --spacing-dialog: 90dvh;
   --spacing-gallery: 28rem;
@@ -214,8 +221,8 @@ html[data-chapter='sport'] [data-color-scheme] {
   background: rgb(20 6 15 / 75%);
 }
 .wave3-qr:focus-visible {
-  outline: 2px solid #fbe9b7;
-  outline-offset: 3px;
+  background: #fbe9b7;
+  color: #14060f;
 }
 .wave3-shiny {
   background: linear-gradient(
@@ -427,6 +434,35 @@ html[data-chapter='sport'] [data-color-scheme] {
   --tw-prose-counters: var(--muted-foreground);
   --tw-prose-captions: var(--muted-foreground);
 }
+@media screen and (forced-colors: none) {
+  .remix-panel {
+    --ink: light-dark(var(--color-teal-700), var(--color-teal-300));
+    background-image: radial-gradient(
+      ellipse at 30% 125%,
+      color-mix(in srgb, var(--ink) 4%, transparent),
+      transparent 60%
+    );
+  }
+  .remix-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.1;
+    background: linear-gradient(
+      105deg,
+      var(--ink),
+      transparent 16%,
+      var(--ink) 38%,
+      transparent 65%,
+      var(--ink)
+    );
+    mask: url('../assets/images/remix-lines.svg') center / max(100%, 48rem)
+      12rem repeat-y;
+  }
+}
 header[data-scrolled='true'] {
   --muted-foreground: light-dark(#171717, #b8b8b8);
 }
@@ -603,8 +639,137 @@ header[data-scrolled='true'] .nav-glass ~ * {
     text-decoration: underline;
     text-underline-offset: 0.25em;
   }
+
+  /* Keep the native outline in forced colors. On cards, underline just
+     the title so the description and metadata stay easy to read. */
+  :is(a[href], button):focus-visible {
+    @apply outline-hidden;
+  }
+  :is(a[href], button):focus-visible:not(:has(h2, h3, [data-shared])),
+  a:focus-visible :is(h2, h3, [data-shared]) {
+    @apply underline decoration-2 underline-offset-4;
+  }
+  /* Browsers can focus a scroll area itself, including code blocks. */
+  :is(pre, .overflow-auto, .overflow-x-auto, .overflow-y-auto):focus-visible {
+    @apply outline-hidden;
+    box-shadow: inset 0 -2px currentColor;
+  }
+  video[controls]:focus-visible {
+    @apply outline-hidden;
+    box-shadow: 0 2px currentColor;
+  }
+}
+@utility pressable {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    scale 100ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.98;
+    }
+  }
+}
+
+/* Only the changing page and matched elements are captured. Keep the
+   navigation, drawer and chapter background live throughout the swap. */
+:root {
+  view-transition-name: none;
+}
+html[data-restoring] {
+  scroll-behavior: auto;
+}
+::view-transition {
+  pointer-events: none;
+}
+/* Keep the outgoing page at its original scroll position until it fades.
+   Switch to the incoming page's dimensions before revealing it. */
+::view-transition-group(page) {
+  animation-duration: 45ms;
+  animation-timing-function: step-end;
+}
+::view-transition-old(page) {
+  animation: fade-out 45ms ease-out both;
+}
+::view-transition-new(page) {
+  animation: page-in 135ms 45ms cubic-bezier(0.25, 0.25, 0.15, 1) both;
+}
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+::view-transition-group(.title),
+::view-transition-group(.photo) {
+  z-index: 1;
+  animation-duration: 230ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Preserve the type size even when a title wraps differently. */
+::view-transition-old(.title),
+::view-transition-new(.title) {
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+::view-transition-group(.photo) {
+  animation-duration: 300ms;
+}
+::view-transition-image-pair(.photo) {
+  border-radius: var(--radius-lg);
+  overflow: clip;
+}
+/* Both frames show the same photo. Blending two crops doubles the subject. */
+::view-transition-old(.photo) {
+  display: none;
+}
+::view-transition-new(.photo) {
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a
+    :is(
+      .lucide-arrow-right,
+      .lucide-arrow-left,
+      .lucide-arrow-up-right,
+      .lucide-arrow-down-right,
+      .lucide-chevron-right
+    ) {
+    transition: translate 150ms ease-out;
+  }
+  a:hover :is(.lucide-arrow-right, .lucide-chevron-right) {
+    translate: 3px 0;
+  }
+  a:hover .lucide-arrow-left {
+    translate: -3px 0;
+  }
+  a:hover .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+  a:hover .lucide-arrow-down-right {
+    translate: 2px 2px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

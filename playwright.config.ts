@@ -21,7 +21,7 @@ export default defineConfig({
     },
     {
       name: 'webkit',
-      testMatch: '**/preview-assets.spec.ts',
+      testMatch: ['**/preview-assets.spec.ts', '**/view-transitions.spec.ts'],
       use: { ...devices['Desktop Safari'] },
     },
   ],

@@ -1,6 +1,6 @@
-import Image from 'next/image';
 import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
+import { SiteImage } from '@/components/ui/site-image';
 import { instagramProfile, stravaProfile } from '@/lib/constants';
 
 interface ChapterPreviewProps {
@@ -13,7 +13,7 @@ export function ChapterPreview({ chapter }: ChapterPreviewProps) {
     <Page>
       <section className="grid gap-8 md:grid-cols-2 md:items-center md:gap-16">
         <div className="aspect-portrait bg-muted relative overflow-hidden rounded-xl">
-          <Image
+          <SiteImage
             alt={
               underwater
                 ? 'A freediver silhouetted in blue water between two rock walls'

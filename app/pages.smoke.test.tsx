@@ -188,9 +188,6 @@ vi.mock('react', async (importOriginal) => {
     ViewTransition: ({ children }: { children: React.ReactNode }) => (
       <>{children}</>
     ),
-    unstable_ViewTransition: ({ children }: { children: React.ReactNode }) => (
-      <>{children}</>
-    ),
   };
 });
 

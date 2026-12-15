@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 192" preserveAspectRatio="none" fill="none" stroke="white">
+  <defs>
+    <path id="wave" d="M-1 45C225 310 300 5 526 55S870 310 1201 20"/>
+    <g id="lines">
+      <use href="#wave"/>
+      <use href="#wave" y="8"/>
+      <use href="#wave" y="16"/>
+      <use href="#wave" y="24"/>
+      <use href="#wave" y="32"/>
+      <use href="#wave" y="40"/>
+      <use href="#wave" y="48"/>
+      <use href="#wave" y="56"/>
+    </g>
+  </defs>
+  <use href="#lines" y="-192"/>
+  <use href="#lines" y="-128"/>
+  <use href="#lines" y="-64"/>
+  <use href="#lines"/>
+  <use href="#lines" y="64"/>
+  <use href="#lines" y="128"/>
+</svg>

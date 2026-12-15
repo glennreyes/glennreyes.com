@@ -9,7 +9,7 @@ import { Button as ButtonPrimitive } from '@ui-sdk/react/button';
 import { cn } from '@/lib/utils';
 
 const buttonVariants = cva(
-  'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap pressable disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
@@ -25,7 +25,7 @@ const buttonVariants = cva(
         default: 'px-5 py-2',
         sm: 'px-4 py-2',
         lg: 'px-8 py-3',
-        icon: 'size-11',
+        icon: 'size-11 focus-visible:bg-foreground focus-visible:text-background',
       },
     },
     defaultVariants: { variant: 'default', size: 'default' },

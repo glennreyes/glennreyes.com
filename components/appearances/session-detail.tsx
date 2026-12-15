@@ -17,7 +17,7 @@ import type {
 import { cn } from '@/lib/utils';
 
 import { TagCloud } from '../ui/elements/tag-cloud';
-import { Container } from '../ui/layout/container';
+import { Page } from '../ui/layout/page';
 import { Link } from '../ui/link/link';
 import { H1 } from '../ui/typography/h1';
 import { H2 } from '../ui/typography/h2';
@@ -30,6 +30,7 @@ interface SessionDetailProps {
   kind: 'Talk' | 'Workshop';
   primary?: SessionResource;
   resources: SessionResource[];
+  slug: string;
   summary?: string;
   tags: string[];
   title: string;
@@ -70,6 +71,7 @@ export function SessionDetail({
   kind,
   primary,
   resources,
+  slug,
   summary,
   tags,
   title,
@@ -92,7 +94,7 @@ export function SessionDetail({
   const hasSidebar = resourceLinks.size > 0 || tags.length > 0;
 
   return (
-    <Container className="space-y-12">
+    <Page>
       <header className="space-y-4">
         <Link
           className="text-muted-foreground hover:text-foreground inline-flex min-h-11 items-center gap-2"
@@ -112,7 +114,9 @@ export function SessionDetail({
               <span aria-hidden className="size-2 rounded-full bg-current" />
               {kind}
             </p>
-            <H1>{title}</H1>
+            <H1 titleHref={`/${isTalk ? 'talks' : 'workshops'}/${slug}`}>
+              {title}
+            </H1>
             {description === undefined ? null : (
               <p className="text-muted-foreground max-w-[44ch] leading-relaxed">
                 {description}
@@ -222,6 +226,6 @@ export function SessionDetail({
         ) : null}
       </div>
       {appearances}
-    </Container>
+    </Page>
   );
 }

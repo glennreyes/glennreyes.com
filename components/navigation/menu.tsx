@@ -297,11 +297,25 @@ export function Menu() {
   const [pending, setPending] = useState<PendingNavigation | null>(null);
   const [highlightPlaced, setHighlightPlaced] = useState(false);
   const pathname = usePathname();
+  const previousPathname = useRef(pathname);
   if (pending !== null && pending.from !== pathname) {
     setPending(null);
   }
   const chapter = getChapter(pathname);
   const surfaceChapter = getSurfaceChapter(pathname);
+
+  useLayoutEffect(() => {
+    if (previousPathname.current === pathname) {
+      return;
+    }
+    previousPathname.current = pathname;
+
+    // The header survives navigation. Let the next Tab start in the new
+    // content without disturbing scroll restoration or an open dialog.
+    if (document.querySelector('header:focus-within') !== null) {
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }
+  }, [pathname]);
 
   useEffect(() => {
     document.documentElement.dataset.chapter = surfaceChapter;
@@ -361,12 +375,12 @@ export function Menu() {
             aria-label="Open Menu"
             className={cn(
               buttonVariants({ size: 'icon', variant: 'ghost' }),
-              'relative isolate rounded-full',
+              'group relative isolate rounded-full',
             )}
           >
             <span
               aria-hidden="true"
-              className="nav-menu-glass pointer-events-none absolute inset-0 -z-10 rounded-full transition-opacity duration-200 motion-reduce:transition-none"
+              className="nav-menu-glass pointer-events-none absolute inset-0 -z-10 rounded-full transition-opacity duration-200 group-focus-visible:opacity-0 motion-reduce:transition-none"
             />
             <MenuIcon />
           </SheetTrigger>

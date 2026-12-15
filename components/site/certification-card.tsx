@@ -16,8 +16,10 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Link } from '@/components/ui/link/link';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { wave3Certificate } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
+import certificatePhoto from '@/public/media/freediving/wave-3-certificate-photo.webp';
 
 const maxTiltDegrees = 7;
 
@@ -199,12 +201,12 @@ export function CertificationCard() {
             </DialogTrigger>
 
             <div className="wave3-photo">
-              <Image
+              <ProgressiveImage
                 alt="Glenn in a wetsuit in the pool during his Wave 3 course"
                 className="object-cover"
                 fill
                 sizes="(max-width: 639px) 33vw, 12rem"
-                src="/media/freediving/wave-3-certificate-photo.webp"
+                src={certificatePhoto}
               />
             </div>
 

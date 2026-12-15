@@ -54,6 +54,7 @@ export default async function TalkPage({ params }: PageProps<'/talks/[slug]'>) {
           : { href: recording, label: 'Watch recording' }
       }
       resources={slideResource === undefined ? [] : [slideResource]}
+      slug={slug}
       tags={talk.tags}
       title={talk.title}
       visual={isGenerativeUI ? <GenerativeUITalkVisual /> : undefined}
