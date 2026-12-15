@@ -654,12 +654,15 @@ html[data-restoring] {
   animation-timing-function: step-end;
 }
 ::view-transition-old(page) {
-  animation: page-out 45ms ease-out both;
+  animation: fade-out 45ms ease-out both;
 }
 ::view-transition-new(page) {
   animation: page-in 135ms 45ms cubic-bezier(0.25, 0.25, 0.15, 1) both;
 }
-@keyframes page-out {
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
   to {
     opacity: 0;
   }
