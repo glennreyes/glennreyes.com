@@ -13,6 +13,13 @@
   }
 }
 @theme {
+  --animate-remix: remix-in 320ms ease-out;
+  @keyframes remix-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+  }
   --spacing-hero: 37rem;
   --spacing-dialog: 90dvh;
   --spacing-gallery: 28rem;
