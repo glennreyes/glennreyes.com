@@ -30,10 +30,11 @@ const sections = [
 ];
 
 export default function RootPage() {
+  const stories = getRemixStories();
   return (
     <Page>
       <Hero />
-      <Remix stories={getRemixStories()}>
+      <Remix stories={stories}>
         <div className="space-y-12">
           <section
             aria-labelledby="projects"
@@ -44,6 +45,7 @@ export default function RootPage() {
             </h2>
             <SiteCards headingLevel="h3" items={projects} />
           </section>
+          {stories.skills}
           <section aria-label="Writing, speaking and teaching" className="pt-6">
             <SiteCards headingLevel="h2" items={sections} />
           </section>

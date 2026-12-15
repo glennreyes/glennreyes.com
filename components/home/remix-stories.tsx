@@ -12,6 +12,8 @@ import { availableSections } from '@/lib/remix';
 import { hyroxBarcelonaRace, projects } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
+import { AgentSkills } from './agent-skills';
+
 interface Story {
   category: string;
   title: string;
@@ -34,7 +36,7 @@ function project(slug: string) {
   return match;
 }
 
-const stories: Record<SectionId, Story> = {
+const stories: Record<Exclude<SectionId, 'skills'>, Story> = {
   consentfile: {
     ...project('consentfile'),
     category: 'Product · ConsentFile',
@@ -193,7 +195,11 @@ export function getRemixStories() {
   return Object.fromEntries(
     availableSections.map((id) => [
       id,
-      <RemixStory key={id} story={stories[id]} />,
+      id === 'skills' ? (
+        <AgentSkills key={id} />
+      ) : (
+        <RemixStory key={id} story={stories[id]} />
+      ),
     ]),
   );
 }

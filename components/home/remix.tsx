@@ -419,10 +419,13 @@ export function Remix({ children, stories }: RemixProps) {
             key={active}
             className={cn(
               'motion-safe:animate-remix grid gap-4',
-              selection.sections.length === 2
+              selection.sections.length === 2 ||
+                selection.sections.includes('skills')
                 ? 'grid-cols-1 md:[&>a]:grid-cols-2 md:[&>a]:items-center'
-                : 'md:grid-cols-2',
-              selection.sections.length === 4 && 'lg:grid-cols-3',
+                : [
+                    'md:grid-cols-2',
+                    selection.sections.length === 4 && 'lg:grid-cols-3',
+                  ],
             )}
           >
             {selection.sections.map((id) => stories[id])}

@@ -4,6 +4,7 @@ import { personalChaptersPublished } from '@/lib/constants';
 
 export const sectionId = z.enum([
   'consentfile',
+  'skills',
   'aguila',
   'talk',
   'workshop',
@@ -65,7 +66,7 @@ export const presets: {
     label: 'Teach me AI',
     prompt: 'Teach me to build AI apps',
     pattern: /\b(ai|learn\w*|teach\w*|generative|interfaces?|ui)\b/i,
-    sections: ['workshop', 'mcp', 'writing', 'aguila'],
+    sections: ['workshop', 'skills', 'mcp', 'writing', 'aguila'],
   },
 ];
 
@@ -89,6 +90,7 @@ export const remixResult = z.object({
 // gateway can't serve a request. Only section IDs ever get sent to the renderer.
 const topics: Record<SectionId, RegExp> = {
   consentfile: /\b(consent\w*|forms?|signatures?|pdfs?|qr|backend)\b/i,
+  skills: /\b(skills?|prompts?|workflows?|how (do )?you use ai)\b/i,
   aguila: /\b(aguila|tattoo\w*|codex|coding|agents?|tests?|playwright)\b/i,
   talk: /\b(speak\w*|recordings?|talks?|keynotes?|presentations?)\b/i,
   workshop:

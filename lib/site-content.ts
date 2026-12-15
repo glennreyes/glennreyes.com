@@ -413,3 +413,65 @@ export const projects = [
     },
   },
 ];
+
+export interface AgentSkill {
+  slug: 'web-design-guidelines' | 'nextjs-performance' | 'site-content';
+  title: string;
+  story: string;
+  href: string;
+  action: string;
+  prompt: {
+    label: string;
+    example: string;
+    before: string;
+    after: string;
+  };
+}
+
+export const agentSkills: readonly AgentSkill[] = [
+  {
+    slug: 'web-design-guidelines',
+    title: 'Review a keyboard flow',
+    story:
+      'When I added Remix, the first Tab after “Skip to content” landed in the prompt. My test still expected a project link.',
+    href: 'https://github.com/glennreyes/glennreyes.com/blob/fe654e45082e9aeefc39406929d59d16d8848a07/e2e/accessibility.spec.ts#L124-L149',
+    action: 'See the test',
+    prompt: {
+      label: 'Try it on',
+      example: 'my checkout form',
+      before: 'Walk through ',
+      after:
+        ' using only the keyboard. Try Tab, Shift+Tab, Enter and Escape. For each issue, list the keys you pressed, where focus landed and where it should go. Write a failing browser test for the first bug you can reproduce.',
+    },
+  },
+  {
+    slug: 'nextjs-performance',
+    title: 'Find out why a Next.js page feels slow',
+    story:
+      'Opening one post on this site used to compile every post. I changed it to compile just the one you’re reading and cache the result.',
+    href: 'https://github.com/glennreyes/glennreyes.com/blob/62c33f5181912c07d49d6b59a045acf1e21cca46/lib/posts.ts#L59-L75',
+    action: 'See the code',
+    prompt: {
+      label: 'Route',
+      example: '/dashboard',
+      before: 'Investigate why ',
+      after:
+        ' feels slow in this Next.js app. Compare opening it directly with following an internal link in the same production build. Identify the biggest measured delay, suggest one small change and show me how to repeat the measurement. Flag anything you couldn’t verify.',
+    },
+  },
+  {
+    slug: 'site-content',
+    title: 'Turn a code change into a short post',
+    story:
+      'I opened my AGUILA Tattoo post with the detail that helped Codex track down a flicker. Tapping the dots felt fine. Swiping to the next tattoo felt rough.',
+    href: '/posts/building-aguila-tattoo',
+    action: 'Read the post',
+    prompt: {
+      label: 'Change',
+      example: 'the last bug fix in this repo',
+      before: 'Draft a short first-person post about ',
+      after:
+        '. Start with what someone noticed. Use the diff and tests to explain one decision, what changed and how it was verified. Keep my wording where possible. Ask me for missing details instead of inventing a quote or result. Leave it as a draft.',
+    },
+  },
+];

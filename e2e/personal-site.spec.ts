@@ -158,6 +158,57 @@ test('published personal chapters render full interactive sections', async ({
   ).toBeVisible();
 });
 
+test('homepage skills keep drafts local and copy the exact preview', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-write', 'clipboard-read']);
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/remix')) {
+      requests.push(request.url());
+    }
+  });
+  await page.goto('/#skills');
+  const skills = page.getByRole('region', { name: 'My favorite agent skills' });
+  const example = skills.getByRole('textbox', { name: 'Try it on' });
+  await expect(example).toHaveValue('my checkout form');
+  await example.focus();
+  await page.keyboard.type('my signup dialog');
+  const preview = skills.getByText(/^Walk through/);
+  await expect(preview).toContainText(
+    'Walk through my signup dialog using only the keyboard.',
+  );
+  await page.keyboard.press('Tab');
+  const copy = skills.getByRole('button', { name: 'Copy prompt' });
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(skills.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await preview.textContent(),
+  );
+  await expect(skills.getByRole('link', { name: /SKILL.md/ })).toHaveAttribute(
+    'href',
+    'https://github.com/glennreyes/glennreyes.com/blob/main/.agents/skills/web-design-guidelines/SKILL.md',
+  );
+
+  await skills.getByText('Turn a code change into a short post').press('Enter');
+  await expect(example).toBeHidden();
+  await skills
+    .getByRole('textbox', { name: 'Change' })
+    .fill('fixing a flicker');
+  await expect(skills.getByText(/^Draft a short/)).toContainText(
+    'fixing a flicker.',
+  );
+  await skills.getByText('Review a keyboard flow').press('Space');
+  await expect(example).toHaveValue('my signup dialog');
+  await example.clear();
+  await expect(copy).toBeVisible();
+  await expect(preview).toContainText('my checkout form');
+  await expect(page).toHaveURL('/#skills');
+  expect(requests).toEqual([]);
+});
+
 test('homepage keeps freediving visible under Sports', async ({ page }) => {
   await page.goto('/');
   const sports = page.getByRole('region', { name: 'Sports' });
