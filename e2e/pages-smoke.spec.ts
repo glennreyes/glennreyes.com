@@ -1,5 +1,36 @@
+import type { Locator } from '@playwright/test';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+
+async function expectContentWidthStagePhoto(main: Locator) {
+  const stage = main.getByRole('img', {
+    name: 'Glenn Reyes speaking on stage',
+  });
+  await expect(stage).toBeVisible();
+  const projects = await main
+    .getByRole('region', { name: 'A few things I’ve built' })
+    .boundingBox();
+  const photo = await stage.boundingBox();
+  if (projects === null || photo === null) {
+    throw new Error('The project previews or stage photo are missing');
+  }
+  expect(photo.x).toBeGreaterThan(0);
+  expect(photo.x).toBeCloseTo(projects.x, 0);
+  expect(photo.width).toBeCloseTo(projects.width, 0);
+  const ratio = await stage.evaluate(async (image) => {
+    if (!(image instanceof HTMLImageElement)) {
+      throw new Error('Expected the stage photo to be an image');
+    }
+    await image.decode();
+    return image.naturalHeight / image.naturalWidth;
+  });
+  await expect(stage).toHaveCSS('object-fit', 'cover');
+  await expect(stage).toHaveCSS('object-position', '50% 100%');
+  const visibleFraction = photo.height / (photo.width * ratio);
+  expect(visibleFraction).toBeGreaterThan(0.85);
+  expect(visibleFraction).toBeLessThan(0.9);
+}
 
 test.describe('Page Smoke Tests', () => {
   test.describe('Static Pages', () => {
@@ -17,28 +48,46 @@ test.describe('Page Smoke Tests', () => {
       await expect(main.getByRole('heading', { level: 1 })).toContainText(
         'Glenn Reyes',
       );
-      await expect(main).toContainText('workshop instructor based in Vienna');
+      await expect(main).toContainText(
+        'AI engineer and product builder based in Vienna',
+      );
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+        'content',
+        'About Glenn Reyes',
+      );
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        /about-speaking/,
+      );
+      await expect(main.getByRole('listitem')).toContainText([
+        'AI agents',
+        'coding agents',
+        'generative UI and MCP Apps',
+      ]);
       await expect(
-        main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
-      ).toBeVisible();
-      const sidebar = main.getByRole('complementary', {
-        name: 'Contact and social links',
+        main.getByRole('link', { name: 'how a swipe feels' }),
+      ).toHaveAttribute('href', '/posts/building-aguila-tattoo');
+      await expectContentWidthStagePhoto(main);
+      const socials = main.getByRole('navigation', {
+        name: 'Social links',
       });
-      await expect(sidebar.getByRole('list').getByRole('link')).toHaveText([
+      await expect(socials.getByRole('link')).toHaveText([
         'GitHub',
         'X',
         'LinkedIn',
         'Instagram',
       ]);
       await expect(
-        sidebar.getByRole('link', { name: 'LinkedIn' }),
+        socials.getByRole('link', { name: 'LinkedIn' }),
       ).toHaveAttribute('href', 'https://www.linkedin.com/in/glnnreyes/');
       await expect(
-        sidebar.getByRole('link', { name: 'Instagram' }),
+        socials.getByRole('link', { name: 'Instagram' }),
       ).toHaveAttribute('href', 'https://www.instagram.com/glnnreyes/');
       await expect(
-        sidebar.getByRole('link', { name: 'glenn@glennreyes.com' }),
-      ).toBeVisible();
+        page
+          .getByRole('contentinfo')
+          .getByRole('link', { name: 'glenn@glennreyes.com' }),
+      ).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
       await expect(
         main.getByRole('link', { name: 'uses page' }),
       ).toHaveAttribute('href', '/uses');
@@ -48,6 +97,55 @@ test.describe('Page Smoke Tests', () => {
       await expect(
         main.getByRole('link', { name: 'freediving', exact: true }),
       ).toHaveAttribute('href', '/freediving');
+    });
+
+    test('about page keeps photo, project and social links usable on mobile', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('/about');
+      const main = page.getByRole('main');
+      await expectContentWidthStagePhoto(main);
+      const projects = main.getByRole('region', {
+        name: 'A few things I’ve built',
+      });
+      await expect(projects.getByRole('link')).toHaveCount(2);
+      for (const [name, href] of [
+        [/Freediving between/, '/freediving'],
+        [/running a half marathon/, '/sport/running'],
+        [/HYROX Barcelona/, '/sport/hyrox'],
+        [
+          /Agenda assistant/,
+          '/workshops/building-generative-ui-with-mcp-in-react',
+        ],
+        [/ConsentFile/, '/posts/coding-agent-consent-system'],
+      ] as const) {
+        const link = main.getByRole('link', { name });
+        await expect(link).toHaveAttribute('href', href);
+        await link.click({ trial: true });
+        const bounds = await link.boundingBox();
+        expect(bounds?.width).toBeGreaterThanOrEqual(44);
+        expect(bounds?.height).toBeGreaterThanOrEqual(44);
+        const image = link.locator('img');
+        await expect
+          .poll(() =>
+            image.evaluate(
+              (element) =>
+                element instanceof HTMLImageElement && element.naturalWidth > 0,
+            ),
+          )
+          .toBe(true);
+      }
+      const socials = main.getByRole('navigation', { name: 'Social links' });
+      const rows = await socials
+        .getByRole('link')
+        .evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().top),
+        );
+      expect(new Set(rows).size).toBe(4);
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(375);
     });
 
     test('appearances page loads and displays content', async ({ page }) => {
