@@ -64,6 +64,7 @@ export default async function WorkshopPage({
       }
       resources={slideResource === undefined ? [] : [slideResource]}
       summary={workshop.summary}
+      slug={slug}
       tags={workshop.tags}
       title={workshop.title}
       visual={

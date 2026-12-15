@@ -604,7 +604,95 @@ header[data-scrolled='true'] .nav-glass ~ * {
     text-underline-offset: 0.25em;
   }
 }
+/* Only the changing page and matched elements are captured. Keep the
+   navigation, drawer and chapter background live throughout the swap. */
+:root {
+  view-transition-name: none;
+}
+::view-transition {
+  pointer-events: none;
+}
+::view-transition-group(.page) {
+  animation: none;
+}
+::view-transition-old(.page) {
+  animation: page-out 65ms ease-out both;
+}
+::view-transition-new(.page) {
+  animation: page-in 135ms 45ms cubic-bezier(0.25, 0.25, 0.15, 1) both;
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+::view-transition-group(.title),
+::view-transition-group(.photo) {
+  z-index: 1;
+  animation-duration: 230ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* Preserve the type size even when a title wraps differently. */
+::view-transition-old(.title),
+::view-transition-new(.title) {
+  height: 100%;
+  object-fit: none;
+  object-position: top left;
+}
+::view-transition-group(.photo) {
+  animation-duration: 300ms;
+}
+::view-transition-image-pair(.photo) {
+  border-radius: var(--radius-lg);
+  overflow: clip;
+}
+/* Both frames show the same photo. Blending two crops doubles the subject. */
+::view-transition-old(.photo) {
+  display: none;
+}
+::view-transition-new(.photo) {
+  height: 100%;
+  object-fit: cover;
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  a
+    :is(
+      .lucide-arrow-right,
+      .lucide-arrow-left,
+      .lucide-arrow-up-right,
+      .lucide-arrow-down-right,
+      .lucide-chevron-right
+    ) {
+    transition: translate 150ms ease-out;
+  }
+  a:hover :is(.lucide-arrow-right, .lucide-chevron-right) {
+    translate: 3px 0;
+  }
+  a:hover .lucide-arrow-left {
+    translate: -3px 0;
+  }
+  a:hover .lucide-arrow-up-right {
+    translate: 2px -2px;
+  }
+  a:hover .lucide-arrow-down-right {
+    translate: 2px 2px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   html {
     scroll-behavior: auto;
   }

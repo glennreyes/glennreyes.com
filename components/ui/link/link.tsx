@@ -36,7 +36,12 @@ export function Link({ children, className, href, ...props }: LinkProps) {
   }
 
   return (
-    <NextLink className={classes} href={href} {...props}>
+    <NextLink
+      className={classes}
+      href={href}
+      transitionTypes={['navigation']}
+      {...props}
+    >
       {children}
     </NextLink>
   );

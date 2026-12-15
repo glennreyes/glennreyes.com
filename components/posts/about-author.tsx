@@ -1,10 +1,9 @@
-import Link from 'next/link';
-
 import { Avatar } from '@/components/avatar/avatar';
 import { AvatarLink } from '@/components/avatar/avatar-link';
 import { description, name } from '@/lib/constants';
 
 import { Card } from '../ui/layout/card';
+import { Link } from '../ui/link/link';
 import { H4 } from '../ui/typography/h4';
 import { Paragraph } from '../ui/typography/paragraph';
 

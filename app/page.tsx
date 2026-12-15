@@ -1,8 +1,7 @@
-import Image from 'next/image';
-
 import { Hero } from '@/components/home/hero';
 import { SectionLink } from '@/components/site/section-link';
 import { SiteCards } from '@/components/site/site-cards';
+import { SportPhoto } from '@/components/site/sport-photo';
 import { Page } from '@/components/ui/layout/page';
 import { projects } from '@/lib/site-content';
 
@@ -52,10 +51,9 @@ export default function RootPage() {
         </div>
         <div className="grid gap-6 rounded-xl border p-4 md:grid-cols-12 md:items-center md:p-6">
           <div className="bg-muted relative aspect-4/3 overflow-hidden rounded-lg md:col-span-5">
-            <Image
+            <SportPhoto
               alt="A freediver silhouetted in blue water between two rock walls"
               className="object-cover"
-              fill
               sizes="(min-width: 80rem) 32rem, (min-width: 48rem) 42vw, 100vw"
               src="/media/freediving/blue-canyon.webp"
             />

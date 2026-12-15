@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 
 import { DateDisplay } from '../elements/date-display';
 import { Link } from '../link/link';
+import { TitleTransition } from '../typography/h1';
 import { H3 } from '../typography/h3';
 import { Meta } from '../typography/meta';
 import { Paragraph } from '../typography/paragraph';
@@ -96,7 +97,11 @@ export function FeedItem({
   const titleContent = link ? (
     <Link href={link}>
       <span className="absolute -inset-4 z-20 md:-inset-6" />
-      <span className="relative z-10">{title}</span>
+      <TitleTransition href={link}>
+        <span className="relative z-10 inline-block" data-shared={link}>
+          {title}
+        </span>
+      </TitleTransition>
     </Link>
   ) : (
     title
@@ -133,11 +138,11 @@ export function FeedItem({
       {action !== undefined && action !== null && action !== '' ? (
         <>
           <div className="grid gap-2">{content}</div>
-          <p className="relative z-10 inline-flex items-center gap-0.5 font-medium text-neutral-700 transition group-hover:text-neutral-800 dark:text-neutral-200/75 dark:group-hover:text-neutral-200/90">
+          <p className="relative z-10 inline-flex items-center gap-0.5 font-medium text-neutral-700 transition-colors group-hover:text-neutral-800 dark:text-neutral-200/75 dark:group-hover:text-neutral-200/90">
             {action}
             <ChevronRight
               aria-hidden
-              className="h-5 w-5 transition-transform group-hover:translate-x-0.5"
+              className="h-5 w-5 motion-safe:transition-transform motion-safe:duration-150 motion-safe:group-hover:translate-x-[3px]"
               strokeWidth={2}
             />
           </p>
@@ -146,7 +151,7 @@ export function FeedItem({
         content
       )}
       {link !== undefined && link !== null && link !== '' ? (
-        <div className="absolute -inset-4 scale-95 rounded-xl bg-neutral-50 opacity-0 transition group-hover:scale-100 group-hover:opacity-100 md:-inset-6 dark:bg-neutral-900/50" />
+        <div className="absolute -inset-4 rounded-xl bg-neutral-50 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:-inset-6 dark:bg-neutral-900/50" />
       ) : null}
     </article>
   );
