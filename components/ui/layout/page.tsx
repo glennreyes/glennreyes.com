@@ -9,12 +9,11 @@ import { Container } from './container';
 
 type PageProps = Omit<ComponentPropsWithoutRef<typeof Container>, 'className'>;
 
-// A streamed page can also mount during hydration. Animate only navigations.
-const pageMotion = { default: 'none', navigation: 'page' };
-
+// Pair pages even when a slow route loses its transition type. A streamed
+// initial render has no outgoing page, so hydration stays still.
 function Page(props: PageProps) {
   return (
-    <ViewTransition default="none" enter={pageMotion} exit={pageMotion}>
+    <ViewTransition default="none" name="page" share="auto">
       <Container className="space-y-12" {...props} />
     </ViewTransition>
   );

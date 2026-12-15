@@ -1,10 +1,15 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
   // Retain short-lived animation events so a slow CI worker can't miss them.
   await page.addInitScript(() => {
     document.addEventListener('animationstart', (event) => {
-      if (event.pseudoElement.startsWith('::view-transition-group(')) {
+      if (
+        event.pseudoElement.startsWith('::view-transition-group(') &&
+        event.pseudoElement !== '::view-transition-group(page)'
+      ) {
         document.documentElement.dataset.sharedGroup = event.pseudoElement;
       }
       if (event.animationName === 'page-in') {
@@ -14,10 +19,20 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('opens the photo itself and moves it back into the Sports overview', async ({
+test('opens the photo on a slow route and moves it back into the Sports overview', async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+  // Simulate a slow response, including the prefetch. React can lose a
+  // transition type when a navigation suspends for this long.
+  await page.route(
+    (url) =>
+      url.pathname === '/freediving' || url.pathname.startsWith('/freediving.'),
+    async (route) => {
+      await delay(600);
+      await route.continue();
+    },
+  );
   await page.goto('/sport');
   const root = page.locator('html');
   await expect(root).toHaveAttribute('data-chapter', 'sport');

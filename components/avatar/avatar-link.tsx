@@ -42,7 +42,7 @@ export function AvatarLink({
 
     event.preventDefault();
 
-    const navigationOptions = { scroll, transitionTypes: ['navigation'] };
+    const navigationOptions = scroll === false ? { scroll: false } : undefined;
 
     startTransition(() => {
       if (replace) {

@@ -254,7 +254,7 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
       if (command.external === true) {
         window.open(command.href, '_blank', 'noopener,noreferrer');
       } else {
-        router.push(command.href, { transitionTypes: ['navigation'] });
+        router.push(command.href);
       }
     }
   }
