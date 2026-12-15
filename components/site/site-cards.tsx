@@ -19,24 +19,27 @@ interface SiteCardsProps {
 export function SiteCards({ headingLevel: Heading, items }: SiteCardsProps) {
   const twoColumns = items.length === 2;
   const imageSizes = twoColumns
-    ? '(min-width: 80rem) 40rem, (min-width: 48rem) 50vw, 100vw'
-    : '(min-width: 80rem) 27rem, (min-width: 48rem) 33vw, 100vw';
+    ? '(min-width: 80rem) 40rem, (min-width: 40rem) 50vw, 100vw'
+    : '(min-width: 80rem) 27rem, (min-width: 64rem) 33vw, (min-width: 40rem) 50vw, 100vw';
 
   return (
     <ul
       className={cn(
-        'grid gap-3',
-        twoColumns ? 'md:grid-cols-2' : 'md:grid-cols-3',
+        'grid gap-3 sm:grid-cols-2',
+        !twoColumns && 'lg:grid-cols-3',
       )}
     >
       {items.map(({ href, title, description, action, image }) => (
-        <li key={href}>
+        <li
+          className="sm:max-lg:@container sm:max-lg:odd:last:col-span-full"
+          key={href}
+        >
           <Link
-            className="hover:bg-accent/70 focus-visible:bg-accent/70 flex h-full min-h-52 flex-col overflow-hidden rounded-xl border transition-colors"
+            className="hover:bg-accent/70 focus-visible:bg-accent/70 flex h-full min-h-52 flex-col overflow-hidden rounded-xl border transition-colors @lg:min-h-0 @lg:flex-row"
             href={href}
           >
             {image === undefined ? null : (
-              <div className="bg-muted relative aspect-video border-b">
+              <div className="bg-muted relative aspect-video border-b @lg:w-1/2 @lg:border-r @lg:border-b-0">
                 <Image
                   alt={image.alt}
                   className="object-cover grayscale"

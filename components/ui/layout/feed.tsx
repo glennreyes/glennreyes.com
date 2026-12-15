@@ -24,16 +24,16 @@ export function Feed({
   ...props
 }: FeedProps) {
   const wrapperClasses = cn(
-    title ? 'col-span-2' : 'not-prose',
+    title ? 'lg:col-span-2' : 'not-prose',
     appearance === 'grid' && 'md:grid-cols-2',
     'grid gap-12 md:gap-16',
   );
 
   if (title) {
     return (
-      <div className="not-prose grid gap-8 md:grid-cols-3" {...props}>
-        <div className="col-span-2 md:col-span-1 md:border-l md:border-neutral-300/25 md:px-8 dark:md:border-neutral-500/25">
-          <div className="grid gap-2 md:sticky md:top-23">
+      <div className="not-prose grid gap-8 lg:grid-cols-3" {...props}>
+        <div className="lg:border-l lg:border-neutral-300/25 lg:px-8 dark:lg:border-neutral-500/25">
+          <div className="grid gap-2 lg:sticky lg:top-23">
             <h2 className="font-medium text-neutral-700 dark:text-neutral-200/75">
               {title}
             </h2>
