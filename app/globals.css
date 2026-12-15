@@ -541,11 +541,20 @@ header[data-scrolled='true'] .nav-glass ~ * {
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background-color: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 5%));
+      background-color: light-dark(
+        rgb(0 0 0 / var(--grain-light, 7%)),
+        rgb(255 255 255 / var(--grain-dark, 5%))
+      );
       mask-image: url('../assets/images/grain.png');
       @media (min-resolution: 2dppx) {
         mask-size: 160px;
       }
+    }
+    html:has(.grain-controls) {
+      scroll-padding-bottom: calc(8rem + env(safe-area-inset-bottom));
+    }
+    body:has(.grain-controls) {
+      padding-bottom: calc(8rem + env(safe-area-inset-bottom));
     }
   }
   * {

@@ -110,6 +110,31 @@ test('loads the background grain on screen and omits it from print', async ({
   await expect(body).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
 });
 
+test('adjusts and restores the two grain levels independently', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto('/?grain=dark');
+  const controls = page.getByRole('complementary', { name: 'Grain preview' });
+  const slider = controls.getByRole('slider');
+  await expect(controls).toBeInViewport({ ratio: 1 });
+  await expect(slider).toHaveValue('5');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('6');
+  await controls.getByRole('button', { name: /light grain/ }).click();
+  await expect(slider).toHaveValue('7');
+  await controls.getByRole('button', { name: 'Increase grain' }).click();
+  await expect(page).toHaveURL('/?grain=light&dark=6&light=8');
+  await page.reload();
+  await expect(slider).toHaveValue('8');
+  await controls.getByRole('button', { name: /dark grain/ }).click();
+  await expect(slider).toHaveValue('6');
+  await controls.getByRole('button', { name: /Reset dark grain/ }).click();
+  await expect(slider).toHaveValue('5');
+  await controls.getByRole('button', { name: 'Grain controls' }).click();
+  await expect(slider).toBeHidden();
+});
+
 test('restores theme choices and follows the system setting', async ({
   page,
 }) => {
