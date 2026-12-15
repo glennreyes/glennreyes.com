@@ -609,6 +609,9 @@ header[data-scrolled='true'] .nav-glass ~ * {
 :root {
   view-transition-name: none;
 }
+html[data-restoring] {
+  scroll-behavior: auto;
+}
 ::view-transition {
   pointer-events: none;
 }
