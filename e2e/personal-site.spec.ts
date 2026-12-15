@@ -10,7 +10,7 @@ const routes = [
   '/sport',
   '/sport/running',
   '/sport/hyrox',
-  '/ai',
+  '/agents',
   '/projects',
   '/speaking',
 ];
@@ -210,24 +210,29 @@ test('published personal chapters render full interactive sections', async ({
   ).toBeVisible();
 });
 
-test('AI Lab keeps prompts off the homepage and links directly to the experiments', async ({
+test('the Agents page keeps prompts off the homepage and links directly to the experiments', async ({
   page,
 }) => {
   await page.goto('/');
   const skills = page.getByRole('region', { name: 'My favorite agent skills' });
   await expect(skills).toHaveCount(0);
-  const lab = page.getByRole('link', { name: 'AI Lab', exact: true });
-  await lab.click();
-  await expect(page).toHaveURL('/ai');
-  await expect(lab).toHaveAttribute('aria-current', 'page');
+  const agents = page.getByRole('link', { name: 'Agents', exact: true });
+  await agents.click();
+  await expect(page).toHaveURL('/agents');
+  await expect(agents).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Agents.' }),
+  ).toBeVisible();
   await expect(skills).toBeVisible();
   await page.getByRole('link', { name: 'Remix my website' }).click();
   await expect(page).toHaveURL('/#remix');
   await expect(
     page.getByRole('region', { name: 'Remix my website' }),
   ).toBeInViewport();
+  await page.goto('/ai#skills');
+  await expect(page).toHaveURL('/agents#skills');
   await page.goto('/tech/ai');
-  await expect(page).toHaveURL('/ai');
+  await expect(page).toHaveURL('/agents');
   await page.getByRole('link', { name: 'MCP sandbox' }).click();
   await expect(page).toHaveURL('/mcp/about#sandbox');
   await expect(
@@ -235,7 +240,7 @@ test('AI Lab keeps prompts off the homepage and links directly to the experiment
   ).toBeInViewport();
 });
 
-test('AI Lab skills keep drafts local and copy the exact preview', async ({
+test('agent skills keep drafts local and copy the exact preview', async ({
   page,
   context,
 }) => {
@@ -246,7 +251,7 @@ test('AI Lab skills keep drafts local and copy the exact preview', async ({
       requests.push(request.url());
     }
   });
-  await page.goto('/ai#skills');
+  await page.goto('/agents#skills');
   const skills = page.getByRole('region', { name: 'My favorite agent skills' });
   const example = skills.getByRole('textbox', { name: 'Try it on' });
   await expect(example).toBeEditable();
@@ -283,7 +288,7 @@ test('AI Lab skills keep drafts local and copy the exact preview', async ({
   await example.clear();
   await expect(copy).toBeVisible();
   await expect(preview).toContainText('my checkout form');
-  await expect(page).toHaveURL('/ai#skills');
+  await expect(page).toHaveURL('/agents#skills');
   expect(requests).toEqual([]);
 });
 
@@ -321,7 +326,13 @@ test('intent switcher opens with ⌘K trigger and jumps between chapters', async
     name: 'Jump to chapter, post, or action',
   });
   await input.fill('prompts');
-  await expect(dialog.getByRole('button', { name: /AI Lab/ })).toBeVisible();
+  await expect(
+    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
+  ).toBeVisible();
+  await input.fill('Agents');
+  await expect(
+    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
+  ).toHaveAttribute('aria-current', 'true');
   await input.fill('hyrox');
   await dialog.getByRole('button', { name: /HYROX 8-station ledger/ }).click();
   await expect(page).toHaveURL('/sport/hyrox');

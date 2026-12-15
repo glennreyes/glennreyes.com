@@ -41,7 +41,7 @@ const staticCommands: readonly PaletteCommand[] = [
     meta: '/',
     description:
       'Software engineering, AI agent workflows, writing, speaking, and workshops.',
-    keywords: 'tech home software engineering ai agents code portfolio',
+    keywords: 'tech home software engineering ai code portfolio',
     href: '/',
   },
   {
@@ -84,15 +84,15 @@ const staticCommands: readonly PaletteCommand[] = [
     href: '/sport/hyrox',
   },
   {
-    id: 'tech-ai',
+    id: 'tech-agents',
     group: 'Tech',
-    title: 'AI Lab',
-    meta: '/ai',
+    title: 'Agents',
+    meta: '/agents',
     description:
       'My favorite agent skills, editable prompts and AI experiments.',
     keywords:
-      'ai lab agent skills prompts workflows remix mcp generative ui interfaces intent',
-    href: '/ai',
+      'ai agent skills prompts workflows remix mcp generative ui interfaces intent',
+    href: '/agents',
   },
   {
     id: 'tech-mcp',

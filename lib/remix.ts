@@ -90,8 +90,10 @@ export const remixResult = z.object({
 // gateway can't serve a request. Only section IDs ever get sent to the renderer.
 const topics: Record<SectionId, RegExp> = {
   consentfile: /\b(consent\w*|forms?|signatures?|pdfs?|qr|backend)\b/i,
-  skills: /\b(ai lab|skills?|prompts?|workflows?|how (do )?you use ai)\b/i,
-  aguila: /\b(aguila|tattoo\w*|codex|coding|agents?|tests?|playwright)\b/i,
+  skills:
+    /\b(agents?(?! projects?\b)|skills?|prompts?|workflows?|how (do )?you use ai)\b/i,
+  aguila:
+    /\b(aguila|tattoo\w*|codex|coding|agents? projects?|tests?|playwright)\b/i,
   talk: /\b(speak\w*|recordings?|talks?|keynotes?|presentations?)\b/i,
   workshop:
     /\b(workshops?|teaching|hands.on|react|courses?|classes|training)\b/i,

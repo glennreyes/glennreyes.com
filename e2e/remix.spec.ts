@@ -112,7 +112,7 @@ test('composes custom requests and keeps raw prompts out of shared URLs', async 
   ).toBeVisible();
 });
 
-test('a shared skills remix opens the AI Lab for manual copying on a narrow screen', async ({
+test('a shared skills remix opens the Agents page for manual copying on a narrow screen', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 800 });
@@ -128,7 +128,7 @@ test('a shared skills remix opens the AI Lab for manual copying on a narrow scre
   await portfolio
     .getByRole('link', { name: /My favorite agent skills/ })
     .click();
-  await expect(page).toHaveURL('/ai#skills');
+  await expect(page).toHaveURL('/agents#skills');
   const skills = page.getByRole('region', { name: 'My favorite agent skills' });
   await expect(
     skills.getByRole('textbox', { name: 'Try it on' }),
@@ -158,7 +158,7 @@ test('a shared skills remix opens the AI Lab for manual copying on a narrow scre
     await skills.getByText(/^Investigate why/).textContent(),
   );
   await expect(skills.getByText(/^Investigate why/)).toContainText(route);
-  await expect(page).toHaveURL('/ai#skills');
+  await expect(page).toHaveURL('/agents#skills');
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= window.innerWidth,

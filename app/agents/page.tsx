@@ -2,14 +2,14 @@ import type { Metadata } from 'next';
 
 import { ArrowUpRight, Blocks, Shuffle } from 'lucide-react';
 
-import { AgentSkills } from '@/components/ai/agent-skills';
+import { AgentSkills } from '@/components/agents/agent-skills';
 import { SectionLink } from '@/components/site/section-link';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import { SiteImage } from '@/components/ui/site-image';
 
 export const metadata: Metadata = {
-  title: 'AI Lab',
+  title: 'Agents',
   description:
     'Try Glenn Reyes’s agent skills, adapt his prompts, remix the homepage and explore a live MCP server.',
 };
@@ -55,20 +55,20 @@ const resources = [
   },
 ];
 
-export default function AiLabPage() {
+export default function AgentsPage() {
   return (
     <Page>
       <div className="grid grid-cols-[1fr_30%] items-center gap-y-4 sm:grid-cols-[3fr_2fr] sm:gap-x-6">
         <div className="max-w-xl sm:self-end">
-          <Page.Header lead="You can rearrange my homepage with a prompt or call my MCP server from your browser.">
-            AI Lab.
+          <Page.Header lead="I use coding agents to build this site. Try my prompts, remix the homepage or call my MCP server from your browser.">
+            Agents.
           </Page.Header>
         </div>
         <SiteImage
           alt=""
           className="h-auto w-full max-w-80 scale-115 justify-self-center sm:row-span-2"
           height={360}
-          src="/images/projects/ai-lab.svg"
+          src="/images/projects/agents.svg"
           width={640}
         />
         <div className="@container col-span-full flex flex-wrap gap-2 sm:col-span-1 sm:self-start">
