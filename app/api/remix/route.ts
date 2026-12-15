@@ -14,19 +14,19 @@ const input = z.strictObject({
   current: z.union([z.tuple([]), remixLayout]),
 });
 
-const model = 'meta/muse-ember-1.1';
+const model = 'amazon/nova-micro';
 
-// Check the actual endpoint on each submission. If pricing or privacy terms
-// change, keep serving the local matcher without switching to another model.
+// Nova Micro draws on the team's included Gateway credits. Pin the rates in
+// USD per token and the privacy terms, with local matching on any change.
 const endpoint = z.object({
-  provider_name: z.literal('meta'),
+  provider_name: z.literal('bedrock'),
   has_no_training: z.literal(true),
   has_zdr: z.literal(true),
   pricing: z.object({
-    prompt: z.literal('0'),
-    completion: z.literal('0'),
+    prompt: z.literal('0.000000035'),
+    completion: z.literal('0.00000014'),
     internal_reasoning: z.literal('0'),
-    input_cache_read: z.literal('0'),
+    input_cache_read: z.literal('0.0000000087'),
   }),
 });
 
@@ -90,14 +90,13 @@ export async function POST(request: Request) {
         model,
         providerOptions: {
           gateway: {
-            only: ['meta'],
+            only: ['bedrock'],
             zeroDataRetention: true,
             disallowPromptTraining: true,
           },
         },
         maxRetries: 0,
-        maxOutputTokens: 256,
-        reasoning: 'minimal',
+        maxOutputTokens: 96,
         timeout: 7500,
         abortSignal: request.signal,
         output: Output.object({

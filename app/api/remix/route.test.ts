@@ -9,21 +9,21 @@ vi.mock('ai', () => ({
 }));
 
 const metadata = {
-  provider_name: 'meta',
+  provider_name: 'bedrock',
   has_zdr: true,
   has_no_training: true,
   pricing: {
-    prompt: '0',
-    completion: '0',
+    prompt: '0.000000035',
+    completion: '0.00000014',
     internal_reasoning: '0',
-    input_cache_read: '0',
+    input_cache_read: '0.0000000087',
   },
 };
 function catalog(overrides: Partial<typeof metadata> = {}) {
   vi.spyOn(globalThis, 'fetch').mockResolvedValue(
     Response.json({
       data: {
-        id: 'meta/muse-ember-1.1',
+        id: 'amazon/nova-micro',
         endpoints: [{ ...metadata, ...overrides }],
       },
     }),
@@ -82,7 +82,7 @@ describe('remix route', () => {
     expect(await response.json()).toEqual({
       source: 'ai',
       sections: ['workshop', 'mcp'],
-      model: 'meta/muse-ember-1.1',
+      model: 'amazon/nova-micro',
       tokens: 350,
     });
     expect(generate).toHaveBeenCalledWith(
@@ -90,7 +90,7 @@ describe('remix route', () => {
         maxRetries: 0,
         providerOptions: {
           gateway: {
-            only: ['meta'],
+            only: ['bedrock'],
             zeroDataRetention: true,
             disallowPromptTraining: true,
           },

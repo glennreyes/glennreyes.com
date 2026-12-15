@@ -321,7 +321,7 @@ export function Remix({ children, stories }: RemixProps) {
               )}
               id="remix-help"
             >
-              Custom requests use AI via Vercel and Meta. Leave out personal
+              Custom requests use AI via Vercel and Amazon. Leave out personal
               details.
             </p>
           </form>
