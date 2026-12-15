@@ -32,6 +32,7 @@ export default function HyroxPage() {
       </header>
       <StatCard
         eyebrow={`${hyroxBarcelonaRace.date} · ${hyroxBarcelonaRace.detail}`}
+        fixedPhoto
         headingId="hyrox-barcelona-heading"
         image={{
           alt: 'Glenn pulling the sled rope during HYROX',
@@ -45,7 +46,6 @@ export default function HyroxPage() {
         priority
         stats={hyroxBarcelonaRace.stats}
         title={hyroxBarcelonaRace.event}
-        widePhoto
       >
         <ul className="text-muted-foreground grid list-disc gap-1 pl-5">
           {hyroxBarcelonaRace.highlights.map((highlight) => (

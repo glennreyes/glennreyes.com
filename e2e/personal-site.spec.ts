@@ -34,7 +34,8 @@ test('HYROX portrait keeps its proportions and even card padding', async ({
   await page.evaluate(() => document.fonts.ready);
   const card = page.getByRole('region', { name: 'HYROX Barcelona' });
   const photo = card.getByRole('img');
-  for (const width of [390, 1024, 1100, 1280]) {
+  let portraitWidth: number | undefined;
+  for (const width of [390, 900, 1023, 1024, 1100, 1279, 1280, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const frame = await card.boundingBox();
     const image = await photo.boundingBox();
@@ -44,7 +45,9 @@ test('HYROX portrait keeps its proportions and even card padding', async ({
     expect(image.height).toBeCloseTo(image.width * 1.5, 0);
     const top = image.y - frame.y;
     expect(image.x - frame.x).toBeCloseTo(top, 0);
-    if (width >= 1024) {
+    if (width >= 900) {
+      portraitWidth ??= image.width;
+      expect(image.width).toBe(portraitWidth);
       expect(frame.height - top - image.height).toBeCloseTo(top, 0);
     } else {
       expect(frame.width - top - image.width).toBeCloseTo(top, 0);

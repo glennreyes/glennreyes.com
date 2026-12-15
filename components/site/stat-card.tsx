@@ -7,7 +7,7 @@ import type { SportStat } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
 interface StatCardProps {
-  widePhoto?: boolean;
+  fixedPhoto?: boolean;
   headingId: string;
   eyebrow: string;
   title: string;
@@ -26,7 +26,7 @@ interface StatCardProps {
 }
 
 export function StatCard({
-  widePhoto = false,
+  fixedPhoto = false,
   headingId,
   eyebrow,
   title,
@@ -40,14 +40,14 @@ export function StatCard({
     <section
       aria-labelledby={headingId}
       className={cn(
-        'grid gap-6 rounded-xl border p-5 md:gap-8 md:p-6',
-        widePhoto ? 'lg:grid-cols-12' : 'md:grid-cols-12',
+        'gap-6 rounded-xl border p-5 md:gap-8 md:p-6',
+        fixedPhoto ? '@container flex flex-wrap' : 'grid md:grid-cols-12',
       )}
     >
       <div
         className={cn(
           'bg-muted relative self-start overflow-hidden rounded-lg',
-          widePhoto ? 'lg:col-span-5 xl:col-span-4' : 'md:col-span-4',
+          fixedPhoto ? 'w-full shrink-0 @2xl:w-72' : 'md:col-span-4',
           image.aspectRatio === '2/3' ? 'aspect-2/3' : 'aspect-portrait',
         )}
       >
@@ -56,8 +56,8 @@ export function StatCard({
           className="object-cover"
           preload={priority}
           sizes={
-            widePhoto
-              ? '(min-width: 64rem) 27rem, 100vw'
+            fixedPhoto
+              ? '(min-width: 56rem) 18rem, 100vw'
               : '(max-width: 767px) 100vw, 24rem'
           }
           src={image.src}
@@ -66,7 +66,9 @@ export function StatCard({
       <div
         className={cn(
           'flex flex-col gap-5',
-          widePhoto ? 'lg:col-span-7 xl:col-span-8' : 'md:col-span-8',
+          fixedPhoto
+            ? 'w-full @2xl:flex-1 @2xl:justify-between @2xl:gap-3'
+            : 'md:col-span-8',
         )}
       >
         <div className="grid gap-1">
@@ -76,7 +78,12 @@ export function StatCard({
           </h2>
         </div>
 
-        <dl className="grid grid-cols-2 gap-x-3 gap-y-4 border-y py-4 tabular-nums sm:flex sm:flex-wrap sm:gap-x-10">
+        <dl
+          className={cn(
+            'grid grid-cols-2 gap-x-3 gap-y-4 border-y py-4 tabular-nums',
+            fixedPhoto ? 'sm:grid-cols-3' : 'sm:flex sm:flex-wrap sm:gap-x-10',
+          )}
+        >
           {stats.map((stat) => (
             <div className="grid content-start gap-1" key={stat.label}>
               <dt className="text-muted-foreground">{stat.label}</dt>
@@ -88,7 +95,7 @@ export function StatCard({
         {children}
 
         {link === undefined ? null : (
-          <div className="mt-auto">
+          <div className={cn('mt-auto', fixedPhoto && '@2xl:mt-0')}>
             <SectionLink href={link.href}>
               <span>{link.label}</span>
               <ArrowUpRight aria-hidden="true" className="ml-2 size-4" />
