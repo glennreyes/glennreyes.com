@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
 import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
+import { Container } from '@/components/ui/layout/container';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import {
@@ -87,15 +88,15 @@ function AboutPhotos() {
     <div>
       <Image
         alt={speakingPhotoAlt}
-        className="h-auto w-full rounded-xl sm:aspect-11/6 sm:object-cover sm:object-bottom"
+        className="h-auto w-full"
         placeholder="blur"
         preload
-        sizes="(min-width: 80rem) 74rem, (min-width: 48rem) calc(100vw - 6rem), calc(100vw - 2.5rem)"
+        sizes="100vw"
         src={aboutSpeaking}
       />
       <ul
         aria-label="Outside of tech"
-        className="relative -mt-4 ml-4 flex sm:-mt-10 sm:ml-7 lg:-mt-14"
+        className="relative container -mt-4 flex sm:-mt-10 lg:-mt-14"
       >
         {photos.map(({ href, src, alt }) => (
           <li
@@ -174,14 +175,16 @@ export default async function AboutPage() {
   }
 
   return (
-    <Page>
-      <div className="grid gap-7">
-        <Page.Header lead={page.frontmatter.lead}>
-          {page.frontmatter.heading ?? 'About Glenn Reyes'}
-        </Page.Header>
+    <div className="space-y-12">
+      <div className="space-y-7">
+        <Container>
+          <Page.Header lead={page.frontmatter.lead}>
+            {page.frontmatter.heading ?? 'About Glenn Reyes'}
+          </Page.Header>
+        </Container>
         <AboutPhotos />
       </div>
-      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-x-16">
+      <Container className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-x-16">
         <div className="text-pretty marker:text-teal-700 dark:marker:text-teal-400">
           <Page.Body>{page.content}</Page.Body>
         </div>
@@ -208,7 +211,7 @@ export default async function AboutPage() {
             ))}
           </ul>
         </nav>
-      </div>
-    </Page>
+      </Container>
+    </div>
   );
 }

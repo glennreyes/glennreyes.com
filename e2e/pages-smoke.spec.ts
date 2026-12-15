@@ -1,5 +1,29 @@
+import type { Locator } from '@playwright/test';
+
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+
+async function expectFullWidthStagePhoto(main: Locator) {
+  const stage = main.getByRole('img', {
+    name: 'Glenn Reyes speaking on stage',
+  });
+  await expect(stage).toBeVisible();
+  const frame = await main.boundingBox();
+  const photo = await stage.boundingBox();
+  if (frame === null || photo === null) {
+    throw new Error('The main content or stage photo is missing');
+  }
+  expect(photo.x).toBeCloseTo(frame.x, 0);
+  expect(photo.width).toBeCloseTo(frame.width, 0);
+  const ratio = await stage.evaluate(async (image) => {
+    if (!(image instanceof HTMLImageElement)) {
+      throw new Error('Expected the stage photo to be an image');
+    }
+    await image.decode();
+    return image.naturalHeight / image.naturalWidth;
+  });
+  expect(Math.abs(photo.height - photo.width * ratio)).toBeLessThan(1);
+}
 
 test.describe('Page Smoke Tests', () => {
   test.describe('Static Pages', () => {
@@ -36,21 +60,7 @@ test.describe('Page Smoke Tests', () => {
       await expect(
         main.getByRole('link', { name: 'how a swipe feels' }),
       ).toHaveAttribute('href', '/posts/building-aguila-tattoo');
-      const stage = main.getByRole('img', {
-        name: 'Glenn Reyes speaking on stage',
-      });
-      await expect(stage).toBeVisible();
-      await expect(stage).toHaveCSS('object-position', '50% 100%');
-      const photo = await stage.boundingBox();
-      const projects = await main
-        .getByRole('region', { name: 'A few things I’ve built' })
-        .boundingBox();
-      if (photo === null || projects === null) {
-        throw new Error('The stage photo or project previews are missing');
-      }
-      expect(Math.abs(photo.x - projects.x)).toBeLessThan(1);
-      expect(Math.abs(photo.width - projects.width)).toBeLessThan(1);
-      expect(photo.height).toBeGreaterThan(photo.width / 2);
+      await expectFullWidthStagePhoto(main);
       const socials = main.getByRole('navigation', {
         name: 'Social links',
       });
@@ -88,6 +98,7 @@ test.describe('Page Smoke Tests', () => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto('/about');
       const main = page.getByRole('main');
+      await expectFullWidthStagePhoto(main);
       const projects = main.getByRole('region', {
         name: 'A few things I’ve built',
       });
