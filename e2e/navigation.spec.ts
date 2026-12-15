@@ -182,6 +182,7 @@ test.describe('Navigation', () => {
     await expect(primary.getByRole('link')).toHaveText([
       'Posts',
       'Projects',
+      'Agents',
       'Sessions',
       'About',
     ]);
@@ -255,7 +256,15 @@ test.describe('Navigation', () => {
     await expect(dialog).toHaveAccessibleName('Tech');
     await expect(
       dialog.getByRole('list', { name: 'Chapter links' }).getByRole('link'),
-    ).toHaveText(['Home', 'Posts', 'Projects', 'Sessions', 'About']);
+    ).toHaveText(['Home', 'Posts', 'Projects', 'Agents', 'Sessions', 'About']);
+    await dialog.getByRole('link', { name: 'Agents' }).click();
+    await expect(page).toHaveURL('/agents');
+    await expect(dialog).toBeHidden();
+    await menu.click();
+    await expect(dialog.getByRole('link', { name: 'Agents' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
     await dialog.getByRole('link', { name: 'Sports' }).click();
     await expect(page).toHaveURL('/sport');
     await expect(dialog).toBeHidden();

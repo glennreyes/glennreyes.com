@@ -165,8 +165,9 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
 
   return (
     <section
+      id="sandbox"
       aria-labelledby="mcp-sandbox-heading"
-      className="not-prose grid gap-6 rounded-xl border p-6"
+      className="not-prose grid scroll-mt-24 gap-6 rounded-xl border p-6"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="grid gap-1">

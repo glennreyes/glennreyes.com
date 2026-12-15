@@ -30,6 +30,16 @@ describe('homepage remixes', () => {
     expect(matchSections('nothing relevant here', next)).toEqual([]);
   });
 
+  it('leads with skills for prompts and questions about how Glenn uses AI', () => {
+    expect(matchSections('How do you use AI?', [])[0]).toBe('skills');
+    expect(matchSections('Agents', [])).toEqual(['skills']);
+    expect(matchSections('Show me your agent skills', [])[0]).toBe('skills');
+    expect(matchSections('Favorite prompts', [])).toEqual(['skills']);
+    expect(matchSections('Remove the prompts', ['talk', 'skills'])).toEqual([
+      'talk',
+    ]);
+  });
+
   it('keeps the catalog bounded when combining interests', () => {
     const combined = matchSections(
       'AI coding, conferences, projects, hiking, sports, running, and workshops',

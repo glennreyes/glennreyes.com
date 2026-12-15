@@ -35,6 +35,19 @@ function project(slug: string) {
 }
 
 const stories: Record<SectionId, Story> = {
+  skills: {
+    category: 'Agents · Prompts',
+    title: 'My favorite agent skills',
+    description:
+      'Review a keyboard flow, track down a slow page or turn a fix into a post. Try the prompts on your own project.',
+    image: {
+      src: '/images/projects/agents.svg',
+      alt: '',
+      centered: true,
+    },
+    href: '/agents#skills',
+    action: 'Try the prompts',
+  },
   consentfile: {
     ...project('consentfile'),
     category: 'Product · ConsentFile',

@@ -10,7 +10,7 @@ const routes = [
   '/sport',
   '/sport/running',
   '/sport/hyrox',
-  '/tech/ai',
+  '/agents',
   '/projects',
   '/speaking',
 ];
@@ -210,6 +210,88 @@ test('published personal chapters render full interactive sections', async ({
   ).toBeVisible();
 });
 
+test('the Agents page keeps prompts off the homepage and links directly to the experiments', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const skills = page.getByRole('region', { name: 'My favorite agent skills' });
+  await expect(skills).toHaveCount(0);
+  const agents = page.getByRole('link', { name: 'Agents', exact: true });
+  await agents.click();
+  await expect(page).toHaveURL('/agents');
+  await expect(agents).toHaveAttribute('aria-current', 'page');
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Agents.' }),
+  ).toBeVisible();
+  await expect(skills).toBeVisible();
+  await page.getByRole('link', { name: 'Remix my website' }).click();
+  await expect(page).toHaveURL('/#remix');
+  await expect(
+    page.getByRole('region', { name: 'Remix my website' }),
+  ).toBeInViewport();
+  await page.goto('/ai#skills');
+  await expect(page).toHaveURL('/agents#skills');
+  await page.goto('/tech/ai');
+  await expect(page).toHaveURL('/agents');
+  await page.getByRole('link', { name: 'MCP sandbox' }).click();
+  await expect(page).toHaveURL('/mcp/about#sandbox');
+  await expect(
+    page.getByRole('heading', { name: 'Live MCP sandbox' }),
+  ).toBeInViewport();
+});
+
+test('agent skills keep drafts local and copy the exact preview', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-write', 'clipboard-read']);
+  const requests: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().endsWith('/api/remix')) {
+      requests.push(request.url());
+    }
+  });
+  await page.goto('/agents#skills');
+  const skills = page.getByRole('region', { name: 'My favorite agent skills' });
+  const example = skills.getByRole('textbox', { name: 'Try it on' });
+  await expect(example).toBeEditable();
+  await expect(example).toHaveValue('my checkout form');
+  await example.focus();
+  await page.keyboard.type('my signup dialog');
+  const preview = skills.getByText(/^Walk through/);
+  await expect(preview).toContainText(
+    'Walk through my signup dialog using only the keyboard.',
+  );
+  await page.keyboard.press('Tab');
+  const copy = skills.getByRole('button', { name: 'Copy prompt' });
+  await expect(copy).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(skills.getByRole('button', { name: 'Copied' })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    await preview.textContent(),
+  );
+  await expect(skills.getByRole('link', { name: /SKILL.md/ })).toHaveAttribute(
+    'href',
+    'https://github.com/glennreyes/glennreyes.com/blob/main/.agents/skills/web-design-guidelines/SKILL.md',
+  );
+
+  await skills.getByText('Turn a code change into a short post').press('Enter');
+  await expect(example).toBeHidden();
+  await skills
+    .getByRole('textbox', { name: 'Change' })
+    .fill('fixing a flicker');
+  await expect(skills.getByText(/^Draft a short/)).toContainText(
+    'fixing a flicker.',
+  );
+  await skills.getByText('Review a keyboard flow').press('Space');
+  await expect(example).toHaveValue('my signup dialog');
+  await example.clear();
+  await expect(copy).toBeVisible();
+  await expect(preview).toContainText('my checkout form');
+  await expect(page).toHaveURL('/agents#skills');
+  expect(requests).toEqual([]);
+});
+
 test('homepage keeps freediving visible under Sports', async ({ page }) => {
   await page.goto('/');
   const sports = page.getByRole('region', { name: 'Sports' });
@@ -243,6 +325,14 @@ test('intent switcher opens with ⌘K trigger and jumps between chapters', async
   const input = dialog.getByRole('searchbox', {
     name: 'Jump to chapter, post, or action',
   });
+  await input.fill('prompts');
+  await expect(
+    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
+  ).toBeVisible();
+  await input.fill('Agents');
+  await expect(
+    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
+  ).toHaveAttribute('aria-current', 'true');
   await input.fill('hyrox');
   await dialog.getByRole('button', { name: /HYROX 8-station ledger/ }).click();
   await expect(page).toHaveURL('/sport/hyrox');
