@@ -190,7 +190,7 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
             <button
               aria-pressed={active}
               className={cn(
-                'inline-flex min-h-11 items-center rounded-full border px-4 font-mono transition-colors',
+                'pressable inline-flex min-h-11 items-center rounded-full border px-4 font-mono',
                 active
                   ? 'bg-foreground text-background border-foreground'
                   : 'hover:bg-accent',
@@ -229,7 +229,7 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
             value={searchQuery}
           />
           <button
-            className="bg-foreground text-background inline-flex min-h-11 items-center rounded-xl px-5"
+            className="bg-foreground text-background pressable inline-flex min-h-11 items-center rounded-xl px-5"
             type="submit"
           >
             Run search
@@ -246,7 +246,7 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
               Raw JSON payload
             </span>
             <button
-              className="hover:bg-accent inline-flex min-h-11 items-center rounded-full px-3 transition-colors"
+              className="hover:bg-accent pressable inline-flex min-h-11 items-center rounded-full px-3"
               onClick={() => {
                 if (
                   typeof navigator !== 'undefined' &&

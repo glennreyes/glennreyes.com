@@ -196,7 +196,7 @@ export function RunningJournal({
         </div>
         <button
           aria-pressed={unit === 'mi'}
-          className="hover:bg-accent focus-visible:bg-accent inline-flex min-h-11 items-center rounded-full border px-4 tabular-nums transition-colors"
+          className="hover:bg-accent focus-visible:bg-accent pressable inline-flex min-h-11 items-center rounded-full border px-4 tabular-nums"
           onClick={() => {
             setUnit((current) => (current === 'km' ? 'mi' : 'km'));
           }}
@@ -304,7 +304,7 @@ export function RunningJournal({
             </div>
             {activeWeek !== undefined ? (
               <button
-                className="hover:bg-accent focus-visible:bg-accent inline-flex min-h-11 items-center rounded-full border px-4 transition-colors"
+                className="hover:bg-accent focus-visible:bg-accent pressable inline-flex min-h-11 items-center rounded-full border px-4"
                 onClick={() => {
                   setSelectedWeekId(null);
                 }}

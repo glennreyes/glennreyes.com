@@ -280,7 +280,7 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger
-        className="group hidden min-h-11 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+        className="group pressable hidden min-h-11 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
         title="Open command palette (⌘K)"
         type="button"
       >

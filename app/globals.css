@@ -604,6 +604,19 @@ header[data-scrolled='true'] .nav-glass ~ * {
     text-underline-offset: 0.25em;
   }
 }
+@utility pressable {
+  transition:
+    background-color 150ms ease-out,
+    border-color 150ms ease-out,
+    color 150ms ease-out,
+    scale 100ms ease-out;
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled) {
+      scale: 0.98;
+    }
+  }
+}
+
 /* Only the changing page and matched elements are captured. Keep the
    navigation, drawer and chapter background live throughout the swap. */
 :root {

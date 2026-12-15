@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils';
 import { Link } from '../link/link';
 
 const iconButtonVariants = cva(
-  'border rounded-full bg-white/25 dark:bg-black/25 text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 dark:focus-visible:text-neutral-300 dark:active:text-neutral-200 transition focus-visible:text-neutral-600 focus-visible:outline-none focus-visible:transition-none active:scale-95 active:text-neutral-700 disabled:opacity-75',
+  'border rounded-full bg-white/25 dark:bg-black/25 text-neutral-500 dark:text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300 dark:focus-visible:text-neutral-300 dark:active:text-neutral-200 transition focus-visible:text-neutral-600 focus-visible:outline-none focus-visible:transition-none motion-safe:active:scale-98 duration-100 active:text-neutral-700 disabled:opacity-75',
   {
     variants: {
       appearance: {

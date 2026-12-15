@@ -33,7 +33,7 @@ function SheetContent({ className, children, ...props }: SheetContentProps) {
       <DrawerBackdrop className="fixed inset-0 bg-black/25 dark:bg-black/35" />
       <DrawerContent
         initialFocus="[data-close-menu]"
-        className="text-foreground fixed inset-y-0 right-0 m-0 ml-auto flex h-dvh w-[min(24rem,92vw)] flex-col outline-none"
+        className="text-foreground fixed inset-y-0 right-0 m-0 ml-auto flex h-dvh w-[min(24rem,92vw)] flex-col outline-none motion-safe:transition-opacity motion-safe:duration-150 motion-safe:ease-out motion-safe:data-ending-style:opacity-0 motion-safe:data-starting-style:opacity-0"
         {...props}
       >
         <span
@@ -51,7 +51,7 @@ function SheetContent({ className, children, ...props }: SheetContentProps) {
         <DrawerClose
           aria-label="Close Menu"
           data-close-menu
-          className="hover:bg-accent absolute top-4 right-4 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="hover:bg-accent pressable absolute top-4 right-4 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
         >
           <XIcon aria-hidden="true" className="size-4" />
         </DrawerClose>
