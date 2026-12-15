@@ -17,28 +17,45 @@ test.describe('Page Smoke Tests', () => {
       await expect(main.getByRole('heading', { level: 1 })).toContainText(
         'Glenn Reyes',
       );
-      await expect(main).toContainText('workshop instructor based in Vienna');
+      await expect(main).toContainText(
+        'AI engineer and product builder based in Vienna',
+      );
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+        'content',
+        'About Glenn Reyes',
+      );
+      await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+        'content',
+        /about-speaking/,
+      );
+      await expect(main.getByRole('listitem')).toContainText([
+        'Zephyr Cloud',
+        'Ketryx',
+        'Adverity',
+      ]);
       await expect(
         main.getByRole('img', { name: 'Glenn Reyes speaking on stage' }),
       ).toBeVisible();
-      const sidebar = main.getByRole('complementary', {
-        name: 'Contact and social links',
+      const socials = main.getByRole('navigation', {
+        name: 'Social links',
       });
-      await expect(sidebar.getByRole('list').getByRole('link')).toHaveText([
+      await expect(socials.getByRole('link')).toHaveText([
         'GitHub',
         'X',
         'LinkedIn',
         'Instagram',
       ]);
       await expect(
-        sidebar.getByRole('link', { name: 'LinkedIn' }),
+        socials.getByRole('link', { name: 'LinkedIn' }),
       ).toHaveAttribute('href', 'https://www.linkedin.com/in/glnnreyes/');
       await expect(
-        sidebar.getByRole('link', { name: 'Instagram' }),
+        socials.getByRole('link', { name: 'Instagram' }),
       ).toHaveAttribute('href', 'https://www.instagram.com/glnnreyes/');
       await expect(
-        sidebar.getByRole('link', { name: 'glenn@glennreyes.com' }),
-      ).toBeVisible();
+        page
+          .getByRole('contentinfo')
+          .getByRole('link', { name: 'glenn@glennreyes.com' }),
+      ).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
       await expect(
         main.getByRole('link', { name: 'uses page' }),
       ).toHaveAttribute('href', '/uses');
@@ -48,6 +65,41 @@ test.describe('Page Smoke Tests', () => {
       await expect(
         main.getByRole('link', { name: 'freediving', exact: true }),
       ).toHaveAttribute('href', '/freediving');
+    });
+
+    test('about photos and project previews link to their stories on mobile', async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto('/about');
+      const main = page.getByRole('main');
+      for (const [name, href] of [
+        [/Freediving between/, '/freediving'],
+        [/running a half marathon/, '/sport/running'],
+        [/HYROX Barcelona/, '/sport/hyrox'],
+        [
+          /Agenda assistant/,
+          '/workshops/building-generative-ui-with-mcp-in-react',
+        ],
+        [/ConsentFile/, '/posts/coding-agent-consent-system'],
+        [/Guitar tuner/, '/posts/tuner'],
+      ] as const) {
+        const link = main.getByRole('link', { name });
+        await expect(link).toHaveAttribute('href', href);
+        const image = link.locator('img');
+        await image.scrollIntoViewIfNeeded();
+        await expect
+          .poll(() =>
+            image.evaluate(
+              (element) =>
+                element instanceof HTMLImageElement && element.naturalWidth > 0,
+            ),
+          )
+          .toBe(true);
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(375);
     });
 
     test('appearances page loads and displays content', async ({ page }) => {
