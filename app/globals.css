@@ -214,8 +214,8 @@ html[data-chapter='sport'] [data-color-scheme] {
   background: rgb(20 6 15 / 75%);
 }
 .wave3-qr:focus-visible {
-  outline: 2px solid #fbe9b7;
-  outline-offset: 3px;
+  background: #fbe9b7;
+  color: #14060f;
 }
 .wave3-shiny {
   background: linear-gradient(
@@ -602,6 +602,25 @@ header[data-scrolled='true'] .nav-glass ~ * {
     ) {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+
+  /* Keep the native outline in forced colors. On cards, underline just
+     the title so the description and metadata stay easy to read. */
+  :is(a[href], button):focus-visible {
+    @apply outline-hidden;
+  }
+  :is(a[href], button):focus-visible:not(:has(h2, h3, [data-shared])),
+  a:focus-visible :is(h2, h3, [data-shared]) {
+    @apply underline decoration-2 underline-offset-4;
+  }
+  /* Browsers can focus a scroll area itself, including code blocks. */
+  :is(pre, .overflow-auto, .overflow-x-auto, .overflow-y-auto):focus-visible {
+    @apply outline-hidden;
+    box-shadow: inset 0 -2px currentColor;
+  }
+  video[controls]:focus-visible {
+    @apply outline-hidden;
+    box-shadow: 0 2px currentColor;
   }
 }
 @utility pressable {

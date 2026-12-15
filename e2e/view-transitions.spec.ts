@@ -115,6 +115,53 @@ test('switches sections without moving the header, then follows a session title'
   await expect(root).toHaveAttribute('data-shared-group', /preview-talks-/);
 });
 
+test('moves keyboard focus from the header into the page without a lingering ring', async ({
+  page,
+}) => {
+  await page.goto('/projects');
+  const posts = page
+    .getByRole('navigation', { name: 'Main navigation' })
+    .getByRole('link', { name: 'Posts' });
+  await page.keyboard.press('Tab');
+  await posts.focus();
+  await expect(posts).toHaveCSS('text-decoration-line', 'underline');
+  await expect(posts).toHaveCSS('outline-style', 'none');
+  await expect(posts).toHaveCSS('box-shadow', 'none');
+
+  await posts.press('Enter');
+  await expect(page).toHaveURL('/posts');
+  const main = page.getByRole('main');
+  await expect(main).toBeFocused();
+  await expect(main).toHaveCSS('outline-style', 'none');
+  await expect(posts).toHaveAttribute('aria-current', 'page');
+  await expect(posts).toHaveCSS('text-decoration-line', 'none');
+
+  await page.goBack();
+  await expect(page).toHaveURL('/projects');
+  await expect(posts).not.toBeFocused();
+  await posts.click();
+  await expect(page).toHaveURL('/posts');
+  await page.keyboard.press('ArrowDown');
+  await expect(posts).not.toBeFocused();
+});
+
+test('moves focus past the mobile menu trigger when a link opens a page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/projects');
+  const trigger = page.getByRole('button', { name: 'Open Menu' });
+  await trigger.press('Enter');
+  await page
+    .getByRole('dialog')
+    .getByRole('link', { name: 'Posts' })
+    .press('Enter');
+  await expect(page).toHaveURL('/posts');
+  await expect(page.getByRole('dialog')).toBeHidden();
+  await expect(page.getByRole('main')).toBeFocused();
+  await expect(trigger).not.toBeFocused();
+});
+
 test('reduced motion skips the page and shared-element animations', async ({
   page,
 }) => {

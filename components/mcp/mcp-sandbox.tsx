@@ -220,7 +220,7 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
             query
           </label>
           <input
-            className="min-h-11 rounded-xl border bg-transparent px-4 outline-none"
+            className="focus-visible:bg-muted min-h-11 rounded-xl border bg-transparent px-4 outline-hidden"
             id="mcp-q"
             onChange={(event) => {
               setSearchQuery(event.target.value);

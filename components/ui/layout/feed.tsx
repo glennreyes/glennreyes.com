@@ -151,7 +151,7 @@ export function FeedItem({
         content
       )}
       {link !== undefined && link !== null && link !== '' ? (
-        <div className="absolute -inset-4 rounded-xl bg-neutral-50 opacity-0 transition-opacity duration-150 group-focus-within:opacity-100 group-hover:opacity-100 md:-inset-6 dark:bg-neutral-900/50" />
+        <div className="absolute -inset-4 rounded-xl bg-neutral-50 opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-has-focus-visible:opacity-100 md:-inset-6 dark:bg-neutral-900/50" />
       ) : null}
     </article>
   );

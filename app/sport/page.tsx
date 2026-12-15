@@ -33,7 +33,7 @@ export default function SportPage() {
       </header>
       <section
         aria-labelledby="freediving-heading"
-        className="hover:bg-accent/70 focus-within:bg-accent/70 relative grid overflow-hidden rounded-xl border transition-colors md:grid-cols-12"
+        className="hover:bg-accent/70 has-focus-visible:bg-accent/70 relative grid overflow-hidden rounded-xl border transition-colors md:grid-cols-12"
       >
         <div className="aspect-portrait bg-muted relative border-b md:col-span-4 md:border-r md:border-b-0">
           <SportPhoto
@@ -59,7 +59,7 @@ export default function SportPage() {
         </div>
       </section>
       <div className="grid gap-6 md:grid-cols-2">
-        <section className="hover:bg-accent/70 focus-within:bg-accent/70 relative flex flex-col overflow-hidden rounded-xl border transition-colors">
+        <section className="hover:bg-accent/70 has-focus-visible:bg-accent/70 relative flex flex-col overflow-hidden rounded-xl border transition-colors">
           <div className="bg-muted relative aspect-3/4 border-b">
             <SportPhoto
               alt="Glenn running at dawn during a half marathon"
@@ -80,7 +80,7 @@ export default function SportPage() {
             </p>
           </div>
         </section>
-        <section className="hover:bg-accent/70 focus-within:bg-accent/70 relative flex flex-col overflow-hidden rounded-xl border transition-colors">
+        <section className="hover:bg-accent/70 has-focus-visible:bg-accent/70 relative flex flex-col overflow-hidden rounded-xl border transition-colors">
           <div className="bg-muted relative aspect-3/4 border-b">
             <SportPhoto
               alt="Glenn pulling the sled rope during HYROX"

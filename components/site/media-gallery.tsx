@@ -73,7 +73,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
             <div className="grid gap-4">
               <DialogTrigger
                 aria-label={'Open ' + media.collection + ': ' + media.caption}
-                className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
+                className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl"
                 type="button"
               >
                 <Image
@@ -83,7 +83,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
                   sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
                   src={media.src}
                 />
-                <span className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-md bg-black text-white">
+                <span className="absolute right-5 bottom-5 grid size-11 place-items-center rounded-md bg-black text-white group-focus-visible:bg-white group-focus-visible:text-black">
                   {media.video !== undefined ? (
                     <Play aria-hidden="true" className="size-4" />
                   ) : (

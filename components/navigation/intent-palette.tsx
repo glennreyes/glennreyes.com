@@ -280,11 +280,11 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
   return (
     <Dialog onOpenChange={handleOpenChange} open={open}>
       <DialogTrigger
-        className="group pressable hidden min-h-11 items-center rounded-full px-1 focus-visible:outline-2 focus-visible:outline-offset-2 lg:inline-flex"
+        className="group pressable hidden min-h-11 items-center rounded-full px-1 lg:inline-flex"
         title="Open command palette (⌘K)"
         type="button"
       >
-        <kbd className="bg-foreground/5 ring-foreground/10 text-muted-foreground group-hover:bg-foreground/10 group-hover:text-foreground rounded-full px-2.5 py-0.5 font-sans text-xs tracking-wide ring-1 transition-colors ring-inset">
+        <kbd className="bg-foreground/5 text-muted-foreground group-hover:bg-foreground/10 group-hover:text-foreground group-focus-visible:bg-foreground group-focus-visible:text-background rounded-full px-2.5 py-0.5 font-sans text-xs tracking-wide transition-colors">
           ⌘K
         </kbd>
         <span className="sr-only"> Open command palette</span>
@@ -294,10 +294,10 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
         <DialogDescription className="sr-only">
           Jump to any chapter, search posts and projects, or run an action.
         </DialogDescription>
-        <div className="flex items-center gap-3 border-b px-5 py-3 pr-16">
+        <div className="has-focus-visible:border-foreground/60 flex items-center gap-3 border-b px-5 py-3 pr-16">
           <input
             aria-label="Jump to chapter, post, or action"
-            className="placeholder:text-muted-foreground min-h-11 w-full bg-transparent outline-none"
+            className="placeholder:text-muted-foreground min-h-11 w-full bg-transparent outline-hidden"
             onChange={(event) => {
               setQuery(event.target.value);
               setSelectedIndex(0);

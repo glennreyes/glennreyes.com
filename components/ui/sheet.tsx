@@ -51,7 +51,7 @@ function SheetContent({ className, children, ...props }: SheetContentProps) {
         <DrawerClose
           aria-label="Close Menu"
           data-close-menu
-          className="hover:bg-accent pressable absolute top-4 right-4 grid size-11 place-items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4"
+          className="hover:bg-accent pressable focus-visible:bg-foreground focus-visible:text-background absolute top-4 right-4 grid size-11 place-items-center rounded-full"
         >
           <XIcon aria-hidden="true" className="size-4" />
         </DrawerClose>
