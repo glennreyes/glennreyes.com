@@ -97,6 +97,33 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   await expect(menu).toBeFocused();
 });
 
+test('loads the Remix texture and the two personal story photos', async ({
+  page,
+}) => {
+  const lines = page.waitForResponse(/\/remix-lines[^/]*\.svg$/);
+  await page.goto('/?remix=freediving.about');
+  const panel = page.getByRole('region', { name: 'Remix my website' });
+  await expect(panel).toHaveCSS('mask-image', /remix-lines/, {
+    pseudo: 'before',
+  });
+  expect((await lines).ok()).toBe(true);
+
+  const stories = page.getByRole('region', { name: 'Remixed portfolio' });
+  for (const { href, filename } of [
+    { href: '/freediving', filename: /blue-canyon\.webp/ },
+    { href: '/about', filename: /cycling\.jpg/ },
+  ]) {
+    const photo = stories.locator(`a[href="${href}"]`).getByRole('img');
+    await photo.scrollIntoViewIfNeeded();
+    await expect(photo).toHaveAttribute('src', filename);
+    await photo.evaluate(async (element) => {
+      if (element instanceof HTMLImageElement) {
+        await element.decode();
+      }
+    });
+  }
+});
+
 test('loads the background grain on screen and omits it from print', async ({
   page,
 }) => {

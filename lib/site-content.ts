@@ -37,22 +37,6 @@ export const freedivingMedia = z.array(mediaSchema).parse([
     tags: ['napaling', 'film'],
   },
   {
-    id: 'sardines',
-    src: '/media/freediving/sardines.webp',
-    alt: 'A freediver surrounded by a swirling school of sardines',
-    caption: 'In good company.',
-    collection: 'Freediving',
-    tags: ['moalboal'],
-  },
-  {
-    id: 'surface',
-    src: '/media/freediving/surface.webp',
-    alt: 'Glenn at the waterline below a rocky coastline',
-    caption: 'Between two worlds.',
-    collection: 'Freediving',
-    tags: ['napaling'],
-  },
-  {
     id: 'shoal',
     src: '/media/freediving/shoal.webp',
     alt: 'A close view of a dense school of fish underwater',

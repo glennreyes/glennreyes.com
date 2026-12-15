@@ -10,12 +10,18 @@ import portrait from '@/assets/images/photo-speaking.jpg';
 import { Link } from '@/components/ui/link/link';
 import { availableSections } from '@/lib/remix';
 import { hyroxBarcelonaRace, projects } from '@/lib/site-content';
+import { cn } from '@/lib/utils';
 
 interface Story {
   category: string;
   title: string;
   description: string;
-  image: { src: string | StaticImageData; alt: string };
+  image: {
+    src: string | StaticImageData;
+    alt: string;
+    centered?: boolean;
+    quality?: number;
+  };
   href: string;
   action: string;
 }
@@ -101,8 +107,10 @@ const stories: Record<SectionId, Story> = {
     description:
       'I build software, teach developers how to work with AI and share what I learn along the way. I also play guitar and spend time underwater.',
     image: {
-      src: '/media/freediving/surface.webp',
-      alt: 'Glenn at the waterline in Napaling',
+      src: '/images/2019/cycling.jpg',
+      alt: 'A cyclist on a sunlit forest road in Vienna',
+      centered: true,
+      quality: 90,
     },
     href: '/about',
     action: 'More about me and how to get in touch',
@@ -111,13 +119,15 @@ const stories: Record<SectionId, Story> = {
     category: 'Freediving · Philippines',
     title: 'One breath, below the surface.',
     description:
-      'From a school of sardines in Moalboal to diving without fins in Napaling. A few moments away from the screen.',
+      'I earned my Molchanovs Wave 3 in September 2026. Here’s what it took in the pool and in open water.',
     image: {
-      src: '/media/freediving/sardines.webp',
-      alt: 'A freediver surrounded by a school of sardines',
+      src: '/media/freediving/blue-canyon.webp',
+      alt: 'A freediver silhouetted in blue water between two rock walls',
+      centered: true,
+      quality: 90,
     },
     href: '/freediving',
-    action: 'Explore the photos and films',
+    action: 'See my dives and personal bests',
   },
   running: {
     category: 'Running · Training journal',
@@ -155,8 +165,12 @@ function RemixStory({ story }: { story: Story }) {
       <div className="bg-muted relative aspect-video overflow-hidden md:group-first/story:aspect-auto md:group-first/story:min-h-64 md:group-first/story:self-stretch lg:group-first/story:min-h-72">
         <Image
           alt={story.image.alt}
-          className="object-cover object-[center_35%] motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/story:scale-105"
+          className={cn(
+            'object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover/story:scale-105',
+            story.image.centered !== true && 'object-[center_35%]',
+          )}
           fill
+          quality={story.image.quality}
           sizes="(min-width: 80rem) 38rem, (min-width: 48rem) 50vw, 94vw"
           src={story.image.src}
         />

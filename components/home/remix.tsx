@@ -278,7 +278,7 @@ export function Remix({ children, stories }: RemixProps) {
       <section
         ref={panel}
         aria-labelledby="remix-heading"
-        className="bg-muted/50 relative grid scroll-mt-24 gap-5 rounded-2xl border p-4 sm:p-6 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-8 lg:p-7"
+        className="remix-panel bg-muted/50 relative isolate grid scroll-mt-24 gap-5 rounded-2xl border-2 border-teal-800/20 p-4 sm:p-6 lg:grid-cols-[1fr_2fr] lg:items-center lg:gap-8 lg:p-7 dark:border-teal-200/16"
       >
         <div className="grid gap-2">
           <h2

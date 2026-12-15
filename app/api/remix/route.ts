@@ -111,7 +111,7 @@ export async function POST(request: Request) {
         mcp = live MCP server sandbox
         writing = Generative UI posts, From Screens to Intent
         about = background, bio, contact, Vienna
-        freediving = underwater photography, film, Philippines
+        freediving = open water dives, personal bests, Molchanovs Wave 3, Philippines
         running = marathon and journal
         hyrox = race and fitness splits
         Available IDs: ${availableSections.join(', ')}.

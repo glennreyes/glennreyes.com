@@ -434,6 +434,35 @@ html[data-chapter='sport'] [data-color-scheme] {
   --tw-prose-counters: var(--muted-foreground);
   --tw-prose-captions: var(--muted-foreground);
 }
+@media screen and (forced-colors: none) {
+  .remix-panel {
+    --ink: light-dark(var(--color-teal-700), var(--color-teal-300));
+    background-image: radial-gradient(
+      ellipse at 30% 125%,
+      color-mix(in srgb, var(--ink) 4%, transparent),
+      transparent 60%
+    );
+  }
+  .remix-panel::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.1;
+    background: linear-gradient(
+      105deg,
+      var(--ink),
+      transparent 16%,
+      var(--ink) 38%,
+      transparent 65%,
+      var(--ink)
+    );
+    mask: url('../assets/images/remix-lines.svg') center / max(100%, 48rem)
+      12rem repeat-y;
+  }
+}
 header[data-scrolled='true'] {
   --muted-foreground: light-dark(#171717, #b8b8b8);
 }
