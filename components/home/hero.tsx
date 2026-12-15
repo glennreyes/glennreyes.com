@@ -1,6 +1,5 @@
-import Image from 'next/image';
-
 import photo from '@/assets/images/photo.jpg';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { name } from '@/lib/constants';
 
 export function Hero() {
@@ -19,10 +18,9 @@ export function Hero() {
         </div>
       </div>
       <figure className="grid place-items-center pb-7 md:p-10 lg:p-12">
-        <Image
+        <ProgressiveImage
           alt="Portrait of Glenn smiling"
           className="size-56 rounded-full object-cover lg:size-64"
-          placeholder="blur"
           preload
           quality={75}
           sizes="(min-width: 1024px) 256px, 224px"

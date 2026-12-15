@@ -1,7 +1,14 @@
 import type { NextConfig } from 'next';
 
+import { readdir } from 'node:fs/promises';
+import { sep } from 'node:path';
+
 import { withContentCollections } from '@content-collections/next';
 import bundleAnalyzer from '@next/bundle-analyzer';
+import {
+  PHASE_DEVELOPMENT_SERVER,
+  PHASE_PRODUCTION_BUILD,
+} from 'next/constants';
 
 const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
@@ -129,4 +136,41 @@ const nextConfig: NextConfig = {
     ]),
 };
 
-export default withContentCollections(withBundleAnalyzer(nextConfig));
+// Public paths in posts and portfolio entries don't carry the blur data
+// Next generates for static imports. Build it once, outside the request path.
+async function imagePreviews() {
+  const { default: sharp } = await import('sharp');
+  const files = (await readdir('public', { recursive: true }))
+    .filter((file) => /\.(?:jpe?g|png|webp|avif)$/i.test(file))
+    .map((file) => ({
+      file: 'public/' + file,
+      src: '/' + file.replaceAll(sep, '/'),
+    }));
+  files.push({ file: 'app/opengraph-image.png', src: '/opengraph-image.png' });
+  const entries = await Promise.all(
+    files.map(async ({ file, src }) => {
+      const preview = await sharp(file)
+        .autoOrient()
+        .resize(8, 8, { fit: 'inside', withoutEnlargement: true })
+        .webp({ quality: 40 })
+        .toBuffer();
+      return [src, 'data:image/webp;base64,' + preview.toString('base64')];
+    }),
+  );
+  return JSON.stringify(Object.fromEntries(entries));
+}
+
+let previews: Promise<string> | undefined;
+
+export default async function siteConfig(phase: string) {
+  const config = { ...nextConfig };
+  if (phase === PHASE_PRODUCTION_BUILD || phase === PHASE_DEVELOPMENT_SERVER) {
+    previews ??= imagePreviews();
+    config.compiler = {
+      defineServer: {
+        'process.env.SITE_IMAGE_PREVIEWS': await previews,
+      },
+    };
+  }
+  return withContentCollections(withBundleAnalyzer(config));
+}

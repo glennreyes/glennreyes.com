@@ -1,7 +1,6 @@
 'use client';
 
 import { Play, Plus } from 'lucide-react';
-import Image from 'next/image';
 import { useState } from 'react';
 
 import {
@@ -11,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import type { MediaTag, SiteMedia } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
 
@@ -76,7 +76,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
                 className="group aspect-portrait bg-muted relative overflow-hidden rounded-xl"
                 type="button"
               >
-                <Image
+                <ProgressiveImage
                   alt={media.alt}
                   className="object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
                   fill
@@ -113,7 +113,7 @@ export function MediaGallery({ items }: MediaGalleryProps) {
                 </video>
               ) : (
                 <div className="aspect-portrait bg-muted max-h-gallery relative w-full overflow-hidden rounded-md">
-                  <Image
+                  <ProgressiveImage
                     alt={media.alt}
                     className="object-contain"
                     fill

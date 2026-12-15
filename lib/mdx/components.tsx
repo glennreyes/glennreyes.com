@@ -2,12 +2,12 @@ import type { MDXComponents } from 'mdx/types';
 import type { AnchorHTMLAttributes, ComponentPropsWithoutRef } from 'react';
 
 import { FileText, Link2 } from 'lucide-react';
-import NextImage from 'next/image';
 
 import { CopyToClipboard } from '@/components/ui/elements/copy-to-clipboard';
 import { Video } from '@/components/ui/elements/video';
 import { InlineLink } from '@/components/ui/link/inline-link';
 import { Link } from '@/components/ui/link/link';
+import { SiteImage } from '@/components/ui/site-image';
 import { H1 } from '@/components/ui/typography/h1';
 import { H2 } from '@/components/ui/typography/h2';
 import { H3 } from '@/components/ui/typography/h3';
@@ -71,7 +71,7 @@ function MDXImage({
     const unoptimized = lowerSrc.endsWith('.svg') || lowerSrc.endsWith('.gif');
 
     return (
-      <NextImage
+      <SiteImage
         alt={alt ?? ''}
         className={cn('h-auto w-full rounded-xl', className)}
         height={numericHeight}
@@ -79,6 +79,7 @@ function MDXImage({
         quality={75}
         sizes="(max-width: 768px) 100vw, 768px"
         src={src}
+        style={{ aspectRatio: numericWidth + ' / ' + numericHeight }}
         unoptimized={unoptimized}
         width={numericWidth}
       />

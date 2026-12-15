@@ -1,5 +1,6 @@
-import Image from 'next/image';
 import { ViewTransition } from 'react';
+
+import { SiteImage } from '@/components/ui/site-image';
 
 interface SportPhotoProps {
   alt: string;
@@ -14,7 +15,7 @@ export function SportPhoto({ src, alt, ...props }: SportPhotoProps) {
 
   return (
     <ViewTransition default="none" name={name} share="photo">
-      <Image alt={alt} data-shared={src} fill src={src} {...props} />
+      <SiteImage alt={alt} data-shared={src} fill src={src} {...props} />
     </ViewTransition>
   );
 }

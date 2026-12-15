@@ -1,8 +1,8 @@
 import { ArrowUpRight } from 'lucide-react';
-import Image from 'next/image';
 
 import speaking from '@/assets/images/speaking.jpg';
 import { Link } from '@/components/ui/link/link';
+import { SiteImage } from '@/components/ui/site-image';
 import type { ChapterId } from '@/lib/site-content';
 import { chapterDoorways } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
@@ -32,24 +32,16 @@ export function ChapterDoorways({ current }: ChapterDoorwaysProps) {
               href={href}
             >
               <div className="bg-muted relative h-24 w-22 shrink-0 overflow-hidden rounded-md">
-                {image !== undefined ? (
-                  <Image
-                    alt={alt}
-                    className="object-cover"
-                    fill
-                    sizes="88px"
-                    src={image}
-                  />
-                ) : (
-                  <Image
-                    alt={alt}
-                    className="object-cover grayscale"
-                    fill
-                    placeholder="blur"
-                    sizes="88px"
-                    src={speaking}
-                  />
-                )}
+                <SiteImage
+                  alt={alt}
+                  className={cn(
+                    'object-cover',
+                    image === undefined && 'grayscale',
+                  )}
+                  fill
+                  sizes="88px"
+                  src={image ?? speaking}
+                />
               </div>
               <div className="grid min-w-0 flex-1 gap-1">
                 <h3 className="font-medium">{title}</h3>

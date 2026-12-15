@@ -1,3 +1,5 @@
+import { setTimeout as delay } from 'node:timers/promises';
+
 import { expect, test } from '@playwright/test';
 
 test('the whole header becomes a centered glass pill after scrolling', async ({
@@ -96,6 +98,46 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   await expect(page.getByRole('dialog')).toBeHidden();
   await expect(menu).toBeFocused();
 });
+
+for (const motion of ['no-preference', 'reduce'] as const) {
+  test(`replaces the inline photo preview in place with motion set to ${motion}`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: motion });
+    const { promise, resolve } = Promise.withResolvers<void>();
+    await page.route(
+      (url) =>
+        url.searchParams.get('url') === '/media/freediving/blue-canyon.webp',
+      async (route) => {
+        await promise;
+        // Model a slow network response after the page is interactive.
+        await delay(150);
+        await route.continue();
+      },
+    );
+    await page.goto('/sport', { waitUntil: 'domcontentloaded' });
+    const photo = page
+      .getByRole('img', { name: /freediver silhouetted/ })
+      .first();
+    await expect(page.locator('html')).toHaveAttribute('data-chapter', 'sport');
+    await expect(photo).toHaveCSS('background-image', /data:image/);
+    const frame = await photo.boundingBox();
+    resolve();
+    const animated = await photo.evaluate(async (element) => {
+      if (!(element instanceof HTMLImageElement)) {
+        throw new Error('Expected the Sports cover photo');
+      }
+      await element.decode();
+      return element
+        .getAnimations()
+        .some((animation) => animation.id === 'image-reveal');
+    });
+    expect(animated).toBe(motion === 'no-preference');
+    await expect(photo).toHaveCSS('background-image', 'none');
+    await expect(photo).toHaveCSS('filter', 'none');
+    expect(await photo.boundingBox()).toEqual(frame);
+  });
+}
 
 test('loads the background grain on screen and omits it from print', async ({
   page,

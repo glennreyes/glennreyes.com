@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 
 import { ArrowUpRight, Mail } from 'lucide-react';
-import Image from 'next/image';
 import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
@@ -9,6 +8,7 @@ import { Divider } from '@/components/ui/elements/divider';
 import { Card } from '@/components/ui/layout/card';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
+import { ProgressiveImage } from '@/components/ui/progressive-image';
 import { H2 } from '@/components/ui/typography/h2';
 import {
   email,
@@ -45,10 +45,9 @@ export default async function AboutPage() {
       <Page.Header lead={page.frontmatter.lead}>
         {page.frontmatter.heading ?? 'About Glenn Reyes'}
       </Page.Header>
-      <Image
+      <ProgressiveImage
         alt="Glenn Reyes speaking on stage"
         className="h-64 w-full rounded-xl object-cover object-[center_30%] sm:h-96"
-        placeholder="blur"
         preload
         sizes="(min-width: 80rem) 74rem, 92vw"
         src={aboutSpeaking}
