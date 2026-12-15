@@ -55,6 +55,26 @@ test('HYROX portrait keeps its proportions and even card padding', async ({
   }
 });
 
+test('sports cards link their photos, copy and padding to each chapter', async ({
+  page,
+}) => {
+  for (const [name, path] of [
+    ['Explore Freediving', '/freediving'],
+    ['Running', '/sport/running'],
+    ['HYROX', '/sport/hyrox'],
+  ] as const) {
+    await page.goto('/sport');
+    const card = page
+      .getByRole('main')
+      .getByRole('link', { name, exact: true });
+    await expect(card).toHaveAttribute('href', path);
+    await expect(card.getByRole('img')).toBeVisible();
+    await expect(card.locator('p')).toBeVisible();
+    await card.click({ position: { x: 12, y: 12 } });
+    await expect(page).toHaveURL(path);
+  }
+});
+
 test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
@@ -83,7 +103,9 @@ test('published personal chapters render full interactive sections', async ({
   }
   expect(freedivingBox.y).toBeLessThan(runningBox.y);
   expect(Math.abs(runningBox.y - hyroxBox.y)).toBeLessThan(2);
-  await sportsMain.getByRole('link', { name: 'Explore Freediving' }).click();
+  await sportsMain
+    .getByRole('link', { name: 'Explore Freediving' })
+    .press('Enter');
   await expect(page).toHaveURL('/freediving');
   await expect(page.locator('html')).toHaveAttribute(
     'data-chapter',
