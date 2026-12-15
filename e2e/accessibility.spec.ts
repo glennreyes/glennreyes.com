@@ -133,7 +133,29 @@ test.describe('Accessibility', () => {
     await page.keyboard.press('Enter');
 
     const main = page.getByRole('main');
+    const heading = main.getByRole('heading', { level: 1 });
 
     await expect(main).toBeFocused();
+    await expect(main).toHaveCSS('outline-style', 'none');
+    await expect(heading).toHaveCSS('outline-style', 'solid');
+
+    await page.keyboard.press('Tab');
+    await expect(main.getByRole('link').first()).toBeFocused();
+    await expect(heading).toHaveCSS('outline-style', 'none');
+  });
+
+  test('keyboard scrolling after a background click leaves the page unframed', async ({
+    page,
+  }) => {
+    await page.goto('/speaking');
+    const main = page.getByRole('main');
+    await main.click({ position: { x: 8, y: 8 } });
+    await page.keyboard.press('ArrowDown');
+    await expect(main).toBeFocused();
+    await expect(main).toHaveCSS('outline-style', 'none');
+    await expect(main.getByRole('heading', { level: 1 })).toHaveCSS(
+      'outline-style',
+      'none',
+    );
   });
 });
