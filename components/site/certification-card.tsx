@@ -136,7 +136,7 @@ export function CertificationCard() {
       <div className="relative w-full max-w-xl">
         <div
           aria-hidden="true"
-          className="wave3-aura pointer-events-none absolute -inset-3 rounded-3xl blur-2xl sm:-inset-6"
+          className="wave3-aura pointer-events-none absolute -inset-3 rounded-3xl blur-2xl md:-inset-6"
         />
         <div className="wave3-frame relative">
           <div

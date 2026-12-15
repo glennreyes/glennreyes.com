@@ -129,9 +129,9 @@ function EventAppearancesCard({
       <article>
         <Card.Body title={session?.type}>
           <div className="grid gap-6">
-            <div className="grid gap-8 gap-y-16 md:grid-cols-3">
+            <div className="grid gap-8 lg:grid-cols-3">
               {session === undefined ? null : (
-                <div className="grid gap-12 md:col-span-2">
+                <div className="grid gap-12 lg:col-span-2">
                   <div className="grid gap-8">
                     <H2>{session.title}</H2>
                     <Paragraph>{session.summary}</Paragraph>
@@ -139,8 +139,8 @@ function EventAppearancesCard({
                   <ActionLink href={session.path}>View Details</ActionLink>
                 </div>
               )}
-              <div className="grid gap-4 md:col-span-1">
-                <dl className="grid content-start gap-4">
+              <div className="grid gap-4">
+                <dl className="grid content-start gap-4 sm:max-lg:grid-cols-2">
                   <Detail icon={Calendar} label="Date & Time">
                     <DateDisplay
                       dateTime={formatISO(date)}

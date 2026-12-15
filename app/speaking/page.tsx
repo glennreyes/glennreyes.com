@@ -53,7 +53,7 @@ function PreviewEntry({
           <DateDisplay value={date} />
         </span>
       ) : null}
-      <span className="font-medium" id={titleId}>
+      <span className="font-medium text-balance" id={titleId}>
         {title}
       </span>
       {description !== undefined && description !== '' ? (
@@ -101,7 +101,7 @@ function CollectionPreview({
   return (
     <section
       aria-labelledby={headingId}
-      className="bg-accent/25 grid min-w-0 gap-2 rounded-3xl border p-2"
+      className="bg-accent/25 @container grid min-w-0 content-start gap-2 rounded-3xl border p-2 sm:max-lg:last:col-span-full"
     >
       <Link
         className="hover:bg-accent focus-visible:bg-accent grid content-start gap-2 rounded-2xl p-4 transition-colors lg:p-5"
@@ -114,7 +114,9 @@ function CollectionPreview({
             className="text-muted-foreground size-4 shrink-0"
           />
         </h2>
-        <p className="text-muted-foreground md:min-h-[2lh]">{description}</p>
+        <p className="text-muted-foreground text-balance sm:@max-lg:min-h-[2lh]">
+          {description}
+        </p>
       </Link>
       {visibleGroups.length > 0 ? (
         <div className="border-border grid gap-2 border-t pt-2">
@@ -125,7 +127,7 @@ function CollectionPreview({
                   {group.title}
                 </h3>
               ) : null}
-              <ol className="grid gap-2">
+              <ol className="grid gap-2 sm:@lg:grid-cols-2">
                 {group.items.map((item) => (
                   <li key={item.href}>
                     <PreviewEntry {...item} />
@@ -204,7 +206,7 @@ export default async function SpeakingPage() {
       <Page.Header lead="Sharing what I learn, on stage and in the room.">
         Speaking & teaching.
       </Page.Header>
-      <div className="grid items-start gap-6 md:grid-cols-3">
+      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
         <CollectionPreview
           description="Ideas shared on stage, ready to watch."
           groups={[{ items: previewSessions(talks, '/talks') }]}

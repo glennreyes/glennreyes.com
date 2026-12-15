@@ -108,9 +108,9 @@ export default async function AboutPage() {
           </h2>
           <p className="text-muted-foreground">Across Tech and Sports</p>
         </div>
-        <ul className="grid gap-3 md:grid-cols-3">
+        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {nowSnapshot.map(({ chapter, detail, href, title }) => (
-            <li key={chapter}>
+            <li className="sm:max-lg:odd:last:col-span-full" key={chapter}>
               <Link
                 className="hover:bg-accent/70 focus-visible:bg-accent/70 grid h-full gap-2 rounded-xl border p-6 transition-colors"
                 href={href}
