@@ -541,7 +541,7 @@ header[data-scrolled='true'] .nav-glass ~ * {
       inset: 0;
       z-index: -1;
       pointer-events: none;
-      background-color: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 5%));
+      background-color: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 12%));
       mask-image: url('../assets/images/grain.png');
       @media (min-resolution: 2dppx) {
         mask-size: 160px;
