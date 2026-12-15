@@ -5,7 +5,6 @@ import { notFound } from 'next/navigation';
 
 import aboutSpeaking from '@/assets/images/about-speaking.jpg';
 import workshopAgenda from '@/assets/images/generative-ui-workshop.webp';
-import { Container } from '@/components/ui/layout/container';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import { ProgressiveImage } from '@/components/ui/progressive-image';
@@ -89,14 +88,14 @@ function AboutPhotos() {
     <div>
       <ProgressiveImage
         alt={speakingPhotoAlt}
-        className="h-auto w-full"
+        className="h-auto w-full rounded-xl"
         preload
-        sizes="100vw"
+        sizes="(min-width: 80rem) 74rem, (min-width: 48rem) calc(100vw - 6rem), calc(100vw - 2.5rem)"
         src={aboutSpeaking}
       />
       <ul
         aria-label="Outside of tech"
-        className="relative container -mt-4 flex sm:-mt-10 lg:-mt-14"
+        className="relative -mt-4 ml-4 flex sm:-mt-10 sm:ml-7 lg:-mt-14"
       >
         {photos.map(({ href, src, alt }) => (
           <li
@@ -104,7 +103,7 @@ function AboutPhotos() {
             className="relative w-12 first:-rotate-6 last:rotate-6 even:z-10 even:-mx-1 even:translate-y-1 focus-within:z-20 hover:z-20 sm:w-16 sm:even:-mx-2"
           >
             <Link
-              className="bg-background block rounded-lg p-0.5 shadow-md ring-1 ring-black/5 transition-transform motion-safe:hover:-translate-y-1 motion-safe:hover:scale-110 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:scale-110 dark:ring-white/20"
+              className="bg-background block rounded-lg p-0.5 shadow-md ring-1 ring-black/5 transition-transform focus-visible:ring-2 focus-visible:ring-teal-600 motion-safe:hover:-translate-y-1 motion-safe:hover:scale-110 motion-safe:focus-visible:-translate-y-1 motion-safe:focus-visible:scale-110 dark:ring-white/20 dark:focus-visible:ring-teal-400"
               href={href}
             >
               <span className="bg-muted aspect-portrait relative block overflow-hidden rounded-md">
@@ -175,16 +174,14 @@ export default async function AboutPage() {
   }
 
   return (
-    <div className="space-y-12">
+    <Page>
       <div className="space-y-7">
-        <Container>
-          <Page.Header lead={page.frontmatter.lead}>
-            {page.frontmatter.heading ?? 'About Glenn Reyes'}
-          </Page.Header>
-        </Container>
+        <Page.Header lead={page.frontmatter.lead}>
+          {page.frontmatter.heading ?? 'About Glenn Reyes'}
+        </Page.Header>
         <AboutPhotos />
       </div>
-      <Container className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-x-16">
+      <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr] lg:gap-x-16">
         <div className="text-pretty marker:text-teal-700 dark:marker:text-teal-400">
           <Page.Body>{page.content}</Page.Body>
         </div>
@@ -211,7 +208,7 @@ export default async function AboutPage() {
             ))}
           </ul>
         </nav>
-      </Container>
-    </div>
+      </div>
+    </Page>
   );
 }

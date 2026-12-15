@@ -3,18 +3,21 @@ import type { Locator } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-async function expectFullWidthStagePhoto(main: Locator) {
+async function expectContentWidthStagePhoto(main: Locator) {
   const stage = main.getByRole('img', {
     name: 'Glenn Reyes speaking on stage',
   });
   await expect(stage).toBeVisible();
-  const frame = await main.boundingBox();
+  const projects = await main
+    .getByRole('region', { name: 'A few things I’ve built' })
+    .boundingBox();
   const photo = await stage.boundingBox();
-  if (frame === null || photo === null) {
-    throw new Error('The main content or stage photo is missing');
+  if (projects === null || photo === null) {
+    throw new Error('The project previews or stage photo are missing');
   }
-  expect(photo.x).toBeCloseTo(frame.x, 0);
-  expect(photo.width).toBeCloseTo(frame.width, 0);
+  expect(photo.x).toBeGreaterThan(0);
+  expect(photo.x).toBeCloseTo(projects.x, 0);
+  expect(photo.width).toBeCloseTo(projects.width, 0);
   const ratio = await stage.evaluate(async (image) => {
     if (!(image instanceof HTMLImageElement)) {
       throw new Error('Expected the stage photo to be an image');
@@ -60,7 +63,7 @@ test.describe('Page Smoke Tests', () => {
       await expect(
         main.getByRole('link', { name: 'how a swipe feels' }),
       ).toHaveAttribute('href', '/posts/building-aguila-tattoo');
-      await expectFullWidthStagePhoto(main);
+      await expectContentWidthStagePhoto(main);
       const socials = main.getByRole('navigation', {
         name: 'Social links',
       });
@@ -98,7 +101,7 @@ test.describe('Page Smoke Tests', () => {
       await page.setViewportSize({ width: 375, height: 812 });
       await page.goto('/about');
       const main = page.getByRole('main');
-      await expectFullWidthStagePhoto(main);
+      await expectContentWidthStagePhoto(main);
       const projects = main.getByRole('region', {
         name: 'A few things I’ve built',
       });
