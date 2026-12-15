@@ -65,7 +65,7 @@ export default function SportPage() {
               className="object-cover object-center"
               fill
               sizes="(max-width: 767px) 100vw, 38rem"
-              src="/media/sport/running.webp"
+              src="/media/sport/running-bohol.webp"
             />
           </div>
           <div className="grid gap-3 p-6">

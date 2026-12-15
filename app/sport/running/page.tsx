@@ -47,7 +47,7 @@ export default function RunningPage() {
         image={{
           alt: 'Glenn running at dawn during the Bohol International Marathon 2026 half marathon',
           aspectRatio: '2/3',
-          src: '/media/sport/running.webp',
+          src: '/media/sport/running-bohol.webp',
         }}
         link={{ href: bim2026Race.stravaUrl, label: 'View run on Strava' }}
         priority
