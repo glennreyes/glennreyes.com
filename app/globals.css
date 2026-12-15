@@ -533,6 +533,21 @@ header[data-scrolled='true'] .nav-glass ~ * {
   body {
     @apply bg-background text-foreground font-sans antialiased transition-colors duration-300;
   }
+  @media screen and (forced-colors: none) {
+    /* A sparse mask keeps the gaps between grains pure black or white. */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-color: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 5%));
+      mask-image: url('../assets/images/grain.png');
+      @media (min-resolution: 2dppx) {
+        mask-size: 160px;
+      }
+    }
+  }
   * {
     @apply border-border box-border;
   }

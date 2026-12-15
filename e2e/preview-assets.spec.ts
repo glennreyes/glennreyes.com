@@ -97,6 +97,19 @@ test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   await expect(menu).toBeFocused();
 });
 
+test('loads the background grain on screen and omits it from print', async ({
+  page,
+}) => {
+  const tile = page.waitForResponse(/\/grain[^/]*\.png$/);
+  await page.goto('/');
+  expect((await tile).ok()).toBe(true);
+  const body = page.locator('body');
+  await expect(body).toHaveCSS('mask-image', /grain/, { pseudo: 'before' });
+  await expect(body).toHaveCSS('pointer-events', 'none', { pseudo: 'before' });
+  await page.emulateMedia({ media: 'print' });
+  await expect(body).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
+});
+
 test('restores theme choices and follows the system setting', async ({
   page,
 }) => {
