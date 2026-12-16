@@ -17,7 +17,6 @@ interface Card {
   home?: boolean;
 }
 
-const background = '#000';
 const portrait = join(process.cwd(), 'assets/images/photo.jpg');
 const homePortraitSize = 192;
 
@@ -28,17 +27,16 @@ async function picture(
   position?: Card['position'],
 ) {
   const source = sharp(await readFile(file));
-  const artwork = file.endsWith('.svg');
-  if (artwork) {
-    source.trim();
+  if (file.endsWith('.svg')) {
+    const artwork = await source
+      .trim()
+      .resize(width, height, { fit: 'contain', background: 'transparent' })
+      .png()
+      .toBuffer();
+    return `data:image/png;base64,${artwork.toString('base64')}`;
   }
   const data = await source
-    .resize(width, height, {
-      position,
-      fit: artwork ? 'contain' : 'cover',
-      background,
-    })
-    .flatten({ background })
+    .resize(width, height, { position })
     .jpeg({ quality: 92 })
     .toBuffer();
   return `data:image/jpeg;base64,${data.toString('base64')}`;
@@ -70,6 +68,7 @@ async function loadAssets(
       'base64',
     ),
     picture(portrait, portraitSize, portraitSize),
+    readFile(join(process.cwd(), 'assets/images/grain.png'), 'base64'),
     photo === undefined ? undefined : picture(photo, 420, 486, position),
     photo === undefined && !home
       ? readFile(join(process.cwd(), 'assets/images/remix-lines.svg'), 'base64')
@@ -84,7 +83,7 @@ async function renderImage({
   position,
   home = false,
 }: Card) {
-  const [regular, medium, avatar, image, waves] = await loadAssets(
+  const [regular, medium, avatar, grain, image, waves] = await loadAssets(
     home,
     photo,
     position,
@@ -100,13 +99,26 @@ async function renderImage({
         width: '100%',
         height: '100%',
         padding: 72,
-        background,
+        backgroundColor: '#000',
+        backgroundImage:
+          'radial-gradient(ellipse 83% 135% at 88% 0%, #103a3a, #09121b 46%, #000 94%)',
         color: '#fff',
         fontFamily: 'Geist',
         fontSize: 36,
         letterSpacing: '-0.025em',
       }}
     >
+      <div
+        style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          backgroundImage: `url(data:image/png;base64,${grain})`,
+          opacity: 0.12,
+        }}
+      />
       {waves !== undefined && (
         <div
           style={{
@@ -116,7 +128,8 @@ async function renderImage({
             width: 900,
             height: 300,
             opacity: 0.4,
-            backgroundImage: `linear-gradient(155deg, ${background} 53%, #14b8a6)`,
+            backgroundImage:
+              'linear-gradient(155deg, transparent 53%, #14b8a6)',
             maskImage: `url(data:image/svg+xml;base64,${waves})`,
           }}
         />
