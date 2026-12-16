@@ -1,3 +1,5 @@
+import type { Metadata, ResolvingMetadata } from 'next';
+
 import { Hero } from '@/components/home/hero';
 import { Remix } from '@/components/home/remix';
 import { getRemixStories } from '@/components/home/remix-stories';
@@ -5,7 +7,17 @@ import { SectionLink } from '@/components/site/section-link';
 import { SiteCards } from '@/components/site/site-cards';
 import { SportPhoto } from '@/components/site/sport-photo';
 import { Page } from '@/components/ui/layout/page';
+import { origin } from '@/lib/constants';
 import { projects } from '@/lib/site-content';
+
+export async function generateMetadata(
+  _props: PageProps<'/'>,
+  parent: ResolvingMetadata,
+): Promise<Metadata> {
+  // On Vercel the relative URL for the homepage can resolve to /index.
+  const { openGraph } = await parent;
+  return { openGraph: { ...openGraph, url: origin } };
+}
 
 const sections = [
   {

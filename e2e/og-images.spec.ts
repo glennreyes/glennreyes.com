@@ -49,6 +49,11 @@ for (const [path, title] of pages) {
   test(`shares the page image for ${path}`, async ({ page, request }) => {
     await page.goto(path, { waitUntil: 'domcontentloaded' });
 
+    const shareUrl = await page
+      .locator('meta[property="og:url"]')
+      .getAttribute('content');
+    expect(new URL(shareUrl ?? '').pathname).toBe(path);
+
     const image = await page
       .locator('meta[property="og:image"]')
       .getAttribute('content');
