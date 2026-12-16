@@ -17,7 +17,9 @@ interface Card {
   home?: boolean;
 }
 
+const background = '#000';
 const portrait = join(process.cwd(), 'assets/images/photo.jpg');
+const homePortraitSize = 192;
 
 async function picture(
   file: string,
@@ -34,9 +36,9 @@ async function picture(
     .resize(width, height, {
       position,
       fit: artwork ? 'contain' : 'cover',
-      background: 'white',
+      background,
     })
-    .flatten({ background: 'white' })
+    .flatten({ background })
     .jpeg({ quality: 92 })
     .toBuffer();
   return `data:image/jpeg;base64,${data.toString('base64')}`;
@@ -48,6 +50,8 @@ async function loadAssets(
   position?: Card['position'],
 ) {
   'use cache';
+
+  const portraitSize = home ? homePortraitSize : 72;
 
   // Keep the font bytes intact across the cache's serialization boundary.
   return Promise.all([
@@ -65,7 +69,7 @@ async function loadAssets(
       ),
       'base64',
     ),
-    picture(portrait, home ? 368 : 72, home ? 368 : 72),
+    picture(portrait, portraitSize, portraitSize),
     photo === undefined ? undefined : picture(photo, 420, 486, position),
     photo === undefined && !home
       ? readFile(join(process.cwd(), 'assets/images/remix-lines.svg'), 'base64')
@@ -92,12 +96,12 @@ async function renderImage({
       style={{
         display: 'flex',
         alignItems: 'center',
-        justifyContent: 'space-between',
+        justifyContent: home ? 'center' : 'space-between',
         width: '100%',
         height: '100%',
         padding: 72,
-        background: '#fff',
-        color: '#0a0a0a',
+        background,
+        color: '#fff',
         fontFamily: 'Geist',
         fontSize: 36,
         letterSpacing: '-0.025em',
@@ -112,9 +116,18 @@ async function renderImage({
             width: 900,
             height: 300,
             opacity: 0.4,
-            backgroundImage: 'linear-gradient(155deg, #ffffff 53%, #0d9488)',
+            backgroundImage: `linear-gradient(155deg, ${background} 53%, #14b8a6)`,
             maskImage: `url(data:image/svg+xml;base64,${waves})`,
           }}
+        />
+      )}
+      {home && (
+        <img
+          src={avatar}
+          alt=""
+          width={homePortraitSize}
+          height={homePortraitSize}
+          style={{ borderRadius: '50%', marginRight: 48 }}
         />
       )}
       <div
@@ -122,13 +135,19 @@ async function renderImage({
           display: 'flex',
           flexDirection: 'column',
           justifyContent: home ? 'center' : 'space-between',
-          width: home || image !== undefined ? 608 : '100%',
+          width: home ? 'auto' : image === undefined ? '100%' : 608,
           height: '100%',
           padding: '12px 0',
         }}
       >
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          <div style={{ color: '#0f766e' }}>{home ? 'Hello, I’m' : detail}</div>
+        <div
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            gap: home ? 12 : 20,
+          }}
+        >
+          {!home && <div style={{ color: '#5eead4' }}>{detail}</div>}
           <div
             style={{
               fontSize,
@@ -141,7 +160,7 @@ async function renderImage({
           >
             {title}
           </div>
-          {home && <div style={{ color: '#525252' }}>{detail}</div>}
+          {home && <div style={{ color: '#a3a3a3' }}>{detail}</div>}
         </div>
         {!home && (
           <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
@@ -156,15 +175,6 @@ async function renderImage({
           </div>
         )}
       </div>
-      {home && (
-        <img
-          src={avatar}
-          alt=""
-          width={368}
-          height={368}
-          style={{ borderRadius: 184 }}
-        />
-      )}
       {image !== undefined && (
         <img
           src={image}
