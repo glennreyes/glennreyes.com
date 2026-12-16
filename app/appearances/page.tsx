@@ -7,9 +7,6 @@ import { getTimestamp } from '@/lib/time';
 
 export const metadata: Metadata = {
   title: 'Appearances',
-  twitter: {
-    title: 'Appearances',
-  },
 };
 
 async function AppearancesPage() {

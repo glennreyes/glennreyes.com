@@ -29,14 +29,6 @@ export const metadata: Metadata = {
   openGraph: {
     title: { absolute: `About ${name}` },
     description,
-    images: [
-      {
-        url: aboutSpeaking.src,
-        width: aboutSpeaking.width,
-        height: aboutSpeaking.height,
-        alt: speakingPhotoAlt,
-      },
-    ],
     siteName: name,
     type: 'profile',
     url: `${origin}/about`,

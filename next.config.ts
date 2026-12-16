@@ -127,6 +127,12 @@ const nextConfig: NextConfig = {
     ]),
   rewrites: () =>
     Promise.resolve([
+      // Older shares may still request the original image URLs.
+      { source: '/opengraph-image.png', destination: '/opengraph-image' },
+      {
+        source: '/posts/:slug/opengraph-image',
+        destination: '/posts/:slug/opengraph-image/card',
+      },
       {
         source: '/photo.jpg',
         destination: '/photo',
@@ -148,7 +154,6 @@ async function imagePreviews() {
       file: 'public/' + file,
       src: '/' + file.replaceAll(sep, '/'),
     }));
-  files.push({ file: 'app/opengraph-image.png', src: '/opengraph-image.png' });
   const entries = await Promise.all(
     files.map(async ({ file, src }) => {
       const preview = await sharp(file)
