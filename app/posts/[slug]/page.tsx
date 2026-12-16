@@ -29,7 +29,7 @@ export async function generateMetadata(
       description,
       locale: 'en-US',
       publishedTime: formatISO(publishedAt),
-      siteName: title,
+      siteName: name,
       title,
       type: 'article',
       url: `${origin}/posts/${slug}`,

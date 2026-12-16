@@ -1,0 +1,235 @@
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+import { ImageResponse } from 'next/og';
+import sharp from 'sharp';
+
+import { name } from '@/lib/constants';
+
+export const size = { width: 1200, height: 630 };
+export const contentType = 'image/png';
+
+interface Card {
+  title: string;
+  detail: string;
+  photo?: string;
+  position?: 'right' | 'top';
+  home?: boolean;
+}
+
+const portrait = join(process.cwd(), 'assets/images/photo.jpg');
+
+async function picture(
+  file: string,
+  width: number,
+  height: number,
+  position?: Card['position'],
+) {
+  const source = sharp(await readFile(file));
+  const artwork = file.endsWith('.svg');
+  if (artwork) {
+    source.trim();
+  }
+  const data = await source
+    .resize(width, height, {
+      position,
+      fit: artwork ? 'contain' : 'cover',
+      background: 'white',
+    })
+    .flatten({ background: 'white' })
+    .jpeg({ quality: 92 })
+    .toBuffer();
+  return `data:image/jpeg;base64,${data.toString('base64')}`;
+}
+
+async function loadAssets(
+  home: boolean,
+  photo?: string,
+  position?: Card['position'],
+) {
+  'use cache';
+
+  // Keep the font bytes intact across the cache's serialization boundary.
+  return Promise.all([
+    readFile(
+      join(
+        process.cwd(),
+        'node_modules/@fontsource/geist/files/geist-latin-400-normal.woff',
+      ),
+      'base64',
+    ),
+    readFile(
+      join(
+        process.cwd(),
+        'node_modules/@fontsource/geist/files/geist-latin-500-normal.woff',
+      ),
+      'base64',
+    ),
+    picture(portrait, home ? 368 : 72, home ? 368 : 72),
+    photo === undefined ? undefined : picture(photo, 420, 486, position),
+    photo === undefined && !home
+      ? readFile(join(process.cwd(), 'assets/images/remix-lines.svg'), 'base64')
+      : undefined,
+  ]);
+}
+
+async function renderImage({
+  title,
+  detail,
+  photo,
+  position,
+  home = false,
+}: Card) {
+  const [regular, medium, avatar, image, waves] = await loadAssets(
+    home,
+    photo,
+    position,
+  );
+  const fontSize = title.length > 66 ? 56 : title.length > 40 ? 68 : 84;
+
+  return new ImageResponse(
+    <div
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        width: '100%',
+        height: '100%',
+        padding: 72,
+        background: '#fff',
+        color: '#0a0a0a',
+        fontFamily: 'Geist',
+        fontSize: 36,
+        letterSpacing: '-0.025em',
+      }}
+    >
+      {waves !== undefined && (
+        <div
+          style={{
+            position: 'absolute',
+            right: 0,
+            bottom: 0,
+            width: 900,
+            height: 300,
+            opacity: 0.4,
+            backgroundImage: 'linear-gradient(155deg, #ffffff 53%, #0d9488)',
+            maskImage: `url(data:image/svg+xml;base64,${waves})`,
+          }}
+        />
+      )}
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: home ? 'center' : 'space-between',
+          width: home || image !== undefined ? 608 : '100%',
+          height: '100%',
+          padding: '12px 0',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+          <div style={{ color: '#0f766e' }}>{home ? 'Hello, I’m' : detail}</div>
+          <div
+            style={{
+              fontSize,
+              fontWeight: 500,
+              lineHeight: 1.1,
+              letterSpacing: '-0.045em',
+              textWrap: 'balance',
+              lineClamp: 4,
+            }}
+          >
+            {title}
+          </div>
+          {home && <div style={{ color: '#525252' }}>{detail}</div>}
+        </div>
+        {!home && (
+          <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+            <img
+              src={avatar}
+              alt=""
+              width={72}
+              height={72}
+              style={{ borderRadius: 36 }}
+            />
+            {name}
+          </div>
+        )}
+      </div>
+      {home && (
+        <img
+          src={avatar}
+          alt=""
+          width={368}
+          height={368}
+          style={{ borderRadius: 184 }}
+        />
+      )}
+      {image !== undefined && (
+        <img
+          src={image}
+          alt=""
+          width={420}
+          height={486}
+          style={{ borderRadius: 36 }}
+        />
+      )}
+    </div>,
+    {
+      ...size,
+      fonts: [
+        { name: 'Geist', data: Buffer.from(regular, 'base64'), weight: 400 },
+        { name: 'Geist', data: Buffer.from(medium, 'base64'), weight: 500 },
+      ],
+    },
+  );
+}
+
+function imageAlt({ title, detail, home = false }: Card) {
+  return home
+    ? `${name} — ${detail}`
+    : `${title.replace(/\.$/, '')} — ${detail} · ${name}`;
+}
+
+export function pageImage(card: Card) {
+  return { alt: imageAlt(card), render: () => renderImage(card) };
+}
+
+interface Params {
+  slug: string;
+}
+
+export function detailImage<Entry extends Params>(
+  list: () => Entry[] | Promise<Entry[]>,
+  describe: (entry: Entry) => Card,
+) {
+  async function load(slug: string) {
+    const entries = await list();
+    const entry = entries.find((candidate) => candidate.slug === slug);
+    return entry === undefined ? undefined : describe(entry);
+  }
+
+  async function generateImageMetadata({
+    params,
+  }: {
+    params: Partial<Params>;
+  }) {
+    // Next also enumerates image IDs before resolving the parent slug.
+    if (params.slug === undefined) {
+      return [];
+    }
+    const card = await load(params.slug);
+    return card === undefined
+      ? []
+      : [{ alt: imageAlt(card), id: 'card', contentType, size }];
+  }
+
+  async function render({ params }: { params: Promise<Params> }) {
+    const card = await load((await params).slug);
+    return card === undefined
+      ? new Response(null, { status: 404 })
+      : renderImage(card);
+  }
+
+  return { generateImageMetadata, render };
+}

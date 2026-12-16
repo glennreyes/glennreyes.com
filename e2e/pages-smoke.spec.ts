@@ -57,7 +57,7 @@ test.describe('Page Smoke Tests', () => {
       );
       await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
         'content',
-        /about-speaking/,
+        /\/about\/opengraph-image/,
       );
       await expect(main.getByRole('listitem')).toContainText([
         'AI agents',

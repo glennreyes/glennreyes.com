@@ -21,12 +21,10 @@ export const metadata: Metadata = {
   description,
   metadataBase: new URL(origin),
   openGraph: {
-    description,
     locale: 'en-US',
     siteName: name,
-    title,
     type: 'website',
-    url: origin,
+    url: './',
   },
   title,
   twitter: {
