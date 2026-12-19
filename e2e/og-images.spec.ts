@@ -24,8 +24,16 @@ const routes = [
   ['/sport/hyrox', 'HYROX'],
   ['/sport/running', 'Running'],
   ['/talks', 'Talks'],
+  [
+    '/talks/my-ai-knows-me-why-doesnt-the-ui',
+    'My AI Knows Me. Why Doesn’t the UI? — Talk',
+  ],
   ['/uses', 'Uses'],
   ['/workshops', 'Workshops'],
+  [
+    '/workshops/turn-a-chat-reply-into-an-mcp-app',
+    'Turn a Chat Reply into an MCP App — Workshop',
+  ],
 ] as const;
 
 const conference = [

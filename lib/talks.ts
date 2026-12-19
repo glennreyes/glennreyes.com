@@ -6,67 +6,64 @@ import {
   withAppearanceRecording,
 } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
+import { currentTalks, listSessions } from '@/lib/current-sessions';
 import { db } from '@/lib/db';
 
 async function fetchAllTalks() {
   'use cache';
   cacheForHours('talks');
 
-  return db.query.talks.findMany({
+  const archive = await db.query.talks.findMany({
     columns: {
       abstract: true,
       slug: true,
-      status: true,
       title: true,
     },
     orderBy: (talks, { desc }) => [desc(talks.createdAt)],
   });
-}
 
-async function fetchTalkPreviews(limit: number) {
-  'use cache';
-  cacheForHours('talks');
-
-  return db.query.talks.findMany({
-    columns: {
-      abstract: true,
-      slug: true,
-      tags: true,
-      title: true,
-    },
-    limit,
-    orderBy: (talks, { asc, desc }) => [
-      asc(talks.status),
-      desc(talks.createdAt),
-    ],
-  });
+  return listSessions(
+    currentTalks.map(({ abstract, slug, title }) => ({
+      abstract,
+      slug,
+      title,
+    })),
+    archive,
+  );
 }
 
 async function fetchTalkBySlug(slug: string) {
   'use cache';
   cacheForHours('talks', `talk-${slug}`);
 
-  const talk = await db.query.talks.findFirst({
+  const current = currentTalks.find((talk) => talk.slug === slug);
+  const stored = await db.query.talks.findFirst({
+    columns: { abstract: true, slides: true, tags: true, title: true },
     where: (talks, { eq }) => eq(talks.slug, slug),
     with: {
       appearances: appearanceHistory,
     },
   });
+  const talk = current ?? stored;
 
-  if (!talk) {
+  if (talk === undefined) {
     throw new Error(`Talk with slug "${slug}" not found`);
   }
 
   return {
-    ...talk,
-    appearances: newestAppearancesFirst(talk.appearances).map(
+    title: talk.title,
+    slug,
+    status: current === undefined ? 'INACTIVE' : 'ACTIVE',
+    abstract: talk.abstract,
+    tags: talk.tags,
+    editorial: current?.editorial,
+    slides: stored?.slides ?? null,
+    appearances: newestAppearancesFirst(stored?.appearances ?? []).map(
       withAppearanceRecording,
     ),
   };
 }
 
 export const getAllTalks = cache(fetchAllTalks);
-
-export const getTalkPreviews = cache(fetchTalkPreviews);
 
 export const getTalkBySlug = cache(fetchTalkBySlug);

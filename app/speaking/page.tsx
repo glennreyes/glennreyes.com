@@ -3,23 +3,23 @@ import type { Metadata } from 'next';
 import { ArrowRight, CalendarDays, MapPin } from 'lucide-react';
 
 import type { FeedEvent } from '@/lib/events';
-import type { Talk, Workshop } from '@/drizzle/schema';
 
 import { Badge } from '@/components/ui/elements/badge';
 import { DateDisplay } from '@/components/ui/elements/date-display';
 import { Page } from '@/components/ui/layout/page';
 import { Link } from '@/components/ui/link/link';
 import { TitleTransition } from '@/components/ui/typography/h1';
+import { currentTalks, currentWorkshops } from '@/lib/current-sessions';
 import { getAllEvents, groupFeedEventsByDate, toFeedEvent } from '@/lib/events';
-import { getMarkdownExcerpt } from '@/lib/mdx/excerpt';
 import { composePlaceByLocation } from '@/lib/place';
-import { getTalkPreviews } from '@/lib/talks';
 import { getTimestamp } from '@/lib/time';
-import { getWorkshopPreviews } from '@/lib/workshops';
 
-export const metadata: Metadata = { title: 'Speaking' };
+export const metadata: Metadata = {
+  title: 'Speaking',
+  description:
+    'My 2027 talks and workshops on generative UI, coding agents and agent evals, plus past appearances and recordings.',
+};
 
-const sessionLimit = 3;
 const appearanceLimit = 5;
 
 interface PreviewItem {
@@ -64,7 +64,7 @@ function PreviewEntry({
         </span>
       </TitleTransition>
       {description !== undefined && description !== '' ? (
-        <p className="text-muted-foreground line-clamp-3">{description}</p>
+        <p className="text-muted-foreground text-pretty">{description}</p>
       ) : null}
       {place !== undefined ? (
         <span className="text-muted-foreground flex items-center gap-2">
@@ -90,6 +90,7 @@ function PreviewEntry({
 }
 
 interface CollectionPreviewProps {
+  archiveLabel?: string;
   href: string;
   title: string;
   description: string;
@@ -97,6 +98,7 @@ interface CollectionPreviewProps {
 }
 
 function CollectionPreview({
+  archiveLabel,
   href,
   title,
   description,
@@ -145,30 +147,26 @@ function CollectionPreview({
           ))}
         </div>
       ) : null}
+      {archiveLabel === undefined ? null : (
+        <Link
+          className="hover:bg-accent focus-visible:bg-accent flex min-h-11 items-center justify-between gap-2 rounded-2xl px-4 py-3 text-teal-800 lg:px-5 dark:text-teal-300"
+          href={`${href}#past`}
+        >
+          {archiveLabel}
+          <ArrowRight aria-hidden className="size-4 shrink-0" />
+        </Link>
+      )}
     </section>
   );
 }
 
-function previewSessions(
-  sessions: (
-    | Pick<Talk, 'abstract' | 'slug' | 'tags' | 'title'>
-    | Pick<Workshop, 'summary' | 'slug' | 'tags' | 'title'>
-  )[],
-  href: string,
-): PreviewItem[] {
-  return sessions.map((session) => ({
-    href: `${href}/${session.slug}`,
-    title: session.title,
-    description: getMarkdownExcerpt(
-      'abstract' in session ? session.abstract : session.summary,
-    ),
-    tags: [
-      ...new Set(
-        session.tags
-          .map((tag) => tag.trim().toLowerCase())
-          .filter((tag) => tag !== ''),
-      ),
-    ].slice(0, 3),
+function previewSessions(href: '/talks' | '/workshops'): PreviewItem[] {
+  const sessions = href === '/talks' ? currentTalks : currentWorkshops;
+  return sessions.map(({ slug, title, editorial, tags }) => ({
+    href: `${href}/${slug}`,
+    title,
+    description: editorial.summary,
+    tags,
   }));
 }
 
@@ -185,12 +183,7 @@ function previewAppearances(
 }
 
 export default async function SpeakingPage() {
-  const [talks, workshops, events, now] = await Promise.all([
-    getTalkPreviews(sessionLimit),
-    getWorkshopPreviews(sessionLimit),
-    getAllEvents(),
-    getTimestamp(),
-  ]);
+  const [events, now] = await Promise.all([getAllEvents(), getTimestamp()]);
   const eventsWithTags = events.map((event) => {
     const tags = [];
     if (event.appearances.some((appearance) => appearance.talk !== null)) {
@@ -215,14 +208,16 @@ export default async function SpeakingPage() {
       </Page.Header>
       <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:items-start">
         <CollectionPreview
-          description="Ideas shared on stage, ready to watch."
-          groups={[{ items: previewSessions(talks, '/talks') }]}
+          archiveLabel="Past talks & recordings"
+          description="30-minute conference talks."
+          groups={[{ title: '2027', items: previewSessions('/talks') }]}
           href="/talks"
-          title="Talks & recordings"
+          title="Talks"
         />
         <CollectionPreview
-          description="Hands-on sessions for people building for the web."
-          groups={[{ items: previewSessions(workshops, '/workshops') }]}
+          archiveLabel="Past workshops"
+          description="Three hours of hands-on coding."
+          groups={[{ title: '2027', items: previewSessions('/workshops') }]}
           href="/workshops"
           title="Workshops"
         />
@@ -231,7 +226,7 @@ export default async function SpeakingPage() {
           groups={[
             { title: 'Upcoming', items: previewAppearances(upcomingPreview) },
             {
-              title: upcomingPreview.length > 0 ? 'Past' : undefined,
+              title: 'Past',
               items: previewAppearances(pastPreview),
             },
           ]}

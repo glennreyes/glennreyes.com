@@ -29,7 +29,11 @@ test('presets work without AI and restore through history and shared links', asy
   await expect(preset).toHaveAttribute('aria-pressed', 'true');
   await expect(portfolio.getByRole('link').first()).toHaveAttribute(
     'href',
-    '/talks/ui-that-builds-itself',
+    '/talks',
+  );
+  await expect(portfolio.getByRole('link').nth(1)).toHaveAttribute(
+    'href',
+    '/workshops',
   );
   await expect(projects).toBeHidden();
   await page.getByRole('button', { name: 'Copy link' }).click();

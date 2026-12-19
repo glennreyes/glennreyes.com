@@ -17,12 +17,18 @@ export function SpeakingFeed({ kind, sessions }: SpeakingFeedProps) {
   const groups = [
     {
       title: 'Current',
-      description: `${kind} I'm currently giving or have upcoming.`,
+      description:
+        kind === 'Talks'
+          ? '30-minute talks for 2027.'
+          : 'Three-hour workshops for 2027.',
       items: sessions.filter((session) => session.status === 'ACTIVE'),
     },
     {
       title: 'Past',
-      description: `${kind} I've given in the past.`,
+      description:
+        kind === 'Talks'
+          ? 'Earlier talks, recordings and slides.'
+          : 'Earlier workshops, exercises and code.',
       items: sessions.filter((session) => session.status === 'INACTIVE'),
     },
   ];
@@ -32,31 +38,36 @@ export function SpeakingFeed({ kind, sessions }: SpeakingFeedProps) {
       {groups
         .filter((group) => group.items.length > 0)
         .map((group) => (
-          <Feed
+          <section
+            aria-label={group.title}
+            className="scroll-mt-24"
+            id={group.title.toLowerCase()}
             key={group.title}
-            title={group.title}
-            description={group.description}
           >
-            {group.items.map((session) => (
-              <FeedItem
-                key={session.slug}
-                title={session.title}
-                action={kind === 'Talks' ? 'Talk Details' : 'Workshop Details'}
-                link={`/${kind.toLowerCase()}/${session.slug}`}
-                description={
-                  <div className="prose prose-slate text-neutral-500">
-                    <MDXContent
-                      source={
-                        'abstract' in session
-                          ? session.abstract
-                          : session.summary
-                      }
-                    />
-                  </div>
-                }
-              />
-            ))}
-          </Feed>
+            <Feed title={group.title} description={group.description}>
+              {group.items.map((session) => (
+                <FeedItem
+                  key={session.slug}
+                  title={session.title}
+                  action={
+                    kind === 'Talks' ? 'Talk details' : 'Workshop details'
+                  }
+                  link={`/${kind.toLowerCase()}/${session.slug}`}
+                  description={
+                    <div className="prose text-muted-foreground">
+                      <MDXContent
+                        source={
+                          'abstract' in session
+                            ? session.abstract
+                            : session.summary
+                        }
+                      />
+                    </div>
+                  }
+                />
+              ))}
+            </Feed>
+          </section>
         ))}
     </div>
   );

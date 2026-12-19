@@ -67,22 +67,22 @@ const stories: Record<SectionId, Story> = {
     },
   },
   talk: {
-    category: 'Conference talk · Generative UI',
-    title: 'UI That Builds Itself',
+    category: 'Conference talks · 30 minutes',
+    title: 'My talks for 2027',
     description:
-      'What if the very same question gave an engineer a list of blocked tasks and a founder a milestone overview? See how React and MCP make that work.',
+      'When does a chat need an editor? What should the next coding agent remember? Can an agent get the right answer and still fail?',
     image: { src: stage, alt: 'Glenn speaking on stage' },
-    href: '/talks/ui-that-builds-itself',
-    action: 'Explore the talk and recording',
+    href: '/talks',
+    action: 'Browse talks and recordings',
   },
   workshop: {
-    category: 'Workshop · React',
-    title: 'Building Generative UI with MCP in React',
+    category: 'Workshops · 2027',
+    title: 'Three hours of hands-on coding',
     description:
-      'Build a conference agenda inside an AI conversation. Switch from browsing sessions to comparing them side by side.',
+      'Build a chat editor with MCP Apps, a harness for coding agents or a TypeScript eval that catches unauthorized reads.',
     image: { src: workshop, alt: 'A hands-on workshop at Dutch AI Conference' },
-    href: '/workshops/building-generative-ui-with-mcp-in-react',
-    action: 'Get the workshop and code',
+    href: '/workshops',
+    action: 'Browse workshops',
   },
   appearances: {
     category: 'Speaking · Archive',

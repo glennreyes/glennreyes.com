@@ -106,8 +106,8 @@ export async function POST(request: Request) {
         consentfile = building a QR and signed PDF product with Codex
         skills = Agents, favorite agent skills, editable prompts, keyboard testing, Next.js performance, writing
         aguila = steering coding agents, tattoo studio, tests and UX
-        talk = UI That Builds Itself, conference recording
-        workshop = hands-on React and MCP Apps
+        talk = 2027 talks on generative UI, coding agents and agent evals, past recordings
+        workshop = hands-on MCP Apps in React, coding agent harnesses and TypeScript evals
         appearances = conference history
         mcp = live MCP server sandbox
         writing = Generative UI posts, From Screens to Intent

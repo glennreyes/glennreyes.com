@@ -185,8 +185,9 @@ test.describe('Page Smoke Tests', () => {
     test('talks page loads and displays content', async ({ page }) => {
       await page.goto('/talks');
 
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Speaking');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Talks.',
+      );
     });
 
     test('uses page loads and displays content', async ({ page }) => {
@@ -199,8 +200,9 @@ test.describe('Page Smoke Tests', () => {
     test('workshops page loads and displays content', async ({ page }) => {
       await page.goto('/workshops');
 
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Workshops');
+      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+        'Workshops.',
+      );
     });
   });
 
@@ -304,16 +306,16 @@ test.describe('Page Smoke Tests', () => {
 
       for (const [heading, archive, entry, slug] of [
         [
-          'Talks & recordings',
+          'Talks',
           'talks',
-          'UI That Builds Itself',
-          'ui-that-builds-itself',
+          'My AI Knows Me. Why Doesn’t the UI?',
+          'my-ai-knows-me-why-doesnt-the-ui',
         ],
         [
           'Workshops',
           'workshops',
-          'Building Generative UI with MCP in React',
-          'building-generative-ui-with-mcp-in-react',
+          'Turn a Chat Reply into an MCP App',
+          'turn-a-chat-reply-into-an-mcp-app',
         ],
         [
           'Appearances',
@@ -324,7 +326,7 @@ test.describe('Page Smoke Tests', () => {
       ]) {
         const column = main.getByRole('region', { name: heading, exact: true });
         await expect(
-          column.getByRole('link', { name: heading }),
+          column.getByRole('link', { name: new RegExp(`^${heading} `) }),
         ).toHaveAttribute('href', `/${archive}`);
         await expect(column.getByRole('link', { name: entry })).toHaveAttribute(
           'href',
@@ -332,20 +334,11 @@ test.describe('Page Smoke Tests', () => {
         );
       }
 
-      const talk = main.getByRole('link', {
-        name: 'UI That Builds Itself',
-        exact: true,
-      });
-      await expect(talk).toContainText('A talk about generative interfaces.');
-      await expect(talk.getByText('react', { exact: true })).toBeVisible();
-      await expect(main.getByText('More about the talk.')).toHaveCount(0);
-
-      const workshop = main.getByRole('link', {
-        name: 'Building Generative UI with MCP in React',
-        exact: true,
-      });
-      await expect(workshop).toContainText('A hands-on workshop');
-      await expect(workshop.getByText('mcp', { exact: true })).toBeVisible();
+      await expect(main.getByText('MCP Apps', { exact: true })).toHaveCount(2);
+      await expect(main.getByText('UI That Builds Itself')).toHaveCount(0);
+      await expect(
+        main.getByText('Building Generative UI with MCP in React'),
+      ).toHaveCount(0);
 
       const appearance = main.getByRole('link', {
         name: /Dutch AI Conference/,
@@ -359,6 +352,111 @@ test.describe('Page Smoke Tests', () => {
       await appearance.click();
       await expect(page).toHaveURL('/appearances/2026-03-dutch-ai-conference');
     });
+
+    for (const [collection, past, titles] of [
+      [
+        'talks',
+        'UI That Builds Itself',
+        [
+          'My AI Knows Me. Why Doesn’t the UI?',
+          'I Already Told the Other Agent',
+          'The Eval Passed. The Agent Failed.',
+        ],
+      ],
+      [
+        'workshops',
+        'Building Generative UI with MCP in React',
+        [
+          'Turn a Chat Reply into an MCP App',
+          'Build a Harness for Coding Agents',
+          'Test What Your AI Agent Can Read',
+        ],
+      ],
+    ] as const) {
+      test(`keeps current ${collection} separate from the archive`, async ({
+        page,
+      }) => {
+        await page.goto('/speaking');
+        const main = page.getByRole('main');
+        await expect(
+          main.locator(`a[href^="/${collection}/"] [data-shared]`),
+        ).toHaveText([...titles]);
+        await main.locator(`a[href="/${collection}#past"]`).click();
+        await expect(page).toHaveURL(`/${collection}#past`);
+        const archive = main.getByRole('region', { name: 'Past' });
+        await expect(
+          archive.getByRole('heading', { name: 'Past', exact: true }),
+        ).toBeInViewport();
+        await expect(archive.getByRole('link', { name: past })).toBeVisible();
+        const current = main.getByRole('region', { name: 'Current' });
+        await expect(current.getByRole('heading', { level: 3 })).toHaveText([
+          ...titles,
+        ]);
+        await expect(current).toContainText('2027');
+      });
+    }
+
+    for (const [talk, workshop] of [
+      ['my-ai-knows-me-why-doesnt-the-ui', 'turn-a-chat-reply-into-an-mcp-app'],
+      ['i-already-told-the-other-agent', 'build-a-harness-for-coding-agents'],
+      ['the-eval-passed-the-agent-failed', 'test-what-your-ai-agent-can-read'],
+    ] as const) {
+      test(`pairs ${talk} with its workshop without adding appearances`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width: 320, height: 800 });
+        await page.goto(`/talks/${talk}`);
+        const main = page.getByRole('main');
+        for (const kind of ['talk', 'workshop']) {
+          const isTalk = kind === 'talk';
+          await expect(
+            main.getByText(
+              isTalk ? 'Talk · 30 minutes · 2027' : 'Workshop · 3 hours · 2027',
+              { exact: true },
+            ),
+          ).toBeVisible();
+          const title = await main
+            .getByRole('heading', { level: 1 })
+            .innerText();
+          await expect(page).toHaveTitle(`${title} | Glenn Reyes`);
+          await expect(
+            main.getByRole('heading', { name: 'Prerequisites' }),
+          ).toHaveCount(isTalk ? 0 : 1);
+          await expect(
+            main.getByRole('heading', { name: 'Appearances', exact: true }),
+          ).toHaveCount(0);
+          await expect(
+            main.getByRole('link', { name: /recording|slides|workshop code/i }),
+          ).toHaveCount(0);
+          await expect(
+            main
+              .getByRole('region', {
+                name: isTalk ? 'What you’ll see' : 'What you’ll build',
+              })
+              .getByRole('listitem'),
+          ).toHaveCount(3);
+          expect(
+            await page.evaluate(() => document.documentElement.scrollWidth),
+          ).toBe(320);
+          expect(
+            (
+              await new AxeBuilder({ page })
+                .withTags(['wcag2a', 'wcag2aa', 'wcag21aa'])
+                .analyze()
+            ).violations,
+          ).toEqual([]);
+          await main
+            .getByRole('region', {
+              name: isTalk ? 'Companion workshop' : 'Companion talk',
+            })
+            .getByRole('link')
+            .click();
+          await expect(page).toHaveURL(
+            isTalk ? `/workshops/${workshop}` : `/talks/${talk}`,
+          );
+        }
+      });
+    }
 
     test('archived sessions pair their own visual and outcomes with available materials', async ({
       page,
