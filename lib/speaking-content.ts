@@ -11,6 +11,8 @@ export interface SessionDiagram {
 export interface SessionEditorial {
   summary: string;
   highlights: { title: string; description: string }[];
+  companion?: SessionResource;
+  prerequisites?: string;
   repository?: string;
   resources?: SessionResource[];
   visual?: SessionDiagram;
@@ -44,7 +46,7 @@ export const generativeUITalk = {
     { href: '/posts/from-screens-to-intent', label: 'From Screens to Intent' },
     {
       href: '/workshops/building-generative-ui-with-mcp-in-react',
-      label: 'Build it in the workshop',
+      label: 'Past workshop and code',
     },
   ],
 };

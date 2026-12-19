@@ -42,14 +42,11 @@ const resources = [
   {
     title: 'Talks & workshops',
     links: [
-      { href: '/talks/ui-that-builds-itself', label: 'UI That Builds Itself' },
-      {
-        href: '/workshops/building-generative-ui-with-mcp-in-react',
-        label: 'Building Generative UI with MCP in React',
-      },
+      { href: '/talks', label: '2027 talks and past recordings' },
+      { href: '/workshops', label: '2027 workshops and workshop archive' },
       {
         href: 'https://github.com/glennreyes/generative-ui-mcp-workshop',
-        label: 'Workshop code on GitHub',
+        label: 'Agenda assistant workshop code on GitHub',
       },
     ],
   },

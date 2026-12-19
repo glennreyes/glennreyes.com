@@ -20,7 +20,7 @@ import {
 import { getPageBySlug } from '@/lib/pages';
 
 const description =
-  'Glenn Reyes is an AI engineer and product builder based in Vienna. He builds interfaces for AI agents and teaches workshops on generative UI and MCP Apps.';
+  'Glenn Reyes is an AI engineer and product builder based in Vienna. His talks and workshops cover generative UI, MCP Apps, coding agents and agent evals.';
 const speakingPhotoAlt = 'Glenn Reyes speaking on stage';
 
 export const metadata: Metadata = {

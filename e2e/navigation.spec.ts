@@ -189,9 +189,11 @@ test.describe('Navigation', () => {
     await expect(secondary.getByRole('link')).toHaveText(['Sports']);
     await primary.getByRole('link', { name: 'Sessions' }).click();
     await expect(page).toHaveURL('/speaking');
-    for (const name of ['Talks & recordings', 'Workshops', 'Appearances']) {
+    for (const name of ['Talks', 'Workshops', 'Appearances']) {
       await expect(
-        page.getByRole('main').getByRole('link', { name, exact: false }),
+        page
+          .getByRole('region', { name, exact: true })
+          .getByRole('heading', { name, exact: true }),
       ).toBeVisible();
     }
     await secondary.getByRole('link', { name: 'Sports' }).click();

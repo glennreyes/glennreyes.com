@@ -6,64 +6,76 @@ import {
   withAppearanceRecording,
 } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
+import { currentWorkshops, listSessions } from '@/lib/current-sessions';
 import { db } from '@/lib/db';
 
 async function fetchAllWorkshops() {
   'use cache';
   cacheForHours('workshops');
 
-  return db.query.workshops.findMany({
-    columns: {
-      slug: true,
-      status: true,
-      summary: true,
-      title: true,
-    },
-    orderBy: (workshops, { asc }) => [asc(workshops.status)],
-  });
-}
-
-async function fetchWorkshopPreviews(limit: number) {
-  'use cache';
-  cacheForHours('workshops');
-
-  return db.query.workshops.findMany({
+  const archive = await db.query.workshops.findMany({
     columns: {
       slug: true,
       summary: true,
-      tags: true,
       title: true,
     },
-    limit,
-    orderBy: (workshops, { asc }) => [asc(workshops.status)],
+    orderBy: (workshops, { desc }) => [desc(workshops.createdAt)],
   });
+
+  return listSessions(
+    currentWorkshops.map(({ slug, summary, title }) => ({
+      slug,
+      summary,
+      title,
+    })),
+    archive,
+  );
 }
 
 async function fetchWorkshopBySlug(slug: string) {
   'use cache';
   cacheForHours('workshops', `workshop-${slug}`);
 
-  const workshop = await db.query.workshops.findFirst({
+  const current = currentWorkshops.find((workshop) => workshop.slug === slug);
+  const stored = await db.query.workshops.findFirst({
+    columns: {
+      curriculum: true,
+      description: true,
+      repository: true,
+      slides: true,
+      summary: true,
+      tags: true,
+      title: true,
+    },
     where: (workshops, { eq }) => eq(workshops.slug, slug),
     with: {
       appearances: appearanceHistory,
     },
   });
+  const workshop = current ?? stored;
 
-  if (!workshop) {
+  if (workshop === undefined) {
     throw new Error(`Workshop with slug "${slug}" not found`);
   }
 
   return {
-    ...workshop,
-    appearances: newestAppearancesFirst(workshop.appearances).map(
+    title: workshop.title,
+    slug,
+    status: current === undefined ? 'INACTIVE' : 'ACTIVE',
+    summary: workshop.summary,
+    tags: workshop.tags,
+    editorial: current?.editorial,
+    description:
+      'description' in workshop ? workshop.description : workshop.summary,
+    curriculum: stored?.curriculum ?? null,
+    repository: stored?.repository ?? null,
+    slides: stored?.slides ?? null,
+    appearances: newestAppearancesFirst(stored?.appearances ?? []).map(
       withAppearanceRecording,
     ),
   };
 }
 
 export const getAllWorkshops = cache(fetchAllWorkshops);
-
-export const getWorkshopPreviews = cache(fetchWorkshopPreviews);
 
 export const getWorkshopBySlug = cache(fetchWorkshopBySlug);

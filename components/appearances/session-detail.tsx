@@ -14,6 +14,7 @@ import type {
   SessionResource,
 } from '@/lib/speaking-content';
 
+import { sessionDuration } from '@/lib/current-sessions';
 import { cn } from '@/lib/utils';
 
 import { TagCloud } from '../ui/elements/tag-cloud';
@@ -25,6 +26,7 @@ import { H2 } from '../ui/typography/h2';
 interface SessionDetailProps {
   appearances: ReactNode;
   children: ReactNode;
+  current: boolean;
   editorial?: SessionEditorial;
   highlightsTitle: string;
   kind: 'Talk' | 'Workshop';
@@ -66,6 +68,7 @@ function SessionDiagramVisual({ caption, steps }: SessionDiagram) {
 export function SessionDetail({
   appearances,
   children,
+  current,
   editorial,
   highlightsTitle,
   kind,
@@ -81,6 +84,8 @@ export function SessionDetail({
   const description = editorial?.summary ?? summary;
   const highlights = editorial?.highlights ?? [];
   const diagram = editorial?.visual;
+  const companion = editorial?.companion;
+  const prerequisites = editorial?.prerequisites;
   const primaryLink = primary ?? editorial?.resources?.[0];
   const illustration =
     visual ??
@@ -91,7 +96,8 @@ export function SessionDetail({
       label,
     ]),
   );
-  const hasSidebar = resourceLinks.size > 0 || tags.length > 0;
+  const hasSidebar =
+    companion !== undefined || resourceLinks.size > 0 || tags.length > 0;
 
   return (
     <Page>
@@ -112,7 +118,9 @@ export function SessionDetail({
           <div className="flex min-w-0 flex-col items-start justify-center gap-4 p-6 sm:p-9 lg:p-11">
             <p className="flex items-center gap-2 font-medium text-teal-800 dark:text-teal-300">
               <span aria-hidden className="size-2 rounded-full bg-current" />
-              {kind}
+              {current
+                ? `${kind} · ${sessionDuration[kind]} · 2027`
+                : `Past ${kind.toLowerCase()}`}
             </p>
             <H1 titleHref={`/${isTalk ? 'talks' : 'workshops'}/${slug}`}>
               {title}
@@ -185,9 +193,31 @@ export function SessionDetail({
           <div className="prose prose-neutral dark:prose-invert">
             {children}
           </div>
+          {prerequisites === undefined ? null : (
+            <>
+              <H2 className="pt-4">Prerequisites</H2>
+              <p className="text-muted-foreground max-w-prose leading-relaxed">
+                {prerequisites}
+              </p>
+            </>
+          )}
         </section>
         {hasSidebar ? (
           <div className="border-border grid min-w-0 gap-6 rounded-[1.5rem] border bg-neutral-50 p-5 sm:p-6 dark:bg-neutral-950">
+            {companion === undefined ? null : (
+              <section aria-labelledby="session-companion">
+                <H2 id="session-companion">
+                  {isTalk ? 'Companion workshop' : 'Companion talk'}
+                </H2>
+                <Link
+                  className="flex min-h-11 items-center justify-between gap-3 py-2 text-teal-800 hover:underline dark:text-teal-300"
+                  href={companion.href}
+                >
+                  {companion.label}
+                  <ChevronRight aria-hidden className="size-4 shrink-0" />
+                </Link>
+              </section>
+            )}
             {resourceLinks.size === 0 ? null : (
               <section aria-labelledby="session-materials">
                 <H2 id="session-materials">Resources</H2>

@@ -6,6 +6,8 @@ import { getAllWorkshops } from '@/lib/workshops';
 
 export const metadata: Metadata = {
   title: 'Workshops',
+  description:
+    'Hands-on workshops for 2027 on MCP Apps, coding agents and agent evals.',
 };
 
 export default async function WorkshopsPage() {
@@ -13,8 +15,8 @@ export default async function WorkshopsPage() {
 
   return (
     <Page>
-      <Page.Header lead="Explore my portfolio of successful web development workshops that have empowered hundreds of engineers.">
-        Teaching.
+      <Page.Header lead="Build an MCP App, give a coding agent a better handoff or write your first agent eval.">
+        Workshops.
       </Page.Header>
       <SpeakingFeed kind="Workshops" sessions={allWorkshops} />
     </Page>

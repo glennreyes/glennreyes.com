@@ -7,6 +7,7 @@ import { SessionAppearances } from '@/components/appearances/session-appearances
 import { SessionDetail } from '@/components/appearances/session-detail';
 import { MDXContent } from '@/components/ui/mdx/mdx-content';
 import { ProgressiveImage } from '@/components/ui/progressive-image';
+import { getMarkdownExcerpt } from '@/lib/mdx/excerpt';
 import { generativeUIWorkshop } from '@/lib/speaking-content';
 import { getTimestamp } from '@/lib/time';
 import { workshopArchiveContent } from '@/lib/workshop-archive-content';
@@ -18,7 +19,11 @@ export async function generateMetadata({
   const { slug } = await params;
   const workshop = await getWorkshopBySlug(slug);
 
-  return { title: workshop.title };
+  return {
+    title: workshop.title,
+    description:
+      workshop.editorial?.summary ?? getMarkdownExcerpt(workshop.summary),
+  };
 }
 
 export async function generateStaticParams() {
@@ -36,9 +41,10 @@ export default async function WorkshopPage({
     getTimestamp(),
   ]);
   const isGenerativeUI = slug === generativeUIWorkshop.slug;
-  const editorial: SessionEditorial | undefined = isGenerativeUI
-    ? generativeUIWorkshop
-    : workshopArchiveContent[slug];
+  const current = workshop.status === 'ACTIVE';
+  const editorial: SessionEditorial | undefined =
+    workshop.editorial ??
+    (isGenerativeUI ? generativeUIWorkshop : workshopArchiveContent[slug]);
   const repository = workshop.repository?.trim() ?? '';
   const repositoryHref = repository === '' ? editorial?.repository : repository;
   const slides = workshop.slides?.trim() ?? '';
@@ -51,9 +57,10 @@ export default async function WorkshopPage({
       appearances={
         <SessionAppearances appearances={workshop.appearances} now={now} />
       }
+      current={current}
       editorial={editorial}
       highlightsTitle={
-        isGenerativeUI ? 'What you’ll build' : 'What you’ll learn'
+        current || isGenerativeUI ? 'What you’ll build' : 'What you’ll learn'
       }
       kind="Workshop"
       primary={
