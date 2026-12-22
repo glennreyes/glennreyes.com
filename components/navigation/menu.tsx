@@ -13,53 +13,19 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/components/ui/sheet';
-import { personalChaptersPublished } from '@/lib/constants';
+import type { ChapterId } from '@/lib/site-content';
 import { cn } from '@/lib/utils';
+
+import { chapterLinks, chapterNavigation, getChapter } from './chapters';
 
 interface ChapterLink {
   href: string;
   label: string;
 }
 
-type Chapter = 'tech' | 'sport';
+type SurfaceChapter = ChapterId | 'freediving';
 
-type SurfaceChapter = Chapter | 'freediving';
-
-const chapterLinks: Record<Chapter, ChapterLink> = {
-  tech: { href: '/', label: 'Tech' },
-  sport: { href: '/sport', label: 'Sports' },
-};
-
-const chapterNavigation: Record<Chapter, ChapterLink[]> = {
-  tech: [
-    { href: '/posts', label: 'Posts' },
-    { href: '/projects', label: 'Projects' },
-    { href: '/agents', label: 'Agents' },
-    { href: '/speaking', label: 'Sessions' },
-    { href: '/about', label: 'About' },
-  ],
-  sport: personalChaptersPublished
-    ? [
-        { href: '/sport', label: 'Overview' },
-        { href: '/freediving', label: 'Freediving' },
-        { href: '/sport/running', label: 'Running' },
-        { href: '/sport/hyrox', label: 'HYROX' },
-      ]
-    : [chapterLinks.sport],
-};
-
-const chapters: Chapter[] = ['tech', 'sport'];
-
-function getChapter(pathname: string): Chapter {
-  if (
-    pathname === '/freediving' ||
-    pathname === '/sport' ||
-    pathname.startsWith('/sport/')
-  ) {
-    return 'sport';
-  }
-  return 'tech';
-}
+const chapters: ChapterId[] = ['tech', 'sport'];
 
 function getSurfaceChapter(pathname: string): SurfaceChapter {
   if (pathname === '/freediving') {

@@ -1,7 +1,21 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
+import {
+  Command,
+  CommandEmpty,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from '@ui-sdk/react/command';
+import {
+  ArrowDown,
+  ArrowLeftRight,
+  ArrowUp,
+  CornerDownLeft,
+} from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { Fragment, useEffect, useRef, useState } from 'react';
 
 import {
   Dialog,
@@ -10,10 +24,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
+import { Link } from '@/components/ui/link/link';
 import { email } from '@/lib/constants';
 import { useTheme } from '@/lib/hooks/use-theme';
+import type { ChapterId } from '@/lib/site-content';
 import { projects } from '@/lib/site-content';
-import { cn } from '@/lib/utils';
+
+import { chapterLinks, chapterNavigation, getChapter } from './chapters';
 
 export interface PalettePostItem {
   slug: string;
@@ -29,200 +46,292 @@ interface PaletteCommand {
   description: string;
   keywords: string;
   href?: string;
-  external?: boolean;
   action?: 'toggle-theme' | 'copy-email';
 }
 
-const staticCommands: readonly PaletteCommand[] = [
-  {
-    id: 'chapter-tech',
-    group: 'Chapters',
-    title: 'Tech',
-    meta: '/',
-    description:
-      'Software engineering, AI agent workflows, writing, speaking, and workshops.',
-    keywords: 'tech home software engineering ai code portfolio',
-    href: '/',
-  },
-  {
-    id: 'chapter-sport',
-    group: 'Chapters',
-    title: 'Sports',
-    meta: '/sport',
-    description: 'Freediving, running, HYROX, and everyday training sessions.',
-    keywords: 'sports sport freediving running fitness marathon hyrox strava',
-    href: '/sport',
-  },
-  {
-    id: 'sport-freediving',
-    group: 'Sports',
-    title: 'Freediving & Breath Work',
-    meta: '/freediving',
-    description:
-      'Quiet, depth, and guided breath work cadences, CO2 tables, and static holds.',
-    keywords: 'sports freediving dive water breath work apnea co2 table static',
-    href: '/freediving',
-  },
-  {
-    id: 'sport-running',
-    group: 'Sports',
-    title: 'Running & VCM 2027',
-    meta: '/sport/running',
-    description:
-      'BIM 2026 half marathon, Vienna City Marathon 2027 build, and running journal.',
-    keywords: 'sports running marathon vcm bim garmin health journal pace',
-    href: '/sport/running',
-  },
-  {
-    id: 'sport-hyrox',
-    group: 'Sports',
-    title: 'HYROX 8-station ledger',
-    meta: '/sport/hyrox',
-    description:
-      'Barcelona Doubles Mixed 1:27:56 splits and next race station targets.',
-    keywords: 'sports hyrox barcelona doubles mixed strength sled splits',
-    href: '/sport/hyrox',
-  },
-  {
-    id: 'tech-agents',
-    group: 'Tech',
-    title: 'Agents',
-    meta: '/agents',
-    description:
-      'My favorite agent skills, editable prompts and AI experiments.',
-    keywords:
-      'ai agent skills prompts workflows remix mcp generative ui interfaces intent',
-    href: '/agents',
-  },
-  {
-    id: 'tech-mcp',
-    group: 'Tech',
-    title: 'MCP server & sandbox',
-    meta: '/mcp/about',
-    description:
-      'Inspect and invoke live Model Context Protocol tools in the browser.',
-    keywords: 'mcp server tools sandbox json api',
-    href: '/mcp/about',
-  },
-  {
-    id: 'tech-speaking',
-    group: 'Tech',
-    title: 'Speaking, talks & workshops',
-    meta: '/speaking',
-    description: 'Conference talks, hands-on workshops, and event appearances.',
-    keywords: 'speaking talks workshops conferences appearances',
-    href: '/speaking',
-  },
-  {
-    id: 'tech-about',
-    group: 'Tech',
-    title: 'About & Now',
-    meta: '/about',
-    description:
-      'Background, what I am focused on right now, and ways to get in touch.',
-    keywords: 'about now bio vienna contact',
-    href: '/about',
-  },
+function pageCommands(chapter: ChapterId): PaletteCommand[] {
+  const pages =
+    chapter === 'tech'
+      ? [
+          { ...chapterLinks.tech, label: 'Home' },
+          ...chapterNavigation.tech,
+          {
+            href: '/mcp/about',
+            label: 'MCP server & sandbox',
+            description:
+              'Inspect and run Model Context Protocol tools in the browser.',
+            keywords: 'json api',
+          },
+        ]
+      : chapterNavigation.sport;
+
+  return pages.map(({ href, label, description, keywords }) => ({
+    id: href,
+    group: chapterLinks[chapter].label,
+    title: label,
+    meta: href,
+    description,
+    keywords,
+    href,
+  }));
+}
+
+const actions: PaletteCommand[] = [
   {
     id: 'action-theme',
     group: 'Actions',
-    title: 'Toggle light / dark theme',
+    title: 'Toggle dark mode',
     meta: 'Theme',
-    description: 'Switch between light and dark monochrome palettes.',
-    keywords: 'theme dark light color mode appearance',
+    description: 'Switch between light and dark mode.',
+    keywords: 'color appearance',
     action: 'toggle-theme',
   },
   {
     id: 'action-email',
     group: 'Actions',
-    title: `Copy ${email}`,
+    title: 'Copy email address',
     meta: 'Contact',
-    description: 'Copy my email address to your clipboard.',
-    keywords: 'email contact mail hire speak workshop',
+    description: `Copy ${email} to your clipboard.`,
+    keywords: 'mail hire speak workshop',
     action: 'copy-email',
   },
 ];
+
+const commands = {
+  tech: [...pageCommands('tech'), ...actions],
+  sport: [...pageCommands('sport'), ...actions],
+};
+
+function searchCommands(
+  chapter: ChapterId,
+  query: string,
+  posts: PalettePostItem[],
+) {
+  if (query === '') {
+    return commands[chapter];
+  }
+
+  const candidates = [...commands[chapter]];
+  if (chapter === 'tech') {
+    for (const project of projects) {
+      candidates.push({
+        id: `project-${project.slug}`,
+        group: 'Projects',
+        title: project.title,
+        meta: 'Project',
+        description: project.description,
+        keywords: project.slug,
+        href: project.href,
+      });
+    }
+    for (const post of posts) {
+      candidates.push({
+        id: `post-${post.slug}`,
+        group: 'Writing',
+        title: post.title,
+        meta: 'Post',
+        description: post.description,
+        keywords: post.slug,
+        href: `/posts/${post.slug}`,
+      });
+    }
+  }
+
+  const direct: PaletteCommand[] = [];
+  const related: PaletteCommand[] = [];
+  for (const command of candidates) {
+    if (
+      command.title.toLowerCase().startsWith(query) ||
+      command.href === query
+    ) {
+      direct.push(command);
+    } else if (
+      `${command.title} ${command.group} ${command.meta} ${command.description} ${command.keywords}`
+        .toLowerCase()
+        .includes(query)
+    ) {
+      related.push(command);
+    }
+  }
+  return [...direct, ...related].slice(0, 12);
+}
 
 interface IntentPaletteProps {
   posts: PalettePostItem[];
 }
 
-export function IntentPalette({ posts }: IntentPaletteProps) {
-  const router = useRouter();
+interface PaletteSearchProps extends IntentPaletteProps {
+  onClose: () => void;
+}
+
+function PaletteSearch({ posts, onClose }: PaletteSearchProps) {
+  const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
-  const [open, setOpen] = useState(false);
+  const [chapter, setChapter] = useState(getChapter(pathname));
   const [query, setQuery] = useState('');
-  const [selectedIndex, setSelectedIndex] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const allCommands: PaletteCommand[] = [
-    ...staticCommands,
-    ...projects.map((project) => ({
-      id: `project-${project.slug}`,
-      group: 'Projects',
-      title: project.title,
-      meta: 'Project',
-      description: project.description,
-      keywords: `project ${project.title} ${project.description}`,
-      href: project.href,
-      external: project.href.startsWith('http'),
-    })),
-    ...posts.map((post) => ({
-      id: `post-${post.slug}`,
-      group: 'Writing',
-      title: post.title,
-      meta: 'Post',
-      description: post.description,
-      keywords: `post writing ${post.title} ${post.description} ${post.slug}`,
-      href: `/posts/${post.slug}`,
-    })),
-  ];
-
+  // Only look in the other chapter when this one has no matches.
   const normalizedQuery = query.trim().toLowerCase();
+  const otherChapter = chapter === 'tech' ? 'sport' : 'tech';
+  const local = searchCommands(chapter, normalizedQuery, posts);
   const matches =
-    normalizedQuery.length === 0
-      ? allCommands.slice(0, 12)
-      : allCommands
-          .filter((command) =>
-            `${command.title} ${command.group} ${command.meta} ${command.description} ${command.keywords}`
-              .toLowerCase()
-              .includes(normalizedQuery),
-          )
-          .slice(0, 12);
+    local.length > 0
+      ? local
+      : searchCommands(otherChapter, normalizedQuery, posts);
+  const visibleChapter =
+    local.length === 0 && matches.length > 0 ? otherChapter : chapter;
+  const switchTo = visibleChapter === 'tech' ? 'sport' : 'tech';
+  const activeCommand =
+    matches.find((item) => item.id === selectedId) ?? matches[0];
 
-  const clampedIndex =
-    matches.length === 0 ? 0 : Math.min(selectedIndex, matches.length - 1);
-  const activeCommand = matches[clampedIndex];
+  function updateQuery(value: string) {
+    setQuery(value);
+    setSelectedId(null);
+    setFeedback(null);
+  }
 
-  function handleOpenChange(nextOpen: boolean) {
-    setOpen(nextOpen);
-    if (nextOpen) {
-      setQuery('');
-      setSelectedIndex(0);
-      setFeedback(null);
-      window.requestAnimationFrame(() => {
-        inputRef.current?.focus();
-      });
+  async function executeCommand(command: PaletteCommand) {
+    if (command.action === 'toggle-theme') {
+      const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
+      setTheme(nextTheme);
+      setFeedback(`Switched to ${nextTheme} theme.`);
+    } else if (command.action === 'copy-email') {
+      try {
+        await navigator.clipboard.writeText(email);
+        setFeedback(`Copied ${email}.`);
+      } catch {
+        setFeedback(`Couldn’t copy ${email}.`);
+      }
+    } else {
+      onClose();
     }
   }
+
+  return (
+    <Command
+      className="flex min-h-0 flex-col"
+      filter={false}
+      onQueryChange={updateQuery}
+      onValueChange={setSelectedId}
+      query={query}
+      value={activeCommand?.id ?? null}
+    >
+      <div className="has-focus-visible:border-foreground/60 flex shrink-0 items-center border-b px-5 py-4 pr-16">
+        <CommandInput
+          aria-label={`Search ${chapterLinks[visibleChapter].label}`}
+          className="placeholder:text-muted-foreground min-h-11 w-full min-w-0 bg-transparent outline-hidden"
+          placeholder={
+            chapter === 'tech'
+              ? 'Search pages, posts, and projects…'
+              : 'Search sports and actions…'
+          }
+          ref={inputRef}
+        />
+      </div>
+      <div className="grid h-108 min-h-0 md:grid-cols-12">
+        <div className="flex min-h-0 min-w-0 flex-col md:col-span-7">
+          <CommandEmpty className="text-muted-foreground overflow-y-auto px-5 py-6 wrap-anywhere empty:hidden">
+            No matches for “{query}”.
+          </CommandEmpty>
+          <CommandList
+            className="grid min-h-0 scroll-py-2 content-start overflow-y-auto overscroll-contain p-2"
+            tabIndex={-1}
+          >
+            {matches.map((command) => (
+              <Fragment key={command.id}>
+                {normalizedQuery === '' && command === actions[0] ? (
+                  <CommandSeparator className="bg-border mx-3 my-2 h-px" />
+                ) : null}
+                <CommandItem
+                  aria-current={command.href === pathname ? 'page' : undefined}
+                  className="data-highlighted:bg-muted flex min-h-11 min-w-0 cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors"
+                  label={command.title}
+                  onSelect={() => executeCommand(command)}
+                  render={
+                    command.href === undefined ? undefined : (
+                      <Link
+                        href={command.href}
+                        prefetch={false}
+                        tabIndex={-1}
+                      />
+                    )
+                  }
+                  value={command.id}
+                >
+                  <span className="truncate">{command.title}</span>
+                  <span className="text-muted-foreground shrink-0">
+                    {command.meta}
+                  </span>
+                </CommandItem>
+              </Fragment>
+            ))}
+          </CommandList>
+        </div>
+        <div className="bg-muted/50 hidden content-start gap-2 overflow-y-auto overscroll-contain border-l p-5 md:col-span-5 md:grid">
+          {activeCommand !== undefined ? (
+            <>
+              <span className="text-muted-foreground">
+                {activeCommand.group}
+              </span>
+              <p className="font-medium">{activeCommand.title}</p>
+              <p className="text-muted-foreground">
+                {activeCommand.description}
+              </p>
+            </>
+          ) : (
+            <p className="text-muted-foreground">
+              {chapter === 'tech'
+                ? 'Try “projects”, “agents”, or “talks”.'
+                : 'Try “freediving”, “running”, or “HYROX”.'}
+            </p>
+          )}
+        </div>
+      </div>
+      <div className="text-muted-foreground flex shrink-0 items-center justify-between gap-2 border-t py-1 pr-2 pl-5">
+        <div aria-live="polite" className="min-w-0 wrap-anywhere">
+          {feedback ?? (
+            <div className="flex items-center gap-4">
+              <span className="flex items-center">
+                <ArrowUp aria-hidden="true" className="size-4" />
+                <ArrowDown aria-hidden="true" className="mr-1.5 size-4" />
+                Navigate
+              </span>
+              <span className="hidden items-center gap-1.5 sm:flex">
+                <CornerDownLeft aria-hidden="true" className="size-4" />
+                Open
+              </span>
+            </div>
+          )}
+        </div>
+        <button
+          aria-label={`Switch to ${chapterLinks[switchTo].label}`}
+          className="hover:bg-muted hover:text-foreground focus-visible:text-foreground inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full px-3 transition-colors"
+          onClick={() => {
+            setChapter(switchTo);
+            updateQuery('');
+            inputRef.current?.focus();
+          }}
+          type="button"
+        >
+          <ArrowLeftRight aria-hidden="true" className="size-4" />
+          {chapterLinks[switchTo].label}
+        </button>
+      </div>
+    </Command>
+  );
+}
+
+export function IntentPalette({ posts }: IntentPaletteProps) {
+  const [open, setOpen] = useState(false);
 
   useEffect(() => {
     function handleShortcut(event: KeyboardEvent) {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
         event.preventDefault();
-        setOpen((current) => {
-          const next = !current;
-          if (next) {
-            setQuery('');
-            setSelectedIndex(0);
-            setFeedback(null);
-            window.requestAnimationFrame(() => {
-              inputRef.current?.focus();
-            });
-          }
-          return next;
-        });
+        setOpen((current) => !current);
       }
     }
 
@@ -232,55 +341,8 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
     };
   }, []);
 
-  function executeCommand(command: PaletteCommand) {
-    if (command.action === 'toggle-theme') {
-      const nextTheme = resolvedTheme === 'dark' ? 'light' : 'dark';
-      setTheme(nextTheme);
-      setFeedback(`Switched to ${nextTheme} theme.`);
-      return;
-    }
-
-    if (command.action === 'copy-email') {
-      if (
-        typeof navigator !== 'undefined' &&
-        navigator.clipboard !== undefined
-      ) {
-        void navigator.clipboard.writeText(email).catch(() => {});
-      }
-      setFeedback(`Copied ${email}.`);
-      return;
-    }
-
-    if (command.href !== undefined) {
-      setOpen(false);
-      if (command.external === true) {
-        window.open(command.href, '_blank', 'noopener,noreferrer');
-      } else {
-        router.push(command.href);
-      }
-    }
-  }
-
-  function handleInputKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
-    if (matches.length === 0) {
-      return;
-    }
-    if (event.key === 'ArrowDown') {
-      event.preventDefault();
-      setSelectedIndex((current) => (current + 1) % matches.length);
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault();
-      setSelectedIndex(
-        (current) => (current - 1 + matches.length) % matches.length,
-      );
-    } else if (event.key === 'Enter' && activeCommand !== undefined) {
-      event.preventDefault();
-      executeCommand(activeCommand);
-    }
-  }
-
   return (
-    <Dialog onOpenChange={handleOpenChange} open={open}>
+    <Dialog onOpenChange={setOpen} open={open}>
       <DialogTrigger
         className="group pressable hidden min-h-11 items-center rounded-full px-1 lg:inline-flex"
         title="Open command palette (⌘K)"
@@ -291,88 +353,16 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
         </kbd>
         <span className="sr-only"> Open command palette</span>
       </DialogTrigger>
-      <DialogContent className="max-h-dialog gap-0 overflow-hidden p-0 pt-0 sm:max-w-2xl">
+      <DialogContent
+        className="max-h-dialog flex w-[calc(100%-2rem)] flex-col gap-0 overflow-hidden p-0 pt-0 sm:max-w-2xl"
+        initialFocus="input"
+      >
         <DialogTitle className="sr-only">Intent switcher</DialogTitle>
         <DialogDescription className="sr-only">
-          Jump to any chapter, search posts and projects, or run an action.
+          Search this chapter or switch chapters. Use the arrow keys to select a
+          result and Enter to open it.
         </DialogDescription>
-        <div className="has-focus-visible:border-foreground/60 flex items-center gap-3 border-b px-5 py-3 pr-16">
-          <input
-            aria-label="Jump to chapter, post, or action"
-            className="placeholder:text-muted-foreground min-h-11 w-full bg-transparent outline-hidden"
-            onChange={(event) => {
-              setQuery(event.target.value);
-              setSelectedIndex(0);
-              setFeedback(null);
-            }}
-            onKeyDown={handleInputKeyDown}
-            placeholder="Switch chapter, search writing, or run an action…"
-            ref={inputRef}
-            type="search"
-            value={query}
-          />
-        </div>
-
-        <div className="grid max-h-96 md:grid-cols-12">
-          <ul
-            aria-label="Matching destinations"
-            className="grid content-start gap-1 overflow-y-auto p-2 md:col-span-7"
-          >
-            {matches.length === 0 ? (
-              <li className="text-muted-foreground px-3 py-6">
-                No matches for “{query}”. Try freediving, hyrox, or mcp.
-              </li>
-            ) : (
-              matches.map((command, index) => {
-                const selected = index === clampedIndex;
-                return (
-                  <li key={command.id}>
-                    <button
-                      aria-current={selected ? 'true' : undefined}
-                      className={cn(
-                        'flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-left transition-colors',
-                        selected ? 'bg-muted' : 'hover:bg-muted/70',
-                      )}
-                      onClick={() => {
-                        executeCommand(command);
-                      }}
-                      onMouseEnter={() => {
-                        setSelectedIndex(index);
-                      }}
-                      type="button"
-                    >
-                      <span className="truncate">{command.title}</span>
-                      <span className="text-muted-foreground shrink-0">
-                        {command.meta}
-                      </span>
-                    </button>
-                  </li>
-                );
-              })
-            )}
-          </ul>
-
-          <div className="bg-muted/50 hidden flex-col justify-between gap-4 border-l p-5 md:col-span-5 md:flex">
-            {activeCommand !== undefined ? (
-              <div className="grid gap-2">
-                <span className="text-muted-foreground">
-                  {activeCommand.group}
-                </span>
-                <p className="font-medium">{activeCommand.title}</p>
-                <p className="text-muted-foreground">
-                  {activeCommand.description}
-                </p>
-              </div>
-            ) : (
-              <p className="text-muted-foreground">
-                Search across Tech and Sports.
-              </p>
-            )}
-            <p className="text-muted-foreground">
-              {feedback ?? 'Use ↑↓ and Enter to jump.'}
-            </p>
-          </div>
-        </div>
+        <PaletteSearch posts={posts} onClose={() => setOpen(false)} />
       </DialogContent>
     </Dialog>
   );

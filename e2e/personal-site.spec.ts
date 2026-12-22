@@ -307,27 +307,111 @@ test('homepage keeps Sports in navigation without a separate section', async ({
   ).toHaveAttribute('href', '/sport');
 });
 
-test('intent switcher opens with ⌘K trigger and jumps between chapters', async ({
+test('the command palette keeps professional links and searches together', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: /⌘K/ });
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
+  const input = dialog.getByRole('combobox', { name: 'Search Tech' });
+  const results = dialog.getByRole('listbox');
+  const selected = dialog.getByRole('option', { selected: true });
+  await expect(input).toBeFocused();
+  expect(
+    (
+      await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze()
+    ).violations,
+  ).toEqual([]);
+  await expect(results).not.toContainText(/sport|freediving|running|hyrox/i);
+  await expect(selected).toHaveAttribute('href', '/');
+  await input.press('ArrowDown');
+  await expect(selected).toHaveAttribute('href', '/posts');
+  await input.press('ArrowDown');
+  await expect(selected).toHaveAttribute('href', '/projects');
+  await input.fill('prompts');
+  await expect(selected).toHaveAttribute('href', '/agents');
+  await input.fill('Sessions');
+  await expect(selected).toHaveAttribute('href', '/speaking');
+  await input.fill('work');
+  await expect(results).not.toContainText(/freediving/i);
+  await input.fill('ConsentFile');
+  await expect(selected).toHaveAttribute(
+    'href',
+    '/posts/coding-agent-consent-system',
+  );
+  await input.fill('one font size');
+  await expect(selected).toHaveAttribute('href', '/posts/font-size');
+  await input.fill('zzzz');
+  await expect(dialog.getByText(/No matches/)).toBeVisible();
+  await expect(dialog).not.toContainText(/freediving|running|hyrox/i);
+  await input.clear();
+  await input.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+});
+
+test('the palette switches in place and reopens in the current chapter', async ({
+  browserName,
+  page,
+}) => {
+  await page.goto('/projects');
+  const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
+  const input = dialog.getByRole('combobox');
+  const results = dialog.getByRole('listbox');
+  await page.getByRole('button', { name: /⌘K/ }).click();
+  await input.fill('agents');
+  // On macOS, WebKit uses Option-Tab to include buttons in the tab order.
+  await input.press(
+    browserName === 'webkit' && process.platform === 'darwin'
+      ? 'Alt+Tab'
+      : 'Tab',
+  );
+  await expect(
+    dialog.getByRole('button', { name: 'Switch to Sports' }),
+  ).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL('/projects');
+  await expect(input).toBeFocused();
+  await expect(input).toHaveValue('');
+  await expect(input).toHaveAccessibleName('Search Sports');
+  await expect(results).not.toContainText(/projects|agents|sessions/i);
+  await expect(results).toContainText('Running');
+  await expect(results).toContainText('HYROX');
+  await input.press('ArrowDown');
+  await input.press('Enter');
+  await expect(page).toHaveURL('/freediving');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(input).toHaveAccessibleName('Search Sports');
+  await dialog.getByRole('button', { name: 'Switch to Tech' }).click();
+  await expect(input).toHaveAccessibleName('Search Tech');
+  await input.press('Escape');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(input).toHaveAccessibleName('Search Sports');
+});
+
+test('explicit searches still jump directly across chapters', async ({
   page,
 }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /⌘K/ }).click();
   const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
-  await expect(dialog).toBeVisible();
-  const input = dialog.getByRole('searchbox', {
-    name: 'Jump to chapter, post, or action',
-  });
-  await input.fill('prompts');
-  await expect(
-    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
-  ).toBeVisible();
-  await input.fill('Agents');
-  await expect(
-    dialog.getByRole('button', { name: /^Agents \/agents$/ }),
-  ).toHaveAttribute('aria-current', 'true');
+  const input = dialog.getByRole('combobox');
+  const selected = dialog.getByRole('option', { selected: true });
   await input.fill('hyrox');
-  await dialog.getByRole('button', { name: /HYROX 8-station ledger/ }).click();
+  await expect(selected).toHaveAttribute('href', '/sport/hyrox');
+  await selected.click();
   await expect(page).toHaveURL('/sport/hyrox');
+  await expect(dialog).toBeHidden();
+  await page.keyboard.press('ControlOrMeta+k');
+  await expect(input).toHaveAccessibleName('Search Sports');
+  await input.fill('agents');
+  await input.press('Enter');
+  await expect(page).toHaveURL('/agents');
 });
 
 test('mcp about page invokes the live MCP sandbox', async ({ page }) => {
