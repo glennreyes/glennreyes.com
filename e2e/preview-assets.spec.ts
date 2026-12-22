@@ -54,6 +54,29 @@ test('mobile glass navigation preserves the direct Tech link with reduced motion
   await expect(page).toHaveURL('/');
 });
 
+test('a direct contact link offers manual copying on a narrow screen', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'clipboard', { value: undefined });
+  });
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/#contact');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  const contact = page.getByRole('region', { name: 'Get in touch' });
+  const copy = contact.getByRole('button', { name: 'Copy email address' });
+  await expect(copy).toBeEnabled();
+  await expect(contact).toBeInViewport({ ratio: 1 });
+  await copy.click();
+  await expect(contact.getByRole('status')).toHaveText(
+    'Copy the selected address.',
+  );
+  expect(await page.evaluate(() => window.getSelection()?.toString())).toBe(
+    'glenn@glennreyes.com',
+  );
+});
+
 test('loads styles, Geist, and freediving photos on the HTTP preview', async ({
   page,
 }) => {

@@ -566,16 +566,31 @@ test('projects use the landing page cards with images', async ({ page }) => {
   );
 });
 
-test('homepage footer keeps the contact invitation', async ({ page }) => {
+test('homepage footer offers email, copy and X in keyboard order', async ({
+  context,
+  page,
+}) => {
+  await context.grantPermissions(['clipboard-write', 'clipboard-read']);
   await page.goto('/');
   const footer = page.getByRole('contentinfo');
-  await expect(
-    footer.getByRole('heading', { name: 'Let’s build something together.' }),
-  ).toBeVisible();
-  await expect(
-    footer.getByRole('link', { name: 'glenn@glennreyes.com' }),
-  ).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
-  const xLink = footer.getByRole('link', { name: 'Glenn Reyes on X' });
+  const contact = footer.getByRole('region', { name: 'Get in touch' });
+  const email = contact.getByRole('link', { name: 'glenn@glennreyes.com' });
+  const copy = contact.getByRole('button', { name: 'Copy email address' });
+  const xLink = contact.getByRole('link', { name: 'Glenn Reyes on X' });
+  await expect(email).toHaveAttribute('href', 'mailto:glenn@glennreyes.com');
+  await expect(copy).toBeEnabled();
+  await email.focus();
+  await page.keyboard.press('Tab');
+  await expect(copy).toBeFocused();
+  await expect(copy).toHaveCSS('outline-style', 'solid');
+  await page.keyboard.press('Enter');
+  await expect(contact.getByRole('status')).toHaveText('Email address copied');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    'glenn@glennreyes.com',
+  );
+  await page.keyboard.press('Tab');
+  await expect(xLink).toBeFocused();
+  await expect(xLink).toHaveCSS('outline-style', 'solid');
   await expect(xLink).toHaveAttribute('href', 'https://x.com/glnnreyes');
   await expect(xLink).toHaveText('');
   await expect(xLink.locator('svg')).toBeVisible();

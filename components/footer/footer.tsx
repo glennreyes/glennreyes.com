@@ -1,9 +1,11 @@
-import { ArrowUpRight } from 'lucide-react';
-
+import portrait from '@/assets/images/photo.jpg';
 import { ThemeToggle } from '@/components/navigation/theme-toggle';
 import { Container } from '@/components/ui/layout/container';
 import { Link } from '@/components/ui/link/link';
-import { email, x } from '@/lib/constants';
+import { SiteImage } from '@/components/ui/site-image';
+import { x } from '@/lib/constants';
+
+import { EmailContact } from './email-contact';
 
 function getCopyrightYear() {
   return process.env.NEXT_PUBLIC_BUILD_YEAR ?? '2026';
@@ -15,28 +17,28 @@ export function Footer() {
       <Container className="grid gap-8 py-10 md:gap-10 md:py-12">
         <section
           aria-labelledby="contact"
-          className="grid gap-6 md:grid-cols-[minmax(0,1fr)_auto] md:items-end"
+          className="grid justify-items-center gap-5 pb-6 text-center md:pb-10"
         >
-          <div className="grid max-w-xl gap-3">
-            <h2 className="font-medium" id="contact">
-              Let’s build something together.
+          <SiteImage
+            alt=""
+            className="size-16 rounded-full object-cover grayscale"
+            sizes="68px"
+            src={portrait}
+          />
+          <div className="grid max-w-md gap-2 text-balance">
+            <h2 className="scroll-mt-48 font-medium" id="contact">
+              Get in touch
             </h2>
             <p className="text-muted-foreground">
-              Have a project, an idea worth exploring, or a stage to share? I’d
-              love to hear about it.
+              Tell me about your project, invite me to speak, or ask about a
+              workshop for your team.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              className="hover:bg-accent focus-visible:bg-accent inline-flex min-h-11 w-fit items-center gap-2 rounded-xl border px-5 py-3 transition-colors"
-              href={'mailto:' + email}
-            >
-              {email}
-              <ArrowUpRight aria-hidden="true" className="size-4" />
-            </Link>
+          <div className="relative -mx-3 flex flex-wrap justify-center gap-2 **:focus-visible:outline-2 **:focus-visible:outline-offset-2 **:focus-visible:outline-teal-600 **:focus-visible:outline-solid">
+            <EmailContact />
             <Link
               aria-label="Glenn Reyes on X"
-              className="hover:bg-accent focus-visible:bg-foreground focus-visible:text-background inline-flex min-h-11 w-12 shrink-0 items-center justify-center rounded-xl border transition-colors"
+              className="pressable hover:bg-accent inline-flex size-11 items-center justify-center rounded-xl border sm:size-12"
               href={`https://x.com/${x}`}
             >
               <svg
