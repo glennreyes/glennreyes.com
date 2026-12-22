@@ -15,7 +15,6 @@ const env = {
   ...process.env,
   TURSO_DATABASE_URL: url,
   TURSO_AUTH_TOKEN: 'local-fixture',
-  STRAVA_RUN_FEED_URL: '',
   PORTFOLIO_TEST_BUILD: '1',
   PLAYWRIGHT_BUILD: '1',
   PLAYWRIGHT_HTML_OPEN: 'never',

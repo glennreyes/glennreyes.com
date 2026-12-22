@@ -24,7 +24,7 @@ const contentSecurityPolicy = [
   "img-src 'self' data: https:",
   "font-src 'self' data:",
   "connect-src 'self' https://vitals.vercel-insights.com https://*.vercel-analytics.com https://giscus.app",
-  'frame-src https://giscus.app https://www.strava.com/athletes/',
+  'frame-src https://giscus.app',
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

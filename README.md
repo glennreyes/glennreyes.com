@@ -57,17 +57,7 @@ High-resolution freediving photos and silent 1080p films from Glenn’s Download
 
 The [running journal](https://glennreyes.com/sport/running#journal) links to Strava when no runs are connected. It never fills gaps with sample workouts.
 
-#### Strava
-
-The [official profile widget](https://support.strava.com/en-us/articles/15402053-sharing-your-activities-and-routes-with-a-strava-embed) loads recent activities directly from Strava. The site does not copy or store Strava data.
-
-1. Check that the default sport under [Display Preferences](https://www.strava.com/settings/display) is **Running**. The widget follows this setting, even though its URL says `latest-rides`.
-2. On the athlete profile, open **Share your Activities** and copy the recent activities iframe's `src` URL. Check it while signed out before enabling it. Strava can include activities shared with Followers as well as Everyone. Only You activities stay private.
-3. Set `STRAVA_RUN_FEED_URL` to that URL and redeploy. The URL is visible to visitors. Use only the share widget for the athlete in `lib/constants.ts`. A malformed URL leaves just the profile link.
-
-#### Apple Health
-
-When `STRAVA_RUN_FEED_URL` is unset, the journal can show pace and distance charts from [Health Auto Export v2](https://help.healthyapps.dev/en/health-auto-export/export-format/workouts/) REST API exports. Enable Garmin Connect's workout/distance permissions and verify a Garmin run reaches Health first.
+The journal can show pace and distance charts from [Health Auto Export v2](https://help.healthyapps.dev/en/health-auto-export/export-format/workouts/) REST API exports from Apple Health. Enable Garmin Connect's workout/distance permissions and verify a Garmin run reaches Health first.
 
 1. Apply `drizzle/activity-summaries.sql` to the chosen Turso database. This PR does not apply changes to the production database.
 2. Set `ACTIVITY_SYNC_TOKEN` to a random secret of at least 32 characters in the deployment environment.
