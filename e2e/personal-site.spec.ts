@@ -292,26 +292,13 @@ test('agent skills keep drafts local and copy the exact preview', async ({
   expect(requests).toEqual([]);
 });
 
-test('homepage keeps freediving visible under Sports', async ({ page }) => {
+test('homepage keeps Sports in navigation without a separate section', async ({
+  page,
+}) => {
   await page.goto('/');
-  const sports = page.getByRole('region', { name: 'Sports' });
-  await expect(sports).toBeVisible();
-  const photo = sports.getByRole('img', {
-    name: /freediver silhouetted in blue water/,
-  });
-  await photo.scrollIntoViewIfNeeded();
-  await expect
-    .poll(() =>
-      photo.evaluate((element) =>
-        element instanceof HTMLImageElement ? element.naturalWidth : 0,
-      ),
-    )
-    .toBeGreaterThan(0);
+  await expect(page.getByRole('region', { name: 'Sports' })).toHaveCount(0);
   await expect(
-    sports.getByRole('link', { name: 'Explore Freediving' }),
-  ).toHaveAttribute('href', '/freediving');
-  await expect(
-    sports.getByRole('link', { name: 'All Sports' }),
+    page.getByRole('link', { name: 'Sports', exact: true }),
   ).toHaveAttribute('href', '/sport');
 });
 
