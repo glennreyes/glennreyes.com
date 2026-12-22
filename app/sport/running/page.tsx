@@ -58,62 +58,60 @@ export default function RunningPage() {
         <p className="text-muted-foreground">{bim2026Race.story}</p>
       </StatCard>
 
-      <div className="grid gap-12 lg:has-[iframe]:flex lg:has-[iframe]:gap-8">
-        <section
-          aria-labelledby="vcm-2027-heading"
-          className="grid min-w-0 flex-1 scroll-mt-28 gap-6 border-t pt-8"
-          id="vcm-2027"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-4">
-            <div className="grid gap-1">
-              <h2 className="font-medium" id="vcm-2027-heading">
-                Vienna City Marathon 2027
-              </h2>
-              <p className="text-muted-foreground">
-                42.2 km · Next on the calendar. High-level training build, month
-                by month.
-              </p>
-            </div>
-            <p className="tabular-nums">
-              <Suspense
-                fallback={
-                  <span className="text-muted-foreground">18 April 2027</span>
-                }
-              >
-                <RaceCountdown compact />
-              </Suspense>
+      <section
+        aria-labelledby="vcm-2027-heading"
+        className="grid scroll-mt-28 gap-6 border-t pt-8"
+        id="vcm-2027"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-4">
+          <div className="grid gap-1">
+            <h2 className="font-medium" id="vcm-2027-heading">
+              Vienna City Marathon 2027
+            </h2>
+            <p className="text-muted-foreground">
+              42.2 km · Next on the calendar. High-level training build, month
+              by month.
             </p>
           </div>
+          <p className="tabular-nums">
+            <Suspense
+              fallback={
+                <span className="text-muted-foreground">18 April 2027</span>
+              }
+            >
+              <RaceCountdown compact />
+            </Suspense>
+          </p>
+        </div>
 
-          <ol className="grid gap-2">
-            {vcm2027Plan.map(({ month, phase, focus }, index) => (
-              <li className="grid gap-2" key={month}>
-                <div className="grid gap-2 rounded-xl border p-5 md:grid-cols-12 md:items-baseline md:gap-4">
-                  <span className="text-muted-foreground tabular-nums md:col-span-3">
-                    {String(index + 1).padStart(2, '0')} · {month}
-                  </span>
-                  <h3 className="font-medium md:col-span-3">{phase}</h3>
-                  <p className="text-muted-foreground md:col-span-6">{focus}</p>
+        <ol className="grid gap-2">
+          {vcm2027Plan.map(({ month, phase, focus }, index) => (
+            <li className="grid gap-2" key={month}>
+              <div className="grid gap-2 rounded-xl border p-5 md:grid-cols-12 md:items-baseline md:gap-4">
+                <span className="text-muted-foreground tabular-nums md:col-span-3">
+                  {String(index + 1).padStart(2, '0')} · {month}
+                </span>
+                <h3 className="font-medium md:col-span-3">{phase}</h3>
+                <p className="text-muted-foreground md:col-span-6">{focus}</p>
+              </div>
+              {index < vcm2027Plan.length - 1 ? (
+                <div
+                  aria-hidden="true"
+                  className="text-muted-foreground flex justify-center py-0.5"
+                >
+                  <ArrowDown className="size-4" />
                 </div>
-                {index < vcm2027Plan.length - 1 ? (
-                  <div
-                    aria-hidden="true"
-                    className="text-muted-foreground flex justify-center py-0.5"
-                  >
-                    <ArrowDown className="size-4" />
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ol>
-        </section>
+              ) : null}
+            </li>
+          ))}
+        </ol>
+      </section>
 
-        <Suspense
-          fallback={<p className="text-muted-foreground">Loading runs…</p>}
-        >
-          <ActivitySummary />
-        </Suspense>
-      </div>
+      <Suspense
+        fallback={<p className="text-muted-foreground">Loading runs…</p>}
+      >
+        <ActivitySummary />
+      </Suspense>
 
       <ChapterDoorways current="sport" />
     </Page>
