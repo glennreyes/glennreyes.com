@@ -199,9 +199,14 @@ test('published personal chapters render full interactive sections', async ({
   await expect(page.getByText('Marathon season')).toHaveCount(0);
   await expect(page.getByText('7:21 /km')).toBeVisible();
   await expect(page.getByText(/Bib/)).toHaveCount(0);
-  await expect(page.getByText('over 12 weeks')).toBeVisible();
-  await expect(page.getByText('Pace trend')).toBeVisible();
-  await expect(page.locator('#journal svg polyline')).toBeVisible();
+  const journal = page.getByRole('region', { name: 'Running journal' });
+  await expect(
+    journal.getByRole('link', { name: 'View recent runs on Strava' }),
+  ).toHaveAttribute('href', 'https://www.strava.com/athletes/14875783');
+  await expect(journal.locator('iframe, time, figure, fieldset')).toHaveCount(
+    0,
+  );
+  await expect(journal.getByText('Pace trend')).toHaveCount(0);
   await expect(page.getByText('Sports overview')).toHaveCount(0);
   await expect(
     page

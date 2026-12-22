@@ -4,12 +4,7 @@ import { useState } from 'react';
 
 import type { DistanceUnit, PublicRun } from '@/lib/running';
 
-import {
-  buildWeeklyRhythm,
-  createSampleRuns,
-  formatDistance,
-  formatPace,
-} from '@/lib/running';
+import { buildWeeklyRhythm, formatDistance, formatPace } from '@/lib/running';
 import { cn } from '@/lib/utils';
 
 const heightSteps = [
@@ -143,23 +138,15 @@ function buildPaceChart(
 }
 
 interface RunningJournalProps {
-  initialActivities: PublicRun[];
+  runs: readonly PublicRun[];
   nowMs: number;
 }
 
-export function RunningJournal({
-  initialActivities,
-  nowMs,
-}: RunningJournalProps) {
+export function RunningJournal({ runs, nowMs }: RunningJournalProps) {
   const [unit, setUnit] = useState<DistanceUnit>('km');
   const [selectedWeekId, setSelectedWeekId] = useState<string | null>(null);
 
-  const hasSyncedRuns = initialActivities.length > 0;
-  const activeRuns = hasSyncedRuns
-    ? initialActivities
-    : createSampleRuns(nowMs);
-
-  const weeks = buildWeeklyRhythm(activeRuns, 12, nowMs);
+  const weeks = buildWeeklyRhythm(runs, 12, nowMs);
   const maxKm = Math.max(...weeks.map((week) => week.distanceKm), 1);
   const totalKm = weeks.reduce((sum, week) => sum + week.distanceKm, 0);
   const activeWeek =
@@ -168,13 +155,13 @@ export function RunningJournal({
       : weeks.find((week) => week.id === selectedWeekId);
   const visibleRuns =
     activeWeek === undefined
-      ? activeRuns.slice(0, 9)
-      : activeRuns.filter(
+      ? runs.slice(0, 9)
+      : runs.filter(
           (run) =>
             run.day >= activeWeek.startDay && run.day <= activeWeek.endDay,
         );
 
-  const paceSource = activeWeek === undefined ? activeRuns : visibleRuns;
+  const paceSource = activeWeek === undefined ? runs : visibleRuns;
   const chart = buildPaceChart(paceSource, unit);
 
   return (
@@ -189,9 +176,7 @@ export function RunningJournal({
             Running journal
           </h2>
           <p className="text-muted-foreground">
-            {hasSyncedRuns
-              ? '12-week volume and pace trend synced from Apple Health.'
-              : '12-week volume and pace rhythm (live sync activates with Apple Health).'}
+            12-week volume and pace trend synced from Apple Health.
           </p>
         </div>
         <button
