@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 
 import {
   buildWeeklyRhythm,
-  createSampleRuns,
   formatDistance,
   formatDurationClock,
   formatPace,
@@ -40,14 +39,5 @@ describe('running helpers', () => {
     expect(formatPace(10, 3000, 'km')).toBe('5:00 /km');
     expect(formatDurationClock(4400)).toBe('1:13:20');
     expect(formatDurationClock(258)).toBe('4:18');
-  });
-
-  it('generates sample preview runs within the 12-week window', () => {
-    const now = Date.parse('2026-12-10T12:00:00Z');
-    const runs = createSampleRuns(now);
-    const buckets = buildWeeklyRhythm(runs, 12, now);
-
-    expect(runs.length).toBeGreaterThan(10);
-    expect(buckets.some((bucket) => bucket.distanceKm > 0)).toBe(true);
   });
 });

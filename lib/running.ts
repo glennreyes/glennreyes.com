@@ -125,34 +125,3 @@ export function formatDurationClock(totalSeconds: number): string {
   }
   return `${minutes}:${String(seconds).padStart(2, '0')}`;
 }
-
-export function createSampleRuns(nowMs: number): PublicRun[] {
-  const currentMonday = getMondayUtcMs(nowMs);
-  const schedule: readonly [number, number, number][] = [
-    [0, 12.4, 3660],
-    [2, 10.0, 2820],
-    [5, 8.6, 2610],
-    [8, 18.2, 5640],
-    [10, 11.5, 3360],
-    [12, 9.2, 2790],
-    [15, 16.0, 4920],
-    [18, 10.4, 3060],
-    [22, 14.5, 4380],
-    [25, 9.0, 2730],
-    [29, 15.2, 4620],
-    [33, 11.0, 3300],
-    [37, 13.8, 4140],
-    [43, 12.0, 3600],
-    [50, 10.5, 3150],
-    [58, 14.0, 4260],
-    [65, 9.6, 2940],
-    [73, 11.4, 3480],
-  ];
-
-  return schedule.map(([daysAgo, distanceKm, durationSeconds], index) => ({
-    id: `sample-${index}`,
-    day: toUtcDay(currentMonday + 2 * dayMs - daysAgo * dayMs),
-    distanceKm,
-    durationSeconds,
-  }));
-}

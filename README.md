@@ -55,16 +55,26 @@ High-resolution freediving photos and silent 1080p films from Glenn’s Download
 
 ### Activity sync
 
-The optional running journal accepts [Health Auto Export v2](https://help.healthyapps.dev/en/health-auto-export/export-format/workouts/) REST API exports from Apple Health. Enable Garmin Connect's workout/distance permissions and verify a Garmin run reaches Health first.
+The [running journal](https://glennreyes.com/sport/running#journal) links to Strava when no runs are connected. It never fills gaps with sample workouts.
+
+#### Strava
+
+The [official profile widget](https://support.strava.com/en-us/articles/15402053-sharing-your-activities-and-routes-with-a-strava-embed) loads recent activities directly from Strava. The site does not copy or store Strava data.
+
+1. Check that the default sport under [Display Preferences](https://www.strava.com/settings/display) is **Running**. The widget follows this setting, even though its URL says `latest-rides`.
+2. On the athlete profile, open **Share your Activities** and copy the recent activities iframe's `src` URL. Check it while signed out before enabling it. Strava can include activities shared with Followers as well as Everyone. Only You activities stay private.
+3. Set `STRAVA_RUN_FEED_URL` to that URL and redeploy. The URL is visible to visitors. Use only the share widget for the athlete in `lib/constants.ts`. A malformed URL leaves just the profile link.
+
+#### Apple Health
+
+When `STRAVA_RUN_FEED_URL` is unset, the journal can show pace and distance charts from [Health Auto Export v2](https://help.healthyapps.dev/en/health-auto-export/export-format/workouts/) REST API exports. Enable Garmin Connect's workout/distance permissions and verify a Garmin run reaches Health first.
 
 1. Apply `drizzle/activity-summaries.sql` to the chosen Turso database. This PR does not apply changes to the production database.
 2. Set `ACTIVITY_SYNC_TOKEN` to a random secret of at least 32 characters in the deployment environment.
 3. Configure Health Auto Export: REST API, POST to `https://glennreyes.com/api/integrations/health`, JSON, Workouts, export version 2, header `Authorization: Bearer <ACTIVITY_SYNC_TOKEN>`. Export running workouts; disable routes, detailed workout metrics, and metadata. Keep each batch below 1 MB and 500 workouts.
 4. Send a small test export and check the Running page before enabling recurring exports on the phone. iOS background timing depends on device availability and permissions.
 
-The endpoint stores only running summaries, converts distance to kilometres, hashes source IDs, and deduplicates overlapping watch recordings. Only date, distance, and duration appear publicly. Every imported run is intended for the public journal; select appropriate workouts before sending. Other sports are ignored. No routes, heart rate, or health metrics are stored. Without a token, the journal stays hidden. Precise start times are used privately for sorting and duplicate detection.
-
-Strava remains linked as the full activity destination. This site does not redistribute data from the Strava API.
+The endpoint stores only running summaries, converts distance to kilometres, hashes source IDs, and deduplicates overlapping watch recordings. The journal shows date, distance, duration and calculated pace. Every imported run is intended for the public journal. Select appropriate workouts before sending. Other sports are ignored. No routes, heart rate, or health metrics are stored. Precise start times are used privately for sorting and duplicate detection.
 
 ### Instagram sync
 
