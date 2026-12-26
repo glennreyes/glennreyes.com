@@ -10,6 +10,10 @@ jobs:
   test:
     timeout-minutes: 10
     runs-on: ubuntu-24.04
+    container:
+      # Match the Playwright release in bun.lock for preinstalled browsers and Linux libraries.
+      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      options: --shm-size=1g
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -19,16 +23,17 @@ jobs:
         with:
           node-version: 24
 
+      # Use npm so installing the pinned Bun version doesn't depend on unzip in the image.
       - name: Set up Bun
-        uses: oven-sh/setup-bun@v2
-        with:
-          bun-version-file: package.json
+        run: |
+          package_manager=$(node -p "require('./package.json').packageManager")
+          npm install --global --no-audit --no-fund "$package_manager"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
       - name: Install Playwright browsers
-        run: bun playwright install chromium webkit --with-deps
+        run: bun playwright install chromium webkit
 
       - name: Test the production build with a local speaking archive
         run: bun run test:e2e:fixture
