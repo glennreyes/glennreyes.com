@@ -1,3 +1,4 @@
+import { and, gte, lte, sql } from 'drizzle-orm';
 import {
   afterAll,
   beforeEach,
@@ -24,6 +25,8 @@ vi.mock('@/lib/db', async () => {
   return { db: drizzle(client, { schema }) };
 });
 import { activitySummaries } from '@/drizzle/schema';
+import type { RunningActivity } from '@/lib/activities';
+import { isDuplicateRun, runMatchTolerance } from '@/lib/activities';
 import { db } from '@/lib/db';
 import { getRunningActivities, saveRunningActivities } from './activity-store';
 
@@ -40,6 +43,66 @@ function storedRuns() {
     .from(activitySummaries)
     .orderBy(activitySummaries.startedAt);
 }
+function storedRunsWithRowId() {
+  return db
+    .select({
+      rowid: sql<number>`rowid`,
+      id: activitySummaries.id,
+      day: activitySummaries.day,
+      startedAt: activitySummaries.startedAt,
+      distanceKm: activitySummaries.distanceKm,
+      durationSeconds: activitySummaries.durationSeconds,
+    })
+    .from(activitySummaries)
+    .orderBy(sql`rowid`);
+}
+async function saveRunningActivitiesReference(activities: RunningActivity[]) {
+  if (activities.length === 0) {
+    return;
+  }
+  const { startSeconds } = runMatchTolerance;
+  await db.transaction(async (transaction) => {
+    for (const activity of activities) {
+      const candidates = await transaction
+        .select()
+        .from(activitySummaries)
+        .where(
+          and(
+            gte(activitySummaries.startedAt, activity.startedAt - startSeconds),
+            lte(activitySummaries.startedAt, activity.startedAt + startSeconds),
+          ),
+        );
+      const duplicate = candidates.find((candidate) =>
+        isDuplicateRun(candidate, activity),
+      );
+      const row = { ...activity, id: duplicate?.id ?? activity.id };
+      await transaction
+        .insert(activitySummaries)
+        .values(row)
+        .onConflictDoUpdate({
+          target: activitySummaries.id,
+          set: {
+            day: row.day,
+            startedAt: row.startedAt,
+            distanceKm: row.distanceKm,
+            durationSeconds: row.durationSeconds,
+          },
+        });
+    }
+  });
+}
+function createGenerator(initialSeed: number) {
+  let state = initialSeed >>> 0;
+  return {
+    next() {
+      state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+      return state / 4294967296;
+    },
+    int(limit: number) {
+      return Math.floor(this.next() * limit);
+    },
+  };
+}
 describe('Running journal storage', () => {
   beforeEach(async () => {
     vi.stubEnv('ACTIVITY_SYNC_TOKEN', 'test-token');
@@ -49,7 +112,7 @@ describe('Running journal storage', () => {
     vi.unstubAllEnvs();
     db.$client.close();
   });
-  it('sends a full import in one client batch and skips empty imports', async () => {
+  it('sends a full import in one write-mode batch and skips empty imports', async () => {
     const batch = vi.spyOn(db.$client, 'batch');
     onTestFinished(() => batch.mockRestore());
     await saveRunningActivities([]);
@@ -62,7 +125,47 @@ describe('Running journal storage', () => {
     }));
     await saveRunningActivities(runs);
     expect(batch).toHaveBeenCalledTimes(1);
+    expect(batch.mock.calls[0]?.[1]).toBe('write');
     expect(await db.$count(activitySummaries)).toBe(runs.length);
+  });
+  it('uses the startedAt index without table scan or temporary sort', async () => {
+    const batch = vi.spyOn(db.$client, 'batch');
+    onTestFinished(() => batch.mockRestore());
+    await saveRunningActivities([run]);
+    const statement = batch.mock.calls[0]?.[0]?.[0];
+    expect(statement).toBeDefined();
+    if (
+      statement === undefined ||
+      typeof statement === 'string' ||
+      Array.isArray(statement)
+    ) {
+      throw new Error('Expected parameterized statement object');
+    }
+    const { createClient } = await import('@libsql/client');
+    const { readFile } = await import('node:fs/promises');
+    const path = await import('node:path');
+    const inspector = createClient({ url: 'file::memory:' });
+    try {
+      const migration = await readFile(
+        path.resolve(process.cwd(), 'drizzle/activity-summaries.sql'),
+        'utf8',
+      );
+      await inspector.executeMultiple(migration);
+      const plan = await inspector.execute({
+        sql: 'EXPLAIN QUERY PLAN ' + statement.sql,
+        args: statement.args,
+      });
+      const details = plan.rows
+        .map((row) => (typeof row.detail === 'string' ? row.detail : ''))
+        .join('\n');
+      expect(details).toContain(
+        'SEARCH ActivitySummary USING INDEX ActivitySummary_startedAt',
+      );
+      expect(details).not.toContain('SCAN ActivitySummary');
+      expect(details).not.toContain('TEMP B-TREE');
+    } finally {
+      inspector.close();
+    }
   });
   it('deduplicates two watch recordings arriving in different requests', async () => {
     await saveRunningActivities([run]);
@@ -109,10 +212,13 @@ describe('Running journal storage', () => {
   it.each([
     { start: 90, duration: 120, from: 0.2, to: 0.4, rows: 1 },
     { start: -90, duration: -120, from: 5, to: 4.801, rows: 1 },
+    { start: 0, duration: 0, from: 0.1, to: 0.3, rows: 1 },
+    { start: 0, duration: 0, from: 299.8, to: 300, rows: 1 },
     { start: 91, duration: 0, from: 5, to: 5, rows: 2 },
     { start: 0, duration: -121, from: 5, to: 5, rows: 2 },
-    // 5.2 - 5 is just over 0.2 in both JavaScript and SQLite.
+    // 5.2 - 5 and 100.2 - 100 are just over 0.2 in both JavaScript and SQLite.
     { start: 0, duration: 0, from: 5, to: 5.2, rows: 2 },
+    { start: 0, duration: 0, from: 100, to: 100.2, rows: 2 },
   ])(
     'checks start and duration offsets of $start s and $duration s with $from vs $to km',
     async ({ start, duration, from, to, rows }) => {
@@ -145,6 +251,106 @@ describe('Running journal storage', () => {
     }
     await saveRunningActivities([updated, next]);
     expect(await storedRuns()).toEqual([updated, next]);
+  });
+  it('replays a committed batch idempotently after a lost response', async () => {
+    const existing = [
+      { ...run, id: 'seed-0', startedAt: run.startedAt, distanceKm: 5 },
+      {
+        ...run,
+        id: 'seed-1',
+        startedAt: run.startedAt + 7200,
+        distanceKm: 6.1,
+      },
+    ];
+    await saveRunningActivities(existing);
+    const incoming = [
+      {
+        ...run,
+        id: 'watch-b',
+        startedAt: run.startedAt + 45,
+        distanceKm: 5.15,
+        durationSeconds: 1840,
+      },
+      {
+        ...run,
+        id: 'seed-1',
+        startedAt: run.startedAt + 7220,
+        distanceKm: 6.2,
+      },
+      {
+        ...run,
+        id: 'brand-new',
+        startedAt: run.startedAt + 14400,
+        distanceKm: 10.5,
+      },
+    ];
+    await saveRunningActivities(incoming);
+    const afterCommit = await storedRunsWithRowId();
+    // Replaying the same payload after a lost client reply leaves rows intact.
+    await saveRunningActivities(incoming);
+    expect(await storedRunsWithRowId()).toEqual(afterCommit);
+  });
+  it('matches the row-by-row reference across seeded batches and a 500-run cluster', async () => {
+    const rng = createGenerator(1226);
+    const spans = [180, 900, 4800];
+    const makeRun = (idLimit: number, span: number): RunningActivity => ({
+      id: 'id-' + String(rng.int(idLimit)).padStart(3, '0'),
+      day: '2026-10-' + String(1 + rng.int(5)).padStart(2, '0'),
+      startedAt:
+        run.startedAt + (rng.next() < 0.35 ? rng.int(4) * 45 : rng.int(span)),
+      distanceKm:
+        Math.round((5 + rng.next() * (rng.next() < 0.7 ? 0.3 : 3)) * 1000) /
+        1000,
+      durationSeconds: 1800 + rng.int(rng.next() < 0.7 ? 150 : 900),
+    });
+
+    for (let testCase = 0; testCase < 80; testCase++) {
+      const span = spans[rng.int(spans.length)] ?? 900;
+      const idLimit = 5 + rng.int(20);
+      const seedRows = Array.from({ length: rng.int(10) }, () =>
+        makeRun(idLimit, span),
+      ).filter(
+        (candidate, index, rows) =>
+          rows.findIndex((other) => other.id === candidate.id) === index,
+      );
+      const batches = Array.from({ length: 1 + rng.int(3) }, () =>
+        Array.from({ length: 1 + rng.int(16) }, () => makeRun(idLimit, span)),
+      );
+
+      await db.delete(activitySummaries);
+      if (seedRows.length > 0) {
+        await db.insert(activitySummaries).values(seedRows);
+      }
+      for (const batch of batches) {
+        await saveRunningActivitiesReference(batch);
+      }
+      const expected = await storedRunsWithRowId();
+
+      await db.delete(activitySummaries);
+      if (seedRows.length > 0) {
+        await db.insert(activitySummaries).values(seedRows);
+      }
+      for (const batch of batches) {
+        await saveRunningActivities(batch);
+      }
+      expect(await storedRunsWithRowId()).toEqual(expected);
+    }
+
+    // Worst supported batch size (500 runs) all clustered inside one +-90s window.
+    const clustered = Array.from({ length: 500 }, (_, index) => ({
+      id: 'cluster-' + String(index),
+      day: run.day,
+      startedAt: run.startedAt + (index % 181) - 90,
+      distanceKm: Math.round((1 + (index % 250) * 0.5) * 1000) / 1000,
+      durationSeconds: 1800 + (index % 200),
+    }));
+    await db.delete(activitySummaries);
+    await saveRunningActivitiesReference(clustered);
+    const expectedCluster = await storedRunsWithRowId();
+
+    await db.delete(activitySummaries);
+    await saveRunningActivities(clustered);
+    expect(await storedRunsWithRowId()).toEqual(expectedCluster);
   });
   it('keeps separate sessions and returns the latest first', async () => {
     await saveRunningActivities([

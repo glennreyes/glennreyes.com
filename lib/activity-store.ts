@@ -37,13 +37,23 @@ function upsertRun(run: RunningActivity) {
       },
     });
 }
+function bindValue(value: unknown): string | number {
+  if (typeof value === 'string' || typeof value === 'number') {
+    return value;
+  }
+  throw new TypeError('Unexpected running activity parameter');
+}
+function upsertStatement(run: RunningActivity) {
+  const query = upsertRun(run).toSQL();
+  return { sql: query.sql, args: query.params.map(bindValue) };
+}
 export async function saveRunningActivities(activities: RunningActivity[]) {
-  const [first, ...rest] = activities;
-  if (first === undefined) {
+  if (activities.length === 0) {
     return;
   }
-  // Each lookup sees preceding writes in the same atomic libSQL batch.
-  await db.batch([upsertRun(first), ...rest.map(upsertRun)]);
+  // Run every upsert in one write-mode libSQL batch so each lookup sees prior
+  // writes and concurrent writers queue with BEGIN IMMEDIATE.
+  await db.$client.batch(activities.map(upsertStatement), 'write');
 }
 export async function getRunningActivities() {
   'use cache';

@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { revalidateTag } from 'next/cache';
 import { z } from 'zod';
 
+import type { RunningActivity } from '@/lib/activities';
 import { normalizeHealthExport } from '@/lib/activities';
 import { saveRunningActivities } from '@/lib/activity-store';
 
@@ -44,20 +45,25 @@ export async function POST(request: Request) {
         );
       }
     }
-    const input: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    const activities = normalizeHealthExport(input);
+    let activities: RunningActivity[];
+    try {
+      const input: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+      activities = normalizeHealthExport(input);
+    } catch (error) {
+      if (error instanceof SyntaxError || error instanceof z.ZodError) {
+        return Response.json(
+          { error: 'Invalid Health Auto Export v2 payload' },
+          { status: 400 },
+        );
+      }
+      throw error;
+    }
     await saveRunningActivities(activities);
     if (activities.length > 0) {
       revalidateTag('activities', 'max');
     }
     return Response.json({ imported: activities.length });
-  } catch (error) {
-    if (error instanceof SyntaxError || error instanceof z.ZodError) {
-      return Response.json(
-        { error: 'Invalid Health Auto Export v2 payload' },
-        { status: 400 },
-      );
-    }
+  } catch {
     return Response.json(
       { error: 'Activity import is temporarily unavailable' },
       { status: 503 },
