@@ -16,7 +16,7 @@
     "test:watch": "vitest",
     "test:ui": "vitest --ui",
     "test:e2e": "playwright test",
-    "test:e2e:fixture": "bun scripts/test-portfolio.ts",
+    "test:e2e:fixture": "bun scripts/run-fixture.ts",
     "test:e2e:ui": "playwright test --ui",
     "mcp:server": "bun scripts/mcp-server.ts",
     "mcp:inspector": "bunx @modelcontextprotocol/inspector bun scripts/mcp-server.ts",
