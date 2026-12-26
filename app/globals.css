@@ -64,6 +64,27 @@
 [data-color-scheme='dark'] {
   color-scheme: dark;
 }
+/* Switch foreground and background together, keeping motion such as button
+   presses and dialog fades independent of the color change. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-changing-theme] {
+    :is(body, .transition-colors, .transition-\[color\]) {
+      transition-property: none;
+    }
+    .pressable:not(.transition-none) {
+      transition: scale 100ms ease-out;
+    }
+    .transition:not(
+      .transition-none,
+      .focus\:transition-none:focus,
+      .focus-visible\:transition-none:focus-visible
+    ) {
+      transition-property:
+        opacity, box-shadow, transform, translate, scale, rotate, filter,
+        backdrop-filter;
+    }
+  }
+}
 :root,
 [data-color-scheme] {
   --radius: 0.5rem;
@@ -762,5 +783,11 @@ html[data-restoring] {
   *::after {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
+  }
+  html[data-changing-theme],
+  html[data-changing-theme] *,
+  html[data-changing-theme] *::before,
+  html[data-changing-theme] *::after {
+    transition-duration: 0s !important;
   }
 }
