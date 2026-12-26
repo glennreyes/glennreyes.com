@@ -1,5 +1,13 @@
+import { desc, eq } from 'drizzle-orm';
 import { cache } from 'react';
 
+import {
+  appearances,
+  events as eventsTable,
+  locations,
+  talks,
+  workshops,
+} from '@/drizzle/schema';
 import { withAppearanceRecording } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
@@ -9,42 +17,105 @@ const EVENT_URL_OVERRIDES: Record<string, string> = {
     'https://www.meetup.com/reactjs-philippines/events/305645222',
 };
 
-async function fetchAllEvents() {
+interface EventLocation {
+  city: string;
+  country: string;
+  state: string | null;
+}
+
+interface EventSummary {
+  name: string;
+  slug: string;
+  startDate: Date;
+  location: EventLocation;
+}
+
+interface EventAppearanceSummary {
+  talk: { title: string } | null;
+  workshop: { title: string } | null;
+}
+
+interface EventWithAppearances extends EventSummary {
+  appearances: EventAppearanceSummary[];
+}
+
+async function fetchEventSummaries(): Promise<EventSummary[]> {
   'use cache';
   cacheForHours('events');
 
-  return db.query.events.findMany({
-    columns: {
-      name: true,
-      slug: true,
-      startDate: true,
-    },
-    orderBy: (events, { desc }) => [desc(events.startDate)],
-    with: {
-      appearances: {
-        columns: {},
-        with: {
-          talk: {
-            columns: {
-              title: true,
-            },
-          },
-          workshop: {
-            columns: {
-              title: true,
-            },
-          },
-        },
-      },
+  return db
+    .select({
+      name: eventsTable.name,
+      slug: eventsTable.slug,
+      startDate: eventsTable.startDate,
       location: {
-        columns: {
-          city: true,
-          country: true,
-          state: true,
-        },
+        city: locations.city,
+        country: locations.country,
+        state: locations.state,
       },
-    },
-  });
+    })
+    .from(eventsTable)
+    .innerJoin(locations, eq(eventsTable.locationId, locations.id))
+    .orderBy(desc(eventsTable.startDate));
+}
+
+export const getEventSummaries = cache(fetchEventSummaries);
+
+async function fetchAllEvents(): Promise<EventWithAppearances[]> {
+  'use cache';
+  cacheForHours('events');
+
+  const [eventRows, appearanceRows] = await Promise.all([
+    db
+      .select({
+        id: eventsTable.id,
+        name: eventsTable.name,
+        slug: eventsTable.slug,
+        startDate: eventsTable.startDate,
+        location: {
+          city: locations.city,
+          country: locations.country,
+          state: locations.state,
+        },
+      })
+      .from(eventsTable)
+      .innerJoin(locations, eq(eventsTable.locationId, locations.id))
+      .orderBy(desc(eventsTable.startDate)),
+    db
+      .select({
+        eventId: appearances.eventId,
+        talkTitle: talks.title,
+        workshopTitle: workshops.title,
+      })
+      .from(appearances)
+      .leftJoin(talks, eq(appearances.talkId, talks.id))
+      .leftJoin(workshops, eq(appearances.workshopId, workshops.id)),
+  ]);
+
+  const appearancesByEvent = new Map<string, EventAppearanceSummary[]>();
+
+  for (const row of appearanceRows) {
+    const entry: EventAppearanceSummary = {
+      talk: row.talkTitle === null ? null : { title: row.talkTitle },
+      workshop:
+        row.workshopTitle === null ? null : { title: row.workshopTitle },
+    };
+    const existing = appearancesByEvent.get(row.eventId);
+
+    if (existing === undefined) {
+      appearancesByEvent.set(row.eventId, [entry]);
+    } else {
+      existing.push(entry);
+    }
+  }
+
+  return eventRows.map(({ id, name, slug, startDate, location }) => ({
+    name,
+    slug,
+    startDate,
+    appearances: appearancesByEvent.get(id) ?? [],
+    location,
+  }));
 }
 
 export const getAllEvents = cache(fetchAllEvents);
@@ -118,7 +189,7 @@ async function fetchEventBySlug(slug: string) {
       slug: true,
       url: true,
     },
-    where: (events, { eq }) => eq(events.slug, slug),
+    where: eq(eventsTable.slug, slug),
     with: {
       appearances: {
         columns: {

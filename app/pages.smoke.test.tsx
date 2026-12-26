@@ -22,37 +22,45 @@ vi.mock('@/lib/time', () => ({
   getTimestamp: async () => new Date('2024-01-01').getTime(),
 }));
 
-vi.mock('@/lib/events', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/events')>()),
-  getAllEvents: async () => [
-    {
-      name: 'Test Event',
-      slug: 'test-event',
-      startDate: new Date('2025-12-01'),
-      location: {
-        city: 'Test City',
-        country: 'Test Country',
-        state: null,
-      },
-    },
-  ],
-  getEventBySlug: async () => ({
+vi.mock('@/lib/events', async (importOriginal) => {
+  const mockEventSummary = {
     name: 'Test Event',
     slug: 'test-event',
     startDate: new Date('2025-12-01'),
-    endDate: new Date('2025-12-02'),
-    url: 'https://test.com',
     location: {
       city: 'Test City',
       country: 'Test Country',
       state: null,
-      name: 'Test Venue',
-      address: '123 Test St',
-      zip: '12345',
     },
-    appearances: [],
-  }),
-}));
+  };
+
+  return {
+    ...(await importOriginal<typeof import('@/lib/events')>()),
+    getEventSummaries: async () => [mockEventSummary],
+    getAllEvents: async () => [
+      {
+        ...mockEventSummary,
+        appearances: [],
+      },
+    ],
+    getEventBySlug: async () => ({
+      name: 'Test Event',
+      slug: 'test-event',
+      startDate: new Date('2025-12-01'),
+      endDate: new Date('2025-12-02'),
+      url: 'https://test.com',
+      location: {
+        city: 'Test City',
+        country: 'Test Country',
+        state: null,
+        name: 'Test Venue',
+        address: '123 Test St',
+        zip: '12345',
+      },
+      appearances: [],
+    }),
+  };
+});
 
 vi.mock('@/lib/talks', () => ({
   getAllTalks: async () => [
