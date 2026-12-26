@@ -19,10 +19,10 @@ import type { SectionId } from '@/lib/remix';
 import {
   availableSections,
   matchSections,
+  parseRemixResult,
   presets,
   promptLimit,
   readRemix,
-  remixResult,
 } from '@/lib/remix';
 import { cn } from '@/lib/utils';
 
@@ -246,10 +246,10 @@ export function Remix({ children, stories }: RemixProps) {
         ]),
       });
       if (response.status === 200) {
-        const result = remixResult.safeParse(await response.json());
-        if (result.success && !controller.signal.aborted) {
+        const result = parseRemixResult(await response.json());
+        if (result !== null && !controller.signal.aborted) {
           apply({
-            ...result.data,
+            ...result,
             duration: Math.round(performance.now() - start),
           });
           return;

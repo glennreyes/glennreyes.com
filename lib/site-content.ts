@@ -1,24 +1,16 @@
-import { z } from 'zod';
+export type MediaTag = 'napaling' | 'moalboal' | 'film';
 
-import { formatDurationClock, formatPace } from '@/lib/running';
+export interface SiteMedia {
+  id: string;
+  src: `/media/${string}`;
+  alt: string;
+  caption: string;
+  collection: string;
+  video?: `/media/${string}`;
+  tags?: MediaTag[];
+}
 
-const mediaTagSchema = z.enum(['napaling', 'moalboal', 'film']);
-
-export type MediaTag = z.infer<typeof mediaTagSchema>;
-
-export const mediaSchema = z.object({
-  id: z.string(),
-  src: z.string().startsWith('/media/'),
-  alt: z.string().min(1),
-  caption: z.string().min(1),
-  collection: z.string(),
-  video: z.string().startsWith('/media/').optional(),
-  tags: z.array(mediaTagSchema).optional(),
-});
-
-export type SiteMedia = z.infer<typeof mediaSchema>;
-
-export const freedivingMedia = z.array(mediaSchema).parse([
+export const freedivingMedia: SiteMedia[] = [
   {
     id: 'cave',
     src: '/media/freediving/cave.webp',
@@ -53,7 +45,7 @@ export const freedivingMedia = z.array(mediaSchema).parse([
     collection: 'Moalboal · June 2025',
     tags: ['moalboal'],
   },
-]);
+];
 
 export interface HyroxStation {
   id: string;
@@ -199,12 +191,6 @@ export const bim2026Race: RaceCardContent & { quote: string; story: string } = {
     'After breaking my shin and tearing my ACL in 2023, running 21.1 km wasn’t something I pictured doing anytime soon. BIM 2026 was about showing up at 3:00 AM, enjoying the run, and making it to the finish, with lechon doing the heavy lifting for carb loading.',
 };
 
-const barcelona = hyroxSummary.baseline;
-const stationTotalSeconds = hyroxStations.reduce(
-  (total, station) => total + station.baselineSeconds,
-  0,
-);
-
 export const hyroxBarcelonaRace: RaceCardContent & {
   highlights: readonly string[];
 } = {
@@ -213,18 +199,11 @@ export const hyroxBarcelonaRace: RaceCardContent & {
   detail: 'Doubles Mixed',
   stravaUrl: 'https://www.strava.com/activities/20949931920',
   stats: [
-    { label: 'Finish', value: formatDurationClock(barcelona.finishSeconds) },
-    { label: 'Runs', value: formatDurationClock(barcelona.runTotalSeconds) },
-    { label: 'Stations', value: formatDurationClock(stationTotalSeconds) },
-    { label: 'Roxzone', value: formatDurationClock(barcelona.roxzoneSeconds) },
-    {
-      label: 'Avg run',
-      value: formatPace(
-        barcelona.runSplitSeconds.length,
-        barcelona.runTotalSeconds,
-        'km',
-      ),
-    },
+    { label: 'Finish', value: '1:27:56' },
+    { label: 'Runs', value: '45:55' },
+    { label: 'Stations', value: '34:04' },
+    { label: 'Roxzone', value: '8:01' },
+    { label: 'Avg run', value: '5:44 /km' },
     { label: 'Age group', value: '35–39' },
   ],
   highlights: [

@@ -1,6 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { matchSections, presets, readRemix, remixLayout } from './remix';
+import {
+  isRemixLayout,
+  matchSections,
+  parseRemixResult,
+  presets,
+  readRemix,
+} from './remix';
 
 describe('homepage remixes', () => {
   it('round-trips the order of every preset through a share link', () => {
@@ -14,6 +20,8 @@ describe('homepage remixes', () => {
     '',
     'about.about',
     '__proto__',
+    'constructor',
+    'toString',
     'about.unknown',
     'talk..hyrox',
     'writing.mcp.talk.about.running.hyrox',
@@ -45,7 +53,84 @@ describe('homepage remixes', () => {
       'AI coding, conferences, projects, hiking, sports, running, and workshops',
       [],
     );
-    expect(remixLayout.safeParse(combined).success).toBe(true);
+    expect(isRemixLayout(combined)).toBe(true);
     expect(combined).toHaveLength(5);
+  });
+
+  it('validates AI remix payloads and rejects malformed responses', () => {
+    expect(
+      parseRemixResult({
+        sections: ['mcp', 'about'],
+        source: 'ai',
+        model: 'amazon/nova-micro',
+        tokens: 42,
+      }),
+    ).toEqual({
+      sections: ['mcp', 'about'],
+      source: 'ai',
+      model: 'amazon/nova-micro',
+      tokens: 42,
+    });
+
+    expect(
+      parseRemixResult({
+        sections: ['talk'],
+        source: 'ai',
+      }),
+    ).toEqual({
+      sections: ['talk'],
+      source: 'ai',
+    });
+
+    const invalidPayloads: unknown[] = [
+      null,
+      undefined,
+      'ai',
+      ['talk'],
+      { sections: [], source: 'ai' },
+      { sections: ['about', 'about'], source: 'ai' },
+      { sections: ['unknown'], source: 'ai' },
+      {
+        sections: ['consentfile', 'skills', 'aguila', 'talk', 'mcp', 'about'],
+        source: 'ai',
+      },
+      { sections: ['about'], source: 'local' },
+      { sections: ['about'], source: 'ai', model: 123 },
+      { sections: ['about'], source: 'ai', model: null },
+      { sections: ['about'], source: 'ai', tokens: '42' },
+      { sections: ['about'], source: 'ai', tokens: Number.NaN },
+      { sections: ['about'], source: 'ai', tokens: Number.POSITIVE_INFINITY },
+    ];
+
+    for (const payload of invalidPayloads) {
+      expect(parseRemixResult(payload)).toBeNull();
+    }
+  });
+});
+
+describe('unpublished personal chapters', () => {
+  afterEach(() => {
+    vi.doUnmock('@/lib/constants');
+    vi.resetModules();
+  });
+
+  it('rejects sports sections in query params and AI payloads when unpublished', async () => {
+    vi.resetModules();
+    vi.doMock('@/lib/constants', () => ({
+      personalChaptersPublished: false,
+    }));
+
+    const unpublishedRemix = await import('./remix');
+
+    expect(unpublishedRemix.readRemix('about.freediving')).toEqual([]);
+    expect(unpublishedRemix.readRemix('running')).toEqual([]);
+    expect(unpublishedRemix.readRemix('hyrox')).toEqual([]);
+    expect(unpublishedRemix.readRemix('about.mcp')).toEqual(['about', 'mcp']);
+    expect(
+      unpublishedRemix.parseRemixResult({
+        sections: ['freediving'],
+        source: 'ai',
+      }),
+    ).toBeNull();
   });
 });

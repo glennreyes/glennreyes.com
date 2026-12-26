@@ -1,8 +1,6 @@
-import { z } from 'zod';
-
 import { personalChaptersPublished } from '@/lib/constants';
 
-export const sectionId = z.enum([
+export const sectionIds = [
   'consentfile',
   'skills',
   'aguila',
@@ -15,32 +13,45 @@ export const sectionId = z.enum([
   'freediving',
   'running',
   'hyrox',
-]);
+] as const;
 
-export type SectionId = z.infer<typeof sectionId>;
+export type SectionId = (typeof sectionIds)[number];
 
-const sports: SectionId[] = ['freediving', 'running', 'hyrox'];
+const sports: readonly SectionId[] = ['freediving', 'running', 'hyrox'];
 
-export const availableSections = sectionId.options.filter(
+export const availableSections: SectionId[] = sectionIds.filter(
   (id) => personalChaptersPublished || !sports.includes(id),
 );
+
+const availableSectionSet = new Set<string>(availableSections);
 
 export const maxSections = 5;
 export const promptLimit = 240;
 
-export const remixLayout = z
-  .array(sectionId)
-  .min(1)
-  .max(maxSections)
-  .refine(
-    (ids) =>
-      new Set(ids).size === ids.length &&
-      ids.every((id) => availableSections.includes(id)),
-  );
+function isAvailableSectionId(value: unknown): value is SectionId {
+  return typeof value === 'string' && availableSectionSet.has(value);
+}
 
-export function readRemix(value: string | null) {
-  const result = remixLayout.safeParse(value?.split('.'));
-  return result.success ? result.data : [];
+export function isRemixLayout(value: unknown): value is SectionId[] {
+  if (!Array.isArray(value) || value.length < 1 || value.length > maxSections) {
+    return false;
+  }
+  const seen = new Set<SectionId>();
+  for (const item of value) {
+    if (!isAvailableSectionId(item) || seen.has(item)) {
+      return false;
+    }
+    seen.add(item);
+  }
+  return true;
+}
+
+export function readRemix(value: string | null): SectionId[] {
+  if (value === null || value === '') {
+    return [];
+  }
+  const parts = value.split('.');
+  return isRemixLayout(parts) ? parts : [];
 }
 
 export const presets: {
@@ -68,23 +79,53 @@ export const presets: {
     pattern: /\b(ai|learn\w*|teach\w*|generative|interfaces?|ui)\b/i,
     sections: ['workshop', 'skills', 'mcp', 'writing', 'aguila'],
   },
+  ...(personalChaptersPublished
+    ? [
+        {
+          label: 'Outside tech',
+          prompt: 'What do you do for fun?',
+          pattern: /\b(sports?|athlet\w*|outside|hobbies|personal)\b/i,
+          sections: [...sports],
+        },
+      ]
+    : []),
 ];
 
-if (personalChaptersPublished) {
-  presets.push({
-    label: 'Outside tech',
-    prompt: 'What do you do for fun?',
-    pattern: /\b(sports?|athlet\w*|outside|hobbies|personal)\b/i,
-    sections: sports,
-  });
+export interface RemixResult {
+  sections: SectionId[];
+  source: 'ai';
+  model?: string;
+  tokens?: number;
 }
 
-export const remixResult = z.object({
-  sections: remixLayout,
-  source: z.literal('ai'),
-  model: z.string().optional(),
-  tokens: z.number().optional(),
-});
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function parseRemixResult(value: unknown): RemixResult | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  const { sections, source, model, tokens } = value;
+  if (!isRemixLayout(sections) || source !== 'ai') {
+    return null;
+  }
+  if (model !== undefined && typeof model !== 'string') {
+    return null;
+  }
+  if (
+    tokens !== undefined &&
+    (typeof tokens !== 'number' || !Number.isFinite(tokens))
+  ) {
+    return null;
+  }
+  return {
+    sections: [...sections],
+    source: 'ai',
+    ...(model !== undefined ? { model } : {}),
+    ...(tokens !== undefined ? { tokens } : {}),
+  };
+}
 
 // Each match describes a real section. Keep this usable offline and when the
 // gateway can't serve a request. Only section IDs ever get sent to the renderer.

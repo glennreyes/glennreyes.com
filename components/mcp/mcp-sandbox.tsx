@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import { z } from 'zod';
 
 import { cn } from '@/lib/utils';
 
@@ -20,29 +19,27 @@ const sandboxTools: ReadonlyArray<{ id: SandboxTool; label: string }> = [
   { id: 'search_content', label: 'search_content' },
 ];
 
-const mcpResponseSchema = z.object({
-  content: z
-    .array(
-      z.object({
-        text: z.string(),
-        type: z.string(),
-      }),
-    )
-    .optional(),
-  isError: z.boolean().optional(),
-  uiResource: z
-    .object({
-      content: z.string(),
-      metadata: z
-        .object({
-          count: z.number().optional(),
-          title: z.string().optional(),
-        })
-        .optional(),
-      type: z.string(),
-    })
-    .optional(),
-});
+interface McpContentItem {
+  text: string;
+  type: string;
+}
+
+interface McpUiResourceMetadata {
+  count?: number;
+  title?: string;
+}
+
+interface McpUiResource {
+  content: string;
+  metadata?: McpUiResourceMetadata;
+  type: string;
+}
+
+interface McpResponse {
+  content?: McpContentItem[];
+  isError?: boolean;
+  uiResource?: McpUiResource;
+}
 
 interface PreviewRow {
   id: string;
@@ -50,38 +47,191 @@ interface PreviewRow {
   secondary: string;
 }
 
-const previewEntrySchema = z
-  .object({
-    chapters: z
-      .array(
-        z.object({
-          chapter: z.string().optional(),
-          focus: z.string().optional(),
-        }),
-      )
-      .optional(),
-    frontmatter: z
-      .object({
-        publishedAt: z.string().optional(),
-        title: z.string().optional(),
-      })
-      .optional(),
-    name: z.string().optional(),
-    slug: z.string().optional(),
-    title: z.string().optional(),
-    type: z.string().optional(),
-  })
-  .passthrough();
+interface PreviewChapter {
+  chapter?: string;
+  focus?: string;
+}
+
+interface PreviewFrontmatter {
+  publishedAt?: string;
+  title?: string;
+}
+
+interface PreviewEntry {
+  chapters?: PreviewChapter[];
+  frontmatter?: PreviewFrontmatter;
+  name?: string;
+  slug?: string;
+  title?: string;
+  type?: string;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isOptionalString(value: unknown): value is string | undefined {
+  return value === undefined || typeof value === 'string';
+}
+
+function parseMcpContentItem(value: unknown): McpContentItem | null {
+  if (
+    !isRecord(value) ||
+    typeof value.text !== 'string' ||
+    typeof value.type !== 'string'
+  ) {
+    return null;
+  }
+  return { text: value.text, type: value.type };
+}
+
+function parseMcpUiResource(value: unknown): McpUiResource | null {
+  if (
+    !isRecord(value) ||
+    typeof value.content !== 'string' ||
+    typeof value.type !== 'string'
+  ) {
+    return null;
+  }
+  let metadata: McpUiResourceMetadata | undefined;
+  if (value.metadata !== undefined) {
+    if (!isRecord(value.metadata)) {
+      return null;
+    }
+    const { count, title } = value.metadata;
+    if (
+      count !== undefined &&
+      (typeof count !== 'number' || !Number.isFinite(count))
+    ) {
+      return null;
+    }
+    if (!isOptionalString(title)) {
+      return null;
+    }
+    metadata = {
+      ...(count !== undefined ? { count } : {}),
+      ...(title !== undefined ? { title } : {}),
+    };
+  }
+  return {
+    content: value.content,
+    type: value.type,
+    ...(metadata !== undefined ? { metadata } : {}),
+  };
+}
+
+function parseMcpResponse(value: unknown): McpResponse | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  let content: McpContentItem[] | undefined;
+  if (value.content !== undefined) {
+    if (!Array.isArray(value.content)) {
+      return null;
+    }
+    content = [];
+    for (const item of value.content) {
+      const parsedItem = parseMcpContentItem(item);
+      if (parsedItem === null) {
+        return null;
+      }
+      content.push(parsedItem);
+    }
+  }
+  if (value.isError !== undefined && typeof value.isError !== 'boolean') {
+    return null;
+  }
+  let uiResource: McpUiResource | undefined;
+  if (value.uiResource !== undefined) {
+    const parsedUiResource = parseMcpUiResource(value.uiResource);
+    if (parsedUiResource === null) {
+      return null;
+    }
+    uiResource = parsedUiResource;
+  }
+  return {
+    ...(content !== undefined ? { content } : {}),
+    ...(value.isError !== undefined ? { isError: value.isError } : {}),
+    ...(uiResource !== undefined ? { uiResource } : {}),
+  };
+}
+
+function parsePreviewEntry(value: unknown): PreviewEntry | null {
+  if (!isRecord(value)) {
+    return null;
+  }
+  if (
+    !isOptionalString(value.name) ||
+    !isOptionalString(value.slug) ||
+    !isOptionalString(value.title) ||
+    !isOptionalString(value.type)
+  ) {
+    return null;
+  }
+  let chapters: PreviewChapter[] | undefined;
+  if (value.chapters !== undefined) {
+    if (!Array.isArray(value.chapters)) {
+      return null;
+    }
+    chapters = [];
+    for (const item of value.chapters) {
+      if (
+        !isRecord(item) ||
+        !isOptionalString(item.chapter) ||
+        !isOptionalString(item.focus)
+      ) {
+        return null;
+      }
+      chapters.push({
+        ...(item.chapter !== undefined ? { chapter: item.chapter } : {}),
+        ...(item.focus !== undefined ? { focus: item.focus } : {}),
+      });
+    }
+  }
+  let frontmatter: PreviewFrontmatter | undefined;
+  if (value.frontmatter !== undefined) {
+    if (
+      !isRecord(value.frontmatter) ||
+      !isOptionalString(value.frontmatter.publishedAt) ||
+      !isOptionalString(value.frontmatter.title)
+    ) {
+      return null;
+    }
+    frontmatter = {
+      ...(value.frontmatter.publishedAt !== undefined
+        ? { publishedAt: value.frontmatter.publishedAt }
+        : {}),
+      ...(value.frontmatter.title !== undefined
+        ? { title: value.frontmatter.title }
+        : {}),
+    };
+  }
+  return {
+    ...(chapters !== undefined ? { chapters } : {}),
+    ...(frontmatter !== undefined ? { frontmatter } : {}),
+    ...(value.name !== undefined ? { name: value.name } : {}),
+    ...(value.slug !== undefined ? { slug: value.slug } : {}),
+    ...(value.title !== undefined ? { title: value.title } : {}),
+    ...(value.type !== undefined ? { type: value.type } : {}),
+  };
+}
 
 function extractPreviewRows(rawJson: string): PreviewRow[] {
   try {
     const parsed: unknown = JSON.parse(rawJson);
-    const listResult = z.array(previewEntrySchema).safeParse(parsed);
-    if (!listResult.success) {
+    if (!Array.isArray(parsed)) {
       return [];
     }
+    const entries: PreviewEntry[] = [];
+    for (const item of parsed) {
+      const entry = parsePreviewEntry(item);
+      if (entry === null) {
+        return [];
+      }
+      entries.push(entry);
+    }
     const rows: PreviewRow[] = [];
-    for (const [index, entry] of listResult.data.slice(0, 8).entries()) {
+    for (const [index, entry] of entries.slice(0, 8).entries()) {
       if (entry.chapters !== undefined) {
         for (const [chapterIndex, chapter] of entry.chapters.entries()) {
           rows.push({
@@ -144,17 +294,17 @@ export function MCPSandbox({ initialJson, initialTitle }: MCPSandboxProps) {
         }),
       });
       const raw: unknown = await response.json();
-      const parsed = mcpResponseSchema.safeParse(raw);
+      const parsed = parseMcpResponse(raw);
 
-      if (!response.ok || !parsed.success) {
+      if (!response.ok || parsed === null) {
         setError('Unable to invoke the MCP tool right now.');
         setLoading(false);
         return;
       }
 
-      const textPayload = parsed.data.content?.[0]?.text ?? '{}';
+      const textPayload = parsed.content?.[0]?.text ?? '{}';
       setResponseJson(textPayload);
-      setPreviewTitle(parsed.data.uiResource?.metadata?.title ?? tool);
+      setPreviewTitle(parsed.uiResource?.metadata?.title ?? tool);
       setPreviewRows(extractPreviewRows(textPayload));
     } catch {
       setError('Network error while calling /mcp.');

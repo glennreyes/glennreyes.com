@@ -3,11 +3,19 @@ import { z } from 'zod';
 
 import {
   availableSections,
+  isRemixLayout,
   maxSections,
   promptLimit,
-  remixLayout,
-  sectionId,
+  sectionIds,
 } from '@/lib/remix';
+
+const sectionId = z.enum(sectionIds);
+
+const remixLayout = z
+  .array(sectionId)
+  .min(1)
+  .max(maxSections)
+  .refine((ids) => isRemixLayout(ids));
 
 const input = z.strictObject({
   prompt: z.string().trim().min(1).max(promptLimit),
