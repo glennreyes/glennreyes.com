@@ -8,7 +8,7 @@
     "build": "bun --bun next build",
     "check": "bun next typegen && bun run lint && bun tsc --noEmit && bun run test && bun run knip",
     "dev": "bun --bun next dev",
-    "format": "prettier --list-different --write . && bun run lint:fix",
+    "format": "prettier --experimental-cli --no-parallel --cache-location node_modules/.cache/prettier/$(git hash-object bun.lock).json --write . && bun run lint:fix",
     "knip": "knip",
     "lint": "oxlint --type-aware --deny-warnings .",
     "lint:fix": "oxlint --type-aware --fix .",
