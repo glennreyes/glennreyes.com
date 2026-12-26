@@ -1,6 +1,6 @@
 import { ArrowUpRight } from 'lucide-react';
 
-import speaking from '@/assets/images/speaking.jpg';
+import speaking from '@/assets/images/about-speaking.jpg';
 import { Link } from '@/components/ui/link/link';
 import { SiteImage } from '@/components/ui/site-image';
 import type { ChapterId } from '@/lib/site-content';
