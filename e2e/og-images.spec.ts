@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
+import { parse } from 'parse5';
+import type { DefaultTreeAdapterTypes } from 'parse5';
 import sharp from 'sharp';
 
-test.use({ javaScriptEnabled: false, userAgent: 'Twitterbot/1.0' });
+test.use({ userAgent: 'Twitterbot/1.0' });
 
 const routes = [
   ['/', 'AI engineer & product builder'],
@@ -53,47 +55,58 @@ const pages =
     ? [...routes, ...conference]
     : routes;
 
-for (const [path, title] of pages) {
-  test(`shares the page image for ${path}`, async ({ page, request }) => {
-    await page.goto(path, { waitUntil: 'domcontentloaded' });
+function isElementNode(node: DefaultTreeAdapterTypes.ChildNode) {
+  return 'tagName' in node;
+}
 
-    const shareUrl = await page
-      .locator('meta[property="og:url"]')
-      .getAttribute('content');
-    expect(new URL(shareUrl ?? '').pathname).toBe(path);
+// Check the HTML head delivered to the crawler without loading subresources.
+function readMetadata(html: string) {
+  const root = parse(html, { scriptingEnabled: false })
+    .childNodes.filter(isElementNode)
+    .find((element) => element.tagName === 'html');
+  const head = root?.childNodes
+    .filter(isElementNode)
+    .find((element) => element.tagName === 'head');
+  if (head === undefined) {
+    throw new Error('Missing document head');
+  }
+  const tags = head.childNodes
+    .filter(isElementNode)
+    .filter((element) => element.tagName === 'meta')
+    .map(({ attrs }) => new Map(attrs.map(({ name, value }) => [name, value])));
 
-    const image = await page
-      .locator('meta[property="og:image"]')
-      .getAttribute('content');
-    if (image === null) {
-      throw new Error('Missing Open Graph image');
+  return (key: string) => {
+    const attribute = key.startsWith('og:') ? 'property' : 'name';
+    const matches = tags.filter((tag) => tag.get(attribute) === key);
+    expect(matches, key).toHaveLength(1);
+    const content = matches[0]?.get('content');
+    if (content === undefined) {
+      throw new Error(`Missing content for ${key}`);
     }
+    return content;
+  };
+}
+
+for (const [path, title] of pages) {
+  test(`shares the page image for ${path}`, async ({ request }) => {
+    const page = await request.get(path);
+    expect(page.ok()).toBe(true);
+    const meta = readMetadata(await page.text());
+    expect(new URL(meta('og:url')).pathname).toBe(path);
+
+    const image = meta('og:image');
     const url = new URL(image);
     const route = path === '/' ? '' : path;
     expect(url.pathname).toMatch(
       new RegExp(`^${route}/opengraph-image(/card)?$`),
     );
-    await expect(
-      page.locator('meta[property="og:image:width"]'),
-    ).toHaveAttribute('content', '1200');
-    await expect(
-      page.locator('meta[property="og:image:height"]'),
-    ).toHaveAttribute('content', '630');
-    const alt = await page
-      .locator('meta[property="og:image:alt"]')
-      .getAttribute('content');
+    expect(meta('og:image:width')).toBe('1200');
+    expect(meta('og:image:height')).toBe('630');
+    const alt = meta('og:image:alt');
     expect(alt).toContain(title);
-    await expect(
-      page.locator('meta[name="twitter:image:alt"]'),
-    ).toHaveAttribute('content', alt ?? '');
-    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute(
-      'content',
-      image,
-    );
-    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
-      'content',
-      'summary_large_image',
-    );
+    expect(meta('twitter:image:alt')).toBe(alt);
+    expect(meta('twitter:image')).toBe(image);
+    expect(meta('twitter:card')).toBe('summary_large_image');
 
     const response = await request.get(url.pathname + url.search);
     expect(response.ok()).toBe(true);
