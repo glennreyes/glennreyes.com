@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { isValid, parse, parseISO } from 'date-fns';
+import { parse, parseISO } from 'date-fns';
 import { z } from 'zod';
 
 function workoutDate(value: string) {
@@ -13,13 +13,12 @@ const workoutSchema = z.object({
   start: z
     .string()
     .max(50)
-    .refine(
-      (value) =>
-        (/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} [+-]\d{4}$/.test(value) ||
-          /^\d{4}-\d{2}-\d{2}T.*(Z|[+-]\d{2}:\d{2})$/.test(value)) &&
-        isValid(workoutDate(value)),
+    .regex(
+      /^\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2}:\d{2} [+-]\d{4}|T.*(?:Z|[+-]\d{2}:\d{2}))$/,
       'Invalid workout start',
-    ),
+    )
+    .transform(workoutDate)
+    .pipe(z.date()),
   duration: z.number().finite().positive().max(86400),
   distance: z
     .object({
@@ -74,12 +73,11 @@ export function normalizeHealthExport(input: unknown): RunningActivity[] {
     if (distanceKm <= 0 || distanceKm > 300) {
       return [];
     }
-    const date = workoutDate(workout.start);
     return [
       {
         id: createHash('sha256').update(workout.id).digest('hex'),
-        day: dayFormatter.format(date),
-        startedAt: Math.floor(date.getTime() / 1000),
+        day: dayFormatter.format(workout.start),
+        startedAt: Math.floor(workout.start.getTime() / 1000),
         distanceKm: Math.round(distanceKm * 1000) / 1000,
         durationSeconds: Math.round(workout.duration),
       },

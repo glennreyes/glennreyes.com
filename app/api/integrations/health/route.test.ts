@@ -67,6 +67,37 @@ describe('Health import endpoint', () => {
     expect((await POST(request('x'.repeat(1024 * 1024 + 1)))).status).toBe(413);
     expect(save).not.toHaveBeenCalled();
   });
+  it.each([0, 1])(
+    'enforces the byte limit across chunks with %i extra bytes',
+    async (extra) => {
+      const json = JSON.stringify({ data: { workouts: [run] }, note: 'é' });
+      const bytes = new TextEncoder().encode(json);
+      const split = bytes.indexOf(0xc3) + 1;
+      const chunks = [
+        bytes.subarray(0, split),
+        bytes.subarray(split),
+        new Uint8Array(1024 * 1024 - bytes.length + extra).fill(32),
+      ];
+      const options = {
+        method: 'POST',
+        headers: { authorization: 'Bearer ' + token },
+        duplex: 'half',
+        body: new ReadableStream<Uint8Array>({
+          start(controller) {
+            for (const chunk of chunks) {
+              controller.enqueue(chunk);
+            }
+            controller.close();
+          },
+        }),
+      };
+      const response = await POST(
+        new Request('http://localhost/api/integrations/health', options),
+      );
+      expect(response.status).toBe(extra === 0 ? 200 : 413);
+      expect(save).toHaveBeenCalledTimes(extra === 0 ? 1 : 0);
+    },
+  );
   it('reports storage failure without exposing private details', async () => {
     save.mockRejectedValue(new Error('private database connection'));
     const response = await POST(
