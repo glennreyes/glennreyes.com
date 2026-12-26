@@ -1,6 +1,7 @@
 import type { NextConfig } from 'next';
 
 import { readdir } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { sep } from 'node:path';
 
 import { withContentCollections } from '@content-collections/next';
@@ -14,6 +15,7 @@ const withBundleAnalyzer = bundleAnalyzer({
   enabled: process.env.ANALYZE === 'true',
 });
 const buildYear = new Date().getUTCFullYear().toString();
+const isFixture = process.env.PORTFOLIO_TEST_BUILD === '1';
 const isHosted =
   process.env.VERCEL_ENV === 'production' ||
   process.env.VERCEL_ENV === 'preview';
@@ -33,14 +35,17 @@ const contentSecurityPolicy = [
   ...(isHosted ? ['upgrade-insecure-requests'] : []),
 ].join('; ');
 const nextConfig: NextConfig = {
-  distDir:
-    process.env.PORTFOLIO_TEST_BUILD === '1'
-      ? 'build/portfolio-tests'
-      : '.next',
+  distDir: isFixture ? 'build/portfolio-tests' : '.next',
   allowedDevOrigins: ['127.0.0.1'],
   cacheComponents: true,
   experimental: {
     optimizePackageImports: ['lucide-react', 'date-fns'],
+    // Concurrent worktrees each get their own page generation pool.
+    ...(isFixture && {
+      cpus: Math.min(3, Math.max(1, availableParallelism() - 1)),
+      // The ephemeral Actions runner never restores this build cache.
+      turbopackFileSystemCacheForBuild: process.env.GITHUB_ACTIONS !== 'true',
+    }),
   },
   partialPrefetching: true,
   images: {
