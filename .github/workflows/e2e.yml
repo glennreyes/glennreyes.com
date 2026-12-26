@@ -30,7 +30,9 @@ jobs:
           npm install --global --no-audit --no-fund "$package_manager"
 
       - name: Install dependencies
-        run: bun install --frozen-lockfile
+        # The container mounts HOME separately. Keep the cache on the
+        # checkout's mount so Bun can hardlink packages into node_modules.
+        run: bun install --frozen-lockfile --cache-dir ../.bun-cache
 
       - name: Install Playwright browsers
         run: bun playwright install chromium webkit
