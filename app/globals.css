@@ -336,6 +336,9 @@ html[data-chapter='sport'] [data-color-scheme] {
     radial-gradient(50% 50% at 75% 70%, rgb(232 194 90 / 30%), transparent);
   animation: wave3-aura 6s ease-in-out infinite;
 }
+[data-wave3-offscreen] :is(.wave3-aura, .wave3-shiny, .wave3-glint) {
+  animation-play-state: paused;
+}
 @keyframes wave3-shiny {
   0% {
     background-position: 120% 0;

@@ -75,6 +75,42 @@ test('sports cards link their photos, copy and padding to each chapter', async (
   }
 });
 
+test('Wave 3 animations pause only beyond the certificate glow', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/freediving');
+  const card = page.locator('.wave3-frame');
+  const effects = page.locator('.wave3-aura, .wave3-shiny, .wave3-glint');
+  const playStates = () =>
+    effects.evaluateAll((elements) =>
+      elements.flatMap((element) =>
+        element.getAnimations().map((animation) => animation.playState),
+      ),
+    );
+  const paused = Array<string>(8).fill('paused');
+  const running = Array<string>(8).fill('running');
+
+  await expect.poll(playStates).toEqual(paused);
+  await card.evaluate((element) =>
+    window.scrollBy({
+      top: element.getBoundingClientRect().top - window.innerHeight - 12,
+      behavior: 'instant',
+    }),
+  );
+  await expect(card).not.toBeInViewport();
+  await expect(page.locator('.wave3-aura')).toBeInViewport();
+  await expect.poll(playStates).toEqual(running);
+
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect.poll(playStates).toEqual(paused);
+  await card.scrollIntoViewIfNeeded();
+  await expect.poll(playStates).toEqual(running);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect.poll(playStates).toEqual([]);
+});
+
 test('published personal chapters render full interactive sections', async ({
   page,
 }) => {
