@@ -36,6 +36,30 @@ const glintPositions = [
   'wave3-glint--corner',
 ];
 
+function observeCertificate(wrapper: HTMLDivElement | null) {
+  if (wrapper === null || typeof IntersectionObserver !== 'function') {
+    return undefined;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute(
+          'data-wave3-offscreen',
+          !entry.isIntersecting,
+        );
+      }
+    },
+    // Include the aura's 1.5rem outset and the spread of its 40px blur.
+    { rootMargin: '150px' },
+  );
+  observer.observe(wrapper);
+  return () => {
+    observer.disconnect();
+    wrapper.removeAttribute('data-wave3-offscreen');
+  };
+}
+
 function setTilt(element: HTMLElement, x: number, y: number) {
   element.style.setProperty('--wave3-x', `${(x * 100).toFixed(1)}%`);
   element.style.setProperty('--wave3-y', `${(y * 100).toFixed(1)}%`);
@@ -135,7 +159,7 @@ export function CertificationCard() {
 
   return (
     <Dialog>
-      <div className="relative w-full max-w-xl">
+      <div className="relative w-full max-w-xl" ref={observeCertificate}>
         <div
           aria-hidden="true"
           className="wave3-aura pointer-events-none absolute -inset-3 rounded-3xl blur-2xl md:-inset-6"
