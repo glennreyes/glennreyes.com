@@ -31,7 +31,7 @@ jobs:
         run: bun playwright install chromium webkit --with-deps
 
       - name: Test the production build with a local speaking archive
-        run: bun run test:e2e:fixture
+        run: bun run test:e2e:fixture --workers=3
 
       - name: Upload test results
         if: always()
