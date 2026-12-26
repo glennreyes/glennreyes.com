@@ -269,6 +269,159 @@ test('switches text and background together on consecutive frames', async ({
   await expect(dialog).toBeHidden();
   await expect(dark).toHaveAttribute('aria-pressed', 'false');
   await expect(page.locator('html')).not.toHaveAttribute('data-changing-theme');
+
+  // Switching between system and the matching explicit scheme keeps hover
+  // transitions intact and does not toggle the theme-change marker.
+  const socialLink = page.getByRole('link', { name: 'Glenn Reyes on X' });
+  await socialLink.scrollIntoViewIfNeeded();
+  await socialLink.hover();
+  await page.waitForTimeout(200);
+  await socialLink.evaluate((link) => {
+    link.addEventListener(
+      'transitionrun',
+      (event) => {
+        if (
+          !(event instanceof TransitionEvent) ||
+          event.propertyName !== 'background-color'
+        ) {
+          return;
+        }
+        const fade = link
+          .getAnimations()
+          .find(
+            (animation) =>
+              'transitionProperty' in animation &&
+              animation.transitionProperty === 'background-color',
+          );
+        if (fade) {
+          fade.pause();
+          fade.currentTime = 70;
+          Reflect.set(window, '__hoverFade', fade);
+        }
+      },
+      { once: true },
+    );
+  });
+  await page.mouse.move(10, 500);
+  await page.waitForFunction(() => {
+    const fade = Reflect.get(window, '__hoverFade');
+    return (
+      fade !== undefined &&
+      typeof fade === 'object' &&
+      fade !== null &&
+      'playState' in fade &&
+      fade.playState === 'paused'
+    );
+  });
+  const sameResolvedResult = await themes.evaluate(async (group) => {
+    const root = document.documentElement;
+    let sawMarker = false;
+    const observer = new MutationObserver(() => {
+      if (root.hasAttribute('data-changing-theme')) {
+        sawMarker = true;
+      }
+    });
+    observer.observe(root, {
+      attributes: true,
+      attributeFilter: ['data-changing-theme'],
+    });
+    const systemButton = group.querySelector(
+      '[aria-label="Switch to system theme"]',
+    );
+    if (!(systemButton instanceof HTMLButtonElement)) {
+      throw new Error('Missing system theme button');
+    }
+    systemButton.click();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    observer.disconnect();
+    const fade = Reflect.get(window, '__hoverFade');
+    const playState =
+      fade !== undefined &&
+      typeof fade === 'object' &&
+      fade !== null &&
+      'playState' in fade
+        ? fade.playState
+        : null;
+    if (
+      fade !== undefined &&
+      typeof fade === 'object' &&
+      fade !== null &&
+      'finish' in fade &&
+      typeof fade.finish === 'function'
+    ) {
+      fade.finish();
+    }
+    Reflect.deleteProperty(window, '__hoverFade');
+    return {
+      scheme: root.dataset.colorScheme,
+      sawMarker,
+      playState,
+    };
+  });
+  expect(sameResolvedResult).toEqual({
+    scheme: 'system',
+    sawMarker: false,
+    playState: 'paused',
+  });
+
+  // Even if animation frames pause (for example in a background tab), the
+  // fallback timer still clears data-changing-theme.
+  const pausedFrameCleanup = await themes.evaluate(async (group) => {
+    const originalRaf = window.requestAnimationFrame;
+    let id = 0;
+    window.requestAnimationFrame = () => {
+      id += 1;
+      return id;
+    };
+    try {
+      const darkButton = group.querySelector(
+        '[aria-label="Switch to dark theme"]',
+      );
+      if (!(darkButton instanceof HTMLButtonElement)) {
+        throw new Error('Missing dark theme button');
+      }
+      darkButton.click();
+      const setImmediately = document.documentElement.hasAttribute(
+        'data-changing-theme',
+      );
+      await new Promise((resolve) => window.setTimeout(resolve, 350));
+      return {
+        setImmediately,
+        clearedAfterFallback: !document.documentElement.hasAttribute(
+          'data-changing-theme',
+        ),
+      };
+    } finally {
+      window.requestAnimationFrame = originalRaf;
+    }
+  });
+  expect(pausedFrameCleanup).toEqual({
+    setImmediately: true,
+    clearedAfterFallback: true,
+  });
+
+  // Under reduced motion, switching themes starts zero transitions.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const reducedStarts = await themes.evaluate(async (group) => {
+    let starts = 0;
+    const onRun = () => {
+      starts += 1;
+    };
+    document.addEventListener('transitionrun', onRun, true);
+    const lightButton = group.querySelector(
+      '[aria-label="Switch to light theme"]',
+    );
+    if (!(lightButton instanceof HTMLButtonElement)) {
+      throw new Error('Missing light theme button');
+    }
+    lightButton.click();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    document.removeEventListener('transitionrun', onRun, true);
+    return starts;
+  });
+  expect(reducedStarts).toBe(0);
 });
 
 test('restores theme choices and follows the system setting', async ({
