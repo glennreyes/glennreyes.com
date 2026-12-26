@@ -9,6 +9,13 @@ import { cacheForHours } from '@/lib/cache';
 import { currentTalks, listSessions } from '@/lib/current-sessions';
 import { db } from '@/lib/db';
 
+const currentRows = currentTalks.map(({ abstract, slug, title }) => ({
+  abstract,
+  slug,
+  title,
+}));
+export const currentTalkSummaries = listSessions(currentRows, []);
+
 async function fetchAllTalks() {
   'use cache';
   cacheForHours('talks');
@@ -22,14 +29,7 @@ async function fetchAllTalks() {
     orderBy: (talks, { desc }) => [desc(talks.createdAt)],
   });
 
-  return listSessions(
-    currentTalks.map(({ abstract, slug, title }) => ({
-      abstract,
-      slug,
-      title,
-    })),
-    archive,
-  );
+  return listSessions(currentRows, archive);
 }
 
 async function fetchTalkBySlug(slug: string) {
