@@ -75,6 +75,17 @@ describe('Health import endpoint', () => {
     expect(response.status).toBe(503);
     expect(await response.text()).not.toContain('private database');
   });
+  it('treats a SyntaxError from damaged storage replies as 503 rather than 400', async () => {
+    save.mockRejectedValue(new SyntaxError('Unexpected end of JSON input'));
+    const response = await POST(
+      request(JSON.stringify({ data: { workouts: [run] } })),
+    );
+    expect(response.status).toBe(503);
+    expect(await response.json()).toEqual({
+      error: 'Activity import is temporarily unavailable',
+    });
+    expect(revalidate).not.toHaveBeenCalled();
+  });
   it('does not invalidate the cache for an empty import', async () => {
     expect((await POST(request('{"data":{"workouts":[]}}'))).status).toBe(200);
     expect(revalidate).not.toHaveBeenCalled();

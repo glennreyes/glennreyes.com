@@ -44,15 +44,23 @@ const dayFormatter = new Intl.DateTimeFormat('en-CA', {
   month: '2-digit',
   day: '2-digit',
 });
+export const runMatchTolerance = {
+  startSeconds: 90,
+  durationSeconds: 120,
+  distanceKm: 0.2,
+};
 export function isDuplicateRun(
   first: RunningActivity,
   second: RunningActivity,
 ) {
   return (
     first.id === second.id ||
-    (Math.abs(first.startedAt - second.startedAt) <= 90 &&
-      Math.abs(first.durationSeconds - second.durationSeconds) <= 120 &&
-      Math.abs(first.distanceKm - second.distanceKm) <= 0.2)
+    (Math.abs(first.startedAt - second.startedAt) <=
+      runMatchTolerance.startSeconds &&
+      Math.abs(first.durationSeconds - second.durationSeconds) <=
+        runMatchTolerance.durationSeconds &&
+      Math.abs(first.distanceKm - second.distanceKm) <=
+        runMatchTolerance.distanceKm)
   );
 }
 export function normalizeHealthExport(input: unknown): RunningActivity[] {
