@@ -111,6 +111,13 @@ async function fetchEventBySlug(slug: string) {
   cacheForHours('events', `event-${slug}`);
 
   const event = await db.query.events.findFirst({
+    columns: {
+      startDate: true,
+      endDate: true,
+      name: true,
+      slug: true,
+      url: true,
+    },
     where: (events, { eq }) => eq(events.slug, slug),
     with: {
       appearances: {
@@ -132,7 +139,6 @@ async function fetchEventBySlug(slug: string) {
           },
           workshop: {
             columns: {
-              repository: true,
               slides: true,
               slug: true,
               summary: true,
