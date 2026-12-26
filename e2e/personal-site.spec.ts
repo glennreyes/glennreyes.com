@@ -687,3 +687,132 @@ test('homepage footer offers email, copy and X in keyboard order', async ({
     page.getByRole('main').getByRole('link', { name: 'All posts' }),
   ).toHaveCount(0);
 });
+
+test('breath pacer animates with transform, pauses offscreen, and preserves controls', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/freediving');
+
+  const section = page.getByRole('region', { name: 'Breath Work' });
+  await section.scrollIntoViewIfNeeded();
+  await section.getByRole('button', { name: 'Sound' }).click();
+
+  const progressCircle = section.locator('svg circle.stroke-foreground');
+  await expect(progressCircle).toHaveCSS('transition-duration', '0s');
+
+  const dot = section.locator('.metronome-dot');
+  await expect(dot).toHaveCSS('left', '0px');
+
+  const restAlignment = await dot.evaluate((element) => {
+    const track = element.parentElement;
+    if (track === null) {
+      return null;
+    }
+    const leftTick = track.children.item(1);
+    if (leftTick === null) {
+      return null;
+    }
+    const dotBox = element.getBoundingClientRect();
+    const tickBox = leftTick.getBoundingClientRect();
+    return Math.abs(
+      dotBox.left + dotBox.width / 2 - (tickBox.left + tickBox.width / 2),
+    );
+  });
+  expect(restAlignment).not.toBeNull();
+  expect(restAlignment ?? 99).toBeLessThanOrEqual(1);
+
+  await section.getByRole('button', { name: 'Start' }).click();
+
+  const animationCheck = await dot.evaluate((element) => {
+    const track = element.parentElement;
+    const rightTick = track?.children.item(3) ?? null;
+    const [animation] = element.getAnimations();
+    if (
+      rightTick === null ||
+      animation === undefined ||
+      !(animation.effect instanceof KeyframeEffect)
+    ) {
+      return null;
+    }
+    const properties = new Set<string>();
+    for (const keyframe of animation.effect.getKeyframes()) {
+      for (const property of Object.keys(keyframe)) {
+        if (
+          property !== 'offset' &&
+          property !== 'computedOffset' &&
+          property !== 'easing' &&
+          property !== 'composite'
+        ) {
+          properties.add(property);
+        }
+      }
+    }
+    animation.pause();
+    animation.currentTime = 1000;
+    const peakBox = element.getBoundingClientRect();
+    const tickBox = rightTick.getBoundingClientRect();
+    const leftDuringAnimation = window.getComputedStyle(element).left;
+    animation.play();
+    return {
+      properties: [...properties],
+      leftDuringAnimation,
+      peakOffset: Math.abs(
+        peakBox.left + peakBox.width / 2 - (tickBox.left + tickBox.width / 2),
+      ),
+    };
+  });
+  expect(animationCheck).not.toBeNull();
+  expect(animationCheck?.properties).toEqual(['transform']);
+  expect(animationCheck?.leftDuringAnimation).toBe('0px');
+  expect(animationCheck?.peakOffset ?? 99).toBeLessThanOrEqual(1);
+
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+  });
+  await expect
+    .poll(() => dot.evaluate((element) => element.getAnimations().length))
+    .toBe(0);
+
+  const liveRegion = section.locator('[aria-live="polite"]');
+  await expect(liveRegion).toContainText(/00:0[1-9]/);
+
+  await section.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() => dot.evaluate((element) => element.getAnimations().length))
+    .toBe(1);
+
+  await section.getByRole('button', { name: 'Pause' }).click();
+  await expect(section.getByRole('button', { name: 'Resume' })).toBeVisible();
+  await section.getByRole('button', { name: 'Reset' }).click();
+  await expect(liveRegion).toContainText('Ready');
+
+  await section.getByRole('radio', { name: 'Tidal 1:2' }).check();
+  await expect(section.getByText('4s in · 8s out')).toBeVisible();
+  await section.getByRole('radio', { name: '4-7-8' }).check();
+  await expect(section.getByText('19s cycle')).toBeVisible();
+  await section.getByRole('radio', { name: 'Static hold' }).check();
+  await section.getByRole('button', { name: 'Start' }).click();
+  await expect(liveRegion).toContainText(/00:0[1-9]/);
+  await section.getByRole('button', { name: 'Mark contraction' }).click();
+  await expect(section.getByText(/^C1 · 00:0/)).toBeVisible();
+  await section.getByRole('button', { name: 'Reset' }).click();
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await section.getByRole('button', { name: 'Start' }).click();
+  await expect(dot).toHaveCSS('animation-name', 'none');
+  const reducedMotionOffset = await dot.evaluate((element) => {
+    const track = element.parentElement;
+    const midTick = track?.children.item(2) ?? null;
+    if (midTick === null) {
+      return null;
+    }
+    const dotBox = element.getBoundingClientRect();
+    const tickBox = midTick.getBoundingClientRect();
+    return Math.abs(
+      dotBox.left + dotBox.width / 2 - (tickBox.left + tickBox.width / 2),
+    );
+  });
+  expect(reducedMotionOffset).not.toBeNull();
+  expect(reducedMotionOffset ?? 99).toBeLessThanOrEqual(1.5);
+});

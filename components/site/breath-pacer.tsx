@@ -325,8 +325,10 @@ export function BreathPacer() {
   const [contractions, setContractions] = useState<number[]>([]);
   const [bestHoldSeconds, setBestHoldSeconds] = useState<number>(0);
   const [soundOn, setSoundOn] = useState(true);
+  const [isMetronomeVisible, setIsMetronomeVisible] = useState(true);
   const audioContextRef = useRef<AudioContext | null>(null);
   const lastTickRef = useRef(0);
+  const metronomeRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(
     () => () => {
@@ -334,6 +336,24 @@ export function BreathPacer() {
     },
     [],
   );
+
+  useEffect(() => {
+    const element = metronomeRef.current;
+    if (element === null || typeof IntersectionObserver === 'undefined') {
+      return undefined;
+    }
+
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry !== undefined) {
+        setIsMetronomeVisible(entry.isIntersecting);
+      }
+    });
+
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   function getAudioContext(): AudioContext | null {
     if (typeof window.AudioContext === 'undefined') {
@@ -597,7 +617,7 @@ export function BreathPacer() {
                   strokeWidth="2"
                 />
                 <circle
-                  className="stroke-foreground transition-all duration-700 ease-linear motion-reduce:transition-none"
+                  className="stroke-foreground"
                   cx="104"
                   cy="104"
                   fill="none"
@@ -627,7 +647,11 @@ export function BreathPacer() {
               </div>
             </div>
 
-            <div aria-hidden="true" className="relative mx-3 h-4 w-48">
+            <div
+              aria-hidden="true"
+              className="relative mx-3 h-4 w-48"
+              ref={metronomeRef}
+            >
               <span className="bg-border absolute inset-x-0 top-1/2 h-px" />
               <span className="bg-muted-foreground absolute top-1/2 left-0 size-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full" />
               <span className="bg-muted-foreground absolute top-1/2 left-1/2 h-2 w-px -translate-y-1/2" />
@@ -635,7 +659,8 @@ export function BreathPacer() {
               <span
                 className={cn(
                   'metronome-dot',
-                  running && 'metronome-dot--running',
+                  running && isMetronomeVisible && 'metronome-dot--running',
+                  !isMetronomeVisible && 'metronome-dot--offscreen',
                 )}
               />
             </div>
