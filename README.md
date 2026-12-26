@@ -85,4 +85,6 @@ From a fresh checkout, install the pinned dependencies with `bun install --froze
 
 The [browser test runner](scripts/test-portfolio.ts) creates a temporary SQLite database from the [Drizzle schema](drizzle/schema.ts), seeds a talk and imports the [Dutch AI Conference appearance](scripts/data/dutch-ai-conference-2026.json) through the regular importer. The build and browser server use that same database. The runner removes the database on exit and stores the test build in `build/portfolio-tests`. Each worktree can select a free port with `PLAYWRIGHT_PORT`.
 
-To reproduce one suite, run `bun run test:e2e:fixture e2e/pages-smoke.spec.ts`. Open the HTML report with `bun playwright show-report`.
+Pass one or more specs to the same build with `bun run test:e2e:fixture e2e/pages-smoke.spec.ts e2e/navigation.spec.ts`. Open the HTML report with `bun playwright show-report`.
+
+For local test-only edits, `bun run test:e2e:fixture --rerun e2e/pages-smoke.spec.ts` or `bun run test:e2e:fixture --rerun --last-failed` starts a fresh server with the previous build and a temporary copy of its seeded database. The snapshot stays in the ignored build directory. The runner checks input file names, sizes and timestamps and refuses reuse after source changes. Rebuild after changing shell variables or installed dependencies. CI and the full pre-commit run always build from source.
