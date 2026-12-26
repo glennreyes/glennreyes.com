@@ -8,44 +8,14 @@ import {
   remixLayout,
   sectionId,
 } from '@/lib/remix';
+import { canGenerateRemix, remixModel } from '@/lib/remix-catalog';
 
 const input = z.strictObject({
   prompt: z.string().trim().min(1).max(promptLimit),
   current: z.union([z.tuple([]), remixLayout]),
 });
 
-const model = 'amazon/nova-micro';
-
-// Nova Micro draws on the team's included Gateway credits. Pin the rates in
-// USD per token and the privacy terms, with local matching on any change.
-const endpoint = z.object({
-  provider_name: z.literal('bedrock'),
-  has_no_training: z.literal(true),
-  has_zdr: z.literal(true),
-  pricing: z.object({
-    prompt: z.literal('0.000000035'),
-    completion: z.literal('0.00000014'),
-    internal_reasoning: z.literal('0'),
-    input_cache_read: z.literal('0.0000000087'),
-  }),
-});
-
-async function canGenerate(signal: AbortSignal) {
-  const response = await fetch(
-    `https://ai-gateway.vercel.sh/v1/models/${model}/endpoints`,
-    {
-      cache: 'no-store',
-      signal: AbortSignal.any([signal, AbortSignal.timeout(2500)]),
-    },
-  );
-  const catalog = z.object({
-    data: z.object({
-      id: z.literal(model),
-      endpoints: z.array(endpoint).min(1),
-    }),
-  });
-  return response.ok && catalog.safeParse(await response.json()).success;
-}
+const model = remixModel;
 
 // A conservative per-instance ceiling, with no visitor identifiers to store.
 let count = 0;
@@ -85,7 +55,7 @@ export async function POST(request: Request) {
   }
 
   try {
-    if (await canGenerate(request.signal)) {
+    if (await canGenerateRemix(request.signal)) {
       const { output, usage } = await generateText({
         model,
         providerOptions: {
