@@ -69,8 +69,11 @@ describe('Running journal storage', () => {
       { id: 'run-one', day: run.day, distanceKm: 5, durationSeconds: 1800 },
     ]);
   });
-  it('stays hidden when disconnected and handles empty imports', async () => {
+  it('keeps saved runs through empty imports and hides them when disconnected', async () => {
+    await saveRunningActivities([run]);
     await saveRunningActivities([]);
+    expect(await getRunningActivities()).toHaveLength(1);
+
     vi.stubEnv('ACTIVITY_SYNC_TOKEN', undefined);
     expect(await getRunningActivities()).toEqual([]);
   });

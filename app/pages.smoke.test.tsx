@@ -1,47 +1,30 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it, vi, beforeEach } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import { expect, test, vi } from 'vitest';
 
 import AboutPage from './about/page';
-import AppearanceSlugPage from './appearances/[slug]/page';
+import AppearancePage from './appearances/[slug]/page';
 import AppearancesPage from './appearances/page';
-import LegalPage from './legal/page';
-import McpAboutPage from './mcp/about/page';
-import RootPage from './page';
-import PostSlugPage from './posts/[slug]/page';
-import PostsPage from './posts/page';
-import PrivacyPage from './privacy/page';
-import TalkSlugPage from './talks/[slug]/page';
-import TalksPage from './talks/page';
-import UsesPage from './uses/page';
-import WorkshopSlugPage from './workshops/[slug]/page';
-import WorkshopsPage from './workshops/page';
 
-vi.mock('@/lib/instagram', () => ({ getInstagramPosts: async () => [] }));
+// Playwright visits the real routes. Use fixtures here for cases the seeded
+// browser tests cannot distinguish, such as a hard-coded About heading.
+vi.mock('content-collections', () => ({
+  allPages: [
+    { slug: 'about', heading: 'Test Heading', body: 'Test page content' },
+  ],
+}));
+vi.mock('@/lib/mdx/options', () => ({ mdxOptions: {} }));
+vi.mock('next/image', () => ({ default: () => null }));
 
 vi.mock('@/lib/time', () => ({
-  getTimestamp: async () => new Date('2024-01-01').getTime(),
+  getTimestamp: async () => Date.parse('2025-11-30T12:00:00Z'),
 }));
-
-vi.mock('@/lib/events', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/events')>()),
-  getAllEvents: async () => [
-    {
-      name: 'Test Event',
-      slug: 'test-event',
-      startDate: new Date('2025-12-01'),
-      location: {
-        city: 'Test City',
-        country: 'Test Country',
-        state: null,
-      },
-    },
-  ],
-  getEventBySlug: async () => ({
+vi.mock('@/lib/events', async (importOriginal) => {
+  const event = {
     name: 'Test Event',
     slug: 'test-event',
-    startDate: new Date('2025-12-01'),
-    endDate: new Date('2025-12-02'),
-    url: 'https://test.com',
+    startDate: new Date('2025-12-01T12:00:00Z'),
+    endDate: new Date('2025-12-02T12:00:00Z'),
+    url: 'https://example.com',
     location: {
       city: 'Test City',
       country: 'Test Country',
@@ -51,282 +34,45 @@ vi.mock('@/lib/events', async (importOriginal) => ({
       zip: '12345',
     },
     appearances: [],
-  }),
-}));
-
-vi.mock('@/lib/talks', () => ({
-  getAllTalks: async () => [
-    {
-      title: 'Test Talk',
-      slug: 'test-talk',
-      abstract: 'Test abstract',
-      tags: ['react'],
-    },
-  ],
-  getTalkBySlug: async () => ({
-    title: 'Test Talk',
-    slug: 'test-talk',
-    abstract: 'Test abstract',
-    tags: ['react'],
-    slides: 'https://slides.com/test',
-    appearances: [],
-  }),
-}));
-
-vi.mock('@/lib/workshops', () => ({
-  getAllWorkshops: async () => [
-    {
-      title: 'Test Workshop',
-      slug: 'test-workshop',
-      summary: 'Test summary',
-      tags: ['react'],
-    },
-  ],
-  getWorkshopBySlug: async () => ({
-    title: 'Test Workshop',
-    slug: 'test-workshop',
-    summary: 'Test summary',
-    description: 'Test description',
-    tags: ['react'],
-    appearances: [],
-  }),
-}));
-
-vi.mock('@/lib/posts', () => {
-  const summary = {
-    frontmatter: {
-      description: 'Test description',
-      draft: false,
-      publishedAt: '2025-01-01',
-      title: 'Test Post',
-    },
-    slug: 'test-post',
   };
-
   return {
-    getAllPosts: () => [summary],
-    getAllPublishedPosts: async () => [summary],
-    getPostBySlug: async () => ({
-      ...summary,
-      content: <div>Test content</div>,
+    ...(await importOriginal<typeof import('@/lib/events')>()),
+    getAllEvents: async () => [event],
+    getEventBySlug: async () => event,
+  };
+});
+
+test('About uses the heading and MDX body from the page collection', async () => {
+  render(await AboutPage());
+
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Test Heading' }),
+  ).toBeVisible();
+  expect(screen.getByText('Test page content')).toBeVisible();
+});
+
+test('an upcoming event links to its detail page', async () => {
+  render(await AppearancesPage());
+
+  expect(screen.getByRole('heading', { name: 'Upcoming' })).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Test Event' })).toHaveAttribute(
+    'href',
+    '/appearances/test-event',
+  );
+});
+
+test('an event without sessions still shows its name and venue', async () => {
+  render(
+    await AppearancePage({
+      params: Promise.resolve({ slug: 'test-event' }),
+      searchParams: Promise.resolve({}),
     }),
-  };
-});
+  );
 
-vi.mock('content-collections', () => ({
-  allPosts: [
-    {
-      body: 'Test post content',
-      description: 'Test description',
-      publishedAt: '2025-01-01',
-      slug: 'test-post',
-      title: 'Test Post',
-    },
-  ],
-  allPages: [
-    {
-      body: 'Test page content',
-      heading: 'Test Heading',
-      lead: 'Test Lead',
-      slug: 'about',
-      title: 'Test Title',
-    },
-    {
-      body: 'Legal content',
-      slug: 'legal',
-      title: 'Legal',
-    },
-    {
-      body: 'Privacy content',
-      lead: 'Privacy lead',
-      slug: 'privacy',
-      title: 'Privacy',
-    },
-    {
-      body: 'Uses content',
-      heading: 'Uses.',
-      lead: 'Uses lead',
-      slug: 'uses',
-      title: 'Uses',
-    },
-    {
-      body: 'Not found content',
-      heading: 'Not Found',
-      lead: 'Not found lead',
-      slug: 'not-found',
-      title: 'Not Found',
-    },
-  ],
-}));
-
-vi.mock('@/lib/mdx/options', () => ({
-  mdxOptions: {},
-}));
-
-vi.mock('next/image', () => ({
-  default: ({
-    alt,
-    priority,
-    placeholder,
-    ...props
-  }: {
-    alt: string;
-    priority?: boolean;
-    placeholder?: string;
-  }) => <img alt={alt} {...props} />,
-}));
-
-vi.mock('@/lib/hooks/use-theme', () => ({
-  useTheme: () => ({ resolvedTheme: 'light' }),
-}));
-
-vi.mock('react', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react')>();
-
-  return {
-    ...actual,
-    ViewTransition: ({ children }: { children: React.ReactNode }) => (
-      <>{children}</>
-    ),
-  };
-});
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({
-    push: () => {},
-    replace: () => {},
-    back: () => {},
-    forward: () => {},
-    refresh: () => {},
-    prefetch: () => {},
-  }),
-  usePathname: () => '/test',
-  useSearchParams: () => new URLSearchParams(),
-  notFound: () => {
-    throw new Error('NEXT_HTTP_ERROR_FALLBACK;404');
-  },
-}));
-
-describe('Page Smoke Tests', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  describe('Static Pages', () => {
-    it('renders home page', async () => {
-      const { container, findByText } = render(<RootPage />);
-
-      await findByText(/Hello, I'm/i);
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders about page', async () => {
-      const { getByRole, getByText } = render(await AboutPage());
-
-      expect(getByRole('heading', { name: 'Test Heading' })).toBeVisible();
-      expect(getByText('Test page content')).toBeVisible();
-    });
-
-    it('renders appearances page', async () => {
-      const { container } = render(await AppearancesPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders legal page', async () => {
-      const { container } = render(await LegalPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders mcp about page', async () => {
-      const { container } = render(await McpAboutPage());
-
-      expect(container).toBeInTheDocument();
-    });
-
-    it('renders posts page', () => {
-      const { container } = render(<PostsPage />);
-
-      expect(container).toBeInTheDocument();
-    });
-
-    it('renders privacy page', async () => {
-      const { container } = render(await PrivacyPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders talks page', async () => {
-      const { container } = render(await TalksPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders uses page', async () => {
-      const { container } = render(await UsesPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders workshops page', async () => {
-      const { container } = render(await WorkshopsPage());
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-  });
-
-  describe('Dynamic Pages', () => {
-    it('renders appearance detail page', async () => {
-      const { container } = render(
-        await AppearanceSlugPage({
-          params: Promise.resolve({ slug: 'test-event' }),
-          searchParams: Promise.resolve({}),
-        }),
-      );
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders post detail page', async () => {
-      const { container } = render(
-        await PostSlugPage({
-          params: Promise.resolve({ slug: 'test-post' }),
-          searchParams: Promise.resolve({}),
-        }),
-      );
-
-      expect(container).toBeInTheDocument();
-      expect(container.textContent).toBeTruthy();
-    });
-
-    it('renders talk detail page', async () => {
-      const { container } = render(
-        await TalkSlugPage({
-          params: Promise.resolve({ slug: 'test-talk' }),
-          searchParams: Promise.resolve({}),
-        }),
-      );
-
-      expect(container).toBeInTheDocument();
-    });
-
-    it('renders workshop detail page', async () => {
-      const { container } = render(
-        await WorkshopSlugPage({
-          params: Promise.resolve({ slug: 'test-workshop' }),
-          searchParams: Promise.resolve({}),
-        }),
-      );
-
-      expect(container).toBeInTheDocument();
-    });
-  });
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'Test Event 2025' }),
+  ).toBeVisible();
+  expect(
+    screen.getByRole('link', { name: 'Test Venue · Test City, Test Country' }),
+  ).toBeVisible();
 });
