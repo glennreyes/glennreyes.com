@@ -1,90 +1,63 @@
 import { NextRequest } from 'next/server';
-import { describe, it, expect } from 'vitest';
-import { z } from 'zod';
+import { describe, expect, it } from 'vitest';
 
+import { listTools } from '@/lib/mcp';
 import { GET, POST } from './route';
 
-const parseJsonWith = async <T>(
-  response: Response,
-  schema: z.ZodSchema<T>,
-): Promise<T> => {
-  const text = await response.text();
-  const rawData: unknown = JSON.parse(text);
-
-  return schema.parse(rawData);
-};
-
-describe('MCP API route', () => {
-  it('returns server metadata on GET', async () => {
-    const response = GET();
-    const schema = z.object({
-      endpoint: z.string(),
-      tools: z.array(z.unknown()),
-    });
-    const payload = await parseJsonWith(response, schema);
-
-    expect(payload.endpoint).toBe('/mcp');
-    expect(Array.isArray(payload.tools)).toBe(true);
-    expect(payload.tools.length).toBeGreaterThan(0);
-  });
-
-  it('lists tools via POST tools/list', async () => {
-    const request = new NextRequest('http://localhost/mcp', {
-      body: JSON.stringify({ method: 'tools/list' }),
+function post(body: unknown) {
+  return POST(
+    new NextRequest('http://localhost/mcp', {
+      body: JSON.stringify(body),
       headers: { 'content-type': 'application/json' },
       method: 'POST',
-    });
-    const response = await POST(request);
-    const schema = z.object({
-      tools: z.array(z.unknown()),
-    });
-    const payload = await parseJsonWith(response, schema);
+    }),
+  );
+}
 
-    expect(Array.isArray(payload.tools)).toBe(true);
-    expect(payload.tools.length).toBeGreaterThan(0);
+describe('MCP API route', () => {
+  it('returns the endpoint and registered tools on GET', async () => {
+    const response = GET();
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toMatchObject({
+      endpoint: '/mcp',
+      tools: listTools(),
+    });
+  });
+
+  it('lists the registered tools via POST tools/list', async () => {
+    const response = await post({ method: 'tools/list' });
+
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ tools: listTools() });
   });
 
   it.each(['get_newsletter_stats', 'create_newsletter_campaign'])(
     'rejects the retired %s tool',
     async (name) => {
-      const request = new NextRequest('http://localhost/mcp', {
-        body: JSON.stringify({
-          method: 'tools/call',
-          params: { name },
-        }),
-        headers: { 'content-type': 'application/json' },
-        method: 'POST',
-      });
-      const response = await POST(request);
-      const schema = z.object({
-        content: z.array(z.object({ text: z.string() })),
-      });
-      const payload = await parseJsonWith(response, schema);
+      const response = await post({ method: 'tools/call', params: { name } });
 
       expect(response.status).toBe(200);
-      expect(Array.isArray(payload.content)).toBe(true);
-      expect(payload.content?.[0]?.text).toContain('Unknown tool');
+      expect(await response.json()).toMatchObject({
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: expect.stringContaining(`Unknown tool: ${name}`),
+          },
+        ],
+      });
     },
   );
 
   it('validates missing tool names', async () => {
-    const request = new NextRequest('http://localhost/mcp', {
-      body: JSON.stringify({ method: 'tools/call', params: {} }),
-      headers: { 'content-type': 'application/json' },
-      method: 'POST',
-    });
-    const response = await POST(request);
+    const response = await post({ method: 'tools/call', params: {} });
 
     expect(response.status).toBe(400);
   });
 
   it('rejects unsupported methods', async () => {
-    const request = new NextRequest('http://localhost/mcp', {
-      body: JSON.stringify({ method: 'unknown' }),
-      headers: { 'content-type': 'application/json' },
-      method: 'POST',
-    });
-    const response = await POST(request);
+    const response = await post({ method: 'unknown' });
 
     expect(response.status).toBe(400);
   });

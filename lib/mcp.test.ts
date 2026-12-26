@@ -8,7 +8,6 @@ import { currentTalks, currentWorkshops } from '@/lib/current-sessions';
 import { db } from '@/lib/db';
 import { handleToolCall, listTools, resolveDataSources } from '@/lib/mcp';
 
-// Mock data that matches the actual types
 const mockPosts = [
   {
     frontmatter: {
@@ -39,6 +38,12 @@ const mockTalks = [
 ];
 const mockWorkshops = [
   {
+    title: 'React Fundamentals',
+    summary: 'Learn React',
+    slug: 'react-fundamentals',
+    status: Status.ACTIVE,
+  },
+  {
     title: 'Advanced TypeScript Workshop',
     summary: 'Deep dive into TypeScript',
     slug: 'typescript-advanced',
@@ -54,20 +59,24 @@ const mockEvents = [
     appearances: [],
   },
 ];
-const createMockSources = (): MCPDataSources => {
+
+function createMockSources(): MCPDataSources {
   return resolveDataSources({
-    getAllEvents: vi.fn<() => Promise<typeof mockEvents>>(
-      async () => mockEvents,
-    ),
-    getAllPublishedPosts: vi.fn<() => Promise<typeof mockPosts>>(
+    getAllEvents: async () => mockEvents,
+    getAllPublishedPosts: vi.fn<MCPDataSources['getAllPublishedPosts']>(
       async () => mockPosts,
     ),
-    getAllTalks: vi.fn<() => Promise<typeof mockTalks>>(async () => mockTalks),
-    getAllWorkshops: vi.fn<() => Promise<typeof mockWorkshops>>(
-      async () => mockWorkshops,
-    ),
+    getAllTalks: vi.fn<MCPDataSources['getAllTalks']>(async () => mockTalks),
+    getAllWorkshops: async () => mockWorkshops,
   });
-};
+}
+
+function readPayload(content: unknown): unknown {
+  const [{ text }] = z
+    .tuple([z.object({ type: z.literal('text'), text: z.string() })])
+    .parse(content);
+  return JSON.parse(text);
+}
 
 describe('MCP core utilities', () => {
   it('lists all registered tools', () => {
@@ -104,43 +113,22 @@ describe('MCP core utilities', () => {
       createMockSources(),
     );
 
-    expect(response.uiResource).toBeDefined();
-    expect(response.uiResource).toBeDefined();
-
-    if (!response.uiResource) {
-      throw new Error('Expected uiResource');
-    }
-
-    expect(response.uiResource.type).toBe('inline-html');
-    expect(response.uiResource.content).toContain('Blog Posts');
-    expect(response.uiResource.metadata?.count).toBe(mockPosts.length);
-    expect(response.uiResource.metadata?.title).toBe('Blog Posts');
+    expect(readPayload(response.content)).toEqual(mockPosts);
+    expect(response.uiResource).toMatchObject({
+      type: 'inline-html',
+      content: expect.stringContaining('Blog Posts'),
+      metadata: { count: mockPosts.length, title: 'Blog Posts' },
+    });
   });
 
   it('returns a single post by slug', async () => {
     const response = await handleToolCall(
       'get_post_by_slug',
-      { slug: 'react-19' },
+      { slug: 'ts-basics' },
       createMockSources(),
     );
 
-    expect(response.content).toBeDefined();
-    expect(response.content?.[0]).toBeDefined();
-    const responseSchema = z.object({
-      content: z.tuple([
-        z.object({
-          text: z
-            .string()
-            .transform((text) =>
-              z.object({ slug: z.string() }).parse(JSON.parse(text)),
-            ),
-        }),
-      ]),
-    });
-    const validatedResponse = responseSchema.parse(response);
-    const payload = validatedResponse.content[0].text;
-
-    expect(payload.slug).toBe('react-19');
+    expect(readPayload(response.content)).toEqual(mockPosts[1]);
   });
 
   const noTalks = resolveDataSources({ getAllTalks: async () => [] });
@@ -191,53 +179,25 @@ describe('MCP core utilities', () => {
     expect(response.content?.[0]?.text).toContain('not found');
   });
 
-  it('searches across the requested content types', async () => {
+  it('filters search results by type and query and labels the UI resource', async () => {
+    const sources = createMockSources();
     const response = await handleToolCall(
       'search_content',
       { contentType: 'workshops', query: 'typescript' },
-      createMockSources(),
+      sources,
     );
 
-    expect(response.content).toBeDefined();
-    expect(response.content?.[0]).toBeDefined();
-    const responseSchema = z.object({
-      content: z.tuple([
-        z.object({
-          text: z
-            .string()
-            .transform((text) =>
-              z.array(z.object({ type: z.string() })).parse(JSON.parse(text)),
-            ),
-        }),
-      ]),
+    expect(sources.getAllPublishedPosts).not.toHaveBeenCalled();
+    expect(sources.getAllTalks).not.toHaveBeenCalled();
+    expect(readPayload(response.content)).toMatchObject([
+      { type: 'workshop', slug: 'typescript-advanced' },
+    ]);
+    const title = 'Search Results for "typescript"';
+    expect(response.uiResource).toMatchObject({
+      type: 'inline-html',
+      content: expect.stringContaining(title),
+      metadata: { count: 1, title },
     });
-    const validatedResponse = responseSchema.parse(response);
-    const payload = validatedResponse.content[0].text;
-
-    expect(payload.map((entry) => entry.type)).toEqual(['workshop']);
-  });
-
-  it('search results include UI resource with query context', async () => {
-    const response = await handleToolCall(
-      'search_content',
-      { contentType: 'workshops', query: 'typescript' },
-      createMockSources(),
-    );
-
-    expect(response.uiResource).toBeDefined();
-    expect(response.uiResource).toBeDefined();
-
-    if (!response.uiResource) {
-      throw new Error('Expected uiResource');
-    }
-
-    expect(response.uiResource.type).toBe('inline-html');
-    expect(response.uiResource.content).toContain(
-      'Search Results for "typescript"',
-    );
-    expect(response.uiResource.metadata?.title).toBe(
-      'Search Results for "typescript"',
-    );
   });
 
   it('surfaces errors for unknown tools', async () => {

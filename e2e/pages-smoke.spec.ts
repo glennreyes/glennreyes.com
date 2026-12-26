@@ -37,8 +37,11 @@ test.describe('Page Smoke Tests', () => {
     test('home page loads and displays content', async ({ page }) => {
       await page.goto('/');
 
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Glenn Reyes');
+      const main = page.getByRole('main');
+      await expect(main.getByText(/Hello, I'm/i)).toBeVisible();
+      await expect(
+        main.getByRole('heading', { level: 1, name: 'Glenn Reyes' }),
+      ).toBeVisible();
     });
 
     test('about page loads and displays content', async ({ page }) => {
@@ -148,13 +151,6 @@ test.describe('Page Smoke Tests', () => {
       ).toBeLessThanOrEqual(375);
     });
 
-    test('appearances page loads and displays content', async ({ page }) => {
-      await page.goto('/appearances');
-
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Appearances');
-    });
-
     test('legal page loads and displays content', async ({ page }) => {
       await page.goto('/legal');
 
@@ -168,26 +164,11 @@ test.describe('Page Smoke Tests', () => {
       await expect(page.locator('h1')).toBeVisible();
     });
 
-    test('posts page loads and displays content', async ({ page }) => {
-      await page.goto('/posts');
-
-      await expect(page.locator('h1')).toBeVisible();
-      await expect(page.locator('body')).toContainText('Writing');
-    });
-
     test('privacy page loads and displays content', async ({ page }) => {
       await page.goto('/privacy');
 
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('body')).toContainText('Privacy');
-    });
-
-    test('talks page loads and displays content', async ({ page }) => {
-      await page.goto('/talks');
-
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Talks.',
-      );
     });
 
     test('uses page loads and displays content', async ({ page }) => {
@@ -196,20 +177,21 @@ test.describe('Page Smoke Tests', () => {
       await expect(page.locator('h1')).toBeVisible();
       await expect(page.locator('body')).toContainText('Uses');
     });
-
-    test('workshops page loads and displays content', async ({ page }) => {
-      await page.goto('/workshops');
-
-      await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-        'Workshops.',
-      );
-    });
   });
 
   test.describe('Dynamic Pages', () => {
-    for (const archive of ['appearances', 'posts', 'talks', 'workshops']) {
+    for (const [archive, heading] of [
+      ['appearances', 'Appearances.'],
+      ['posts', 'Writing on code and life.'],
+      ['talks', 'Talks.'],
+      ['workshops', 'Workshops.'],
+    ] as const) {
       test(`opens a detail page from /${archive}`, async ({ page }) => {
         await page.goto(`/${archive}`);
+        const pageHeading = page.getByRole('heading', { level: 1 });
+        await expect(pageHeading).toBeVisible();
+        await expect(pageHeading).toHaveText(heading);
+
         const entry = page
           .getByRole('main')
           .locator(`h3 a[href^="/${archive}/"]`)
@@ -218,9 +200,7 @@ test.describe('Page Smoke Tests', () => {
         const title = await entry.innerText();
         await entry.click();
         await expect(page).toHaveURL(new RegExp(`/${archive}/[^/]+$`));
-        await expect(page.getByRole('heading', { level: 1 })).toContainText(
-          title,
-        );
+        await expect(pageHeading).toContainText(title);
         if (archive === 'posts') {
           await expect(page.getByRole('article').first()).toBeVisible();
         }

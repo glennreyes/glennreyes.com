@@ -1,6 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { description, email, github, name, origin, x } from './constants';
+import { description, email, github, name, x } from './constants';
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+});
 
 describe('constants', () => {
   it('exports basic information', () => {
@@ -14,9 +18,14 @@ describe('constants', () => {
     expect(github).toBe('glennreyes');
   });
 
-  it('exports origin based on environment', () => {
-    // Test the current environment origin (dynamic based on NODE_ENV)
-    expect(origin).toMatch(/^https?:\/\//);
-    expect(origin).toMatch(/(glennreyes\.com|localhost:3000)/);
+  it.each([
+    ['production', 'https://glennreyes.com'],
+    ['development', 'http://localhost:3000'],
+  ])('uses the correct origin in %s', async (environment, expected) => {
+    vi.stubEnv('NODE_ENV', environment);
+    vi.resetModules();
+
+    const { origin } = await import('./constants');
+    expect(origin).toBe(expected);
   });
 });
