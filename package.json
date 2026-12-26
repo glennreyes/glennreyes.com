@@ -20,6 +20,7 @@
     "test:e2e:ui": "playwright test --ui",
     "mcp:server": "bun scripts/mcp-server.ts",
     "mcp:inspector": "bunx @modelcontextprotocol/inspector bun scripts/mcp-server.ts",
+    "preview": "bun scripts/preview.ts",
     "start": "bun --bun next start",
     "db:push": "drizzle-kit push",
     "db:studio": "drizzle-kit studio",
