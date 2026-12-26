@@ -44,6 +44,8 @@ Meet WCAG 2.1 AA. Keep semantic landmarks, ordered headings, 4.5:1 text contrast
 - Run `bun format` and review its changes. Keep unrelated formatting out of the patch.
 - Run `bun run check` for generated types, strict lint, TypeScript, Vitest and unused code. Keep unit tests beside their source as `{filename}.test.{extension}`.
 - Before committing, run `bun run test:e2e:fixture`. It builds the site against a temporary SQLite speaking archive and runs the browser and accessibility tests. Install the browsers once per Playwright version as described in the [verification guide](README.md#verification).
+- While iterating, pass related specs to one fixture invocation. After test-only edits, use `bun run test:e2e:fixture --rerun --last-failed` or pass a spec after `--rerun`. Rebuild after environment changes. Keep the final full run fresh.
+- If other worktrees are busy, run heavy checks one at a time. Reproduce failures with a focused test before increasing retries or timeouts. For a handoff, record the worktree, revision, completed checks and remaining failure so the next agent can resume.
 - Prefer editing existing files. Add files only when needed for the change. Keep repository documentation here and add standalone guides only when requested.
 - Make small, coherent commits with present-tense summaries and a body explaining the reason. Use backticks for technical names. Omit conventional prefixes and AI attribution.
 - After finishing changes, always commit and push the worktree branch to `origin` to trigger a Vercel preview deployment, wait for the preview to succeed (`gh api repos/glennreyes/glennreyes.com/deployments?sha=<sha>`), and include the live preview URL in the handoff.

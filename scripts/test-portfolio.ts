@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { globSync, statSync } from 'node:fs';
+import { copyFile, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -9,8 +10,25 @@ import { drizzle } from 'drizzle-orm/libsql';
 
 import { talks, workshops } from '../drizzle/schema';
 
+const rerun = process.argv[2] === '--rerun';
+const testArgs = process.argv.slice(rerun ? 3 : 2);
+const local = process.env.CI === undefined;
+if (
+  rerun &&
+  (!local ||
+    !testArgs.some(
+      (arg) => arg === '--last-failed' || arg.includes('.spec.ts'),
+    ))
+) {
+  throw new Error('Use --rerun locally with an E2E spec or --last-failed.');
+}
+
+const build = 'build/portfolio-tests';
+const snapshot = join(build, 'fixture.db');
+const manifest = join(build, 'fixture-inputs.json');
 const directory = await mkdtemp(join(tmpdir(), 'portfolio-e2e-'));
-const url = pathToFileURL(join(directory, 'archive.db')).href;
+const archive = join(directory, 'archive.db');
+const url = pathToFileURL(archive).href;
 const env = {
   ...process.env,
   TURSO_DATABASE_URL: url,
@@ -24,7 +42,37 @@ function run(...args: string[]) {
   execFileSync('bun', args, { env, stdio: 'inherit' });
 }
 
-try {
+// Compare input metadata, including additions and deletions. Never read or
+// persist environment file contents. Test-only edits can reuse the build.
+function fixtureInputs() {
+  const files = globSync(['**/*', '.env*'], {
+    exclude: [
+      'node_modules',
+      'build',
+      '.next',
+      '.content-collections',
+      'coverage',
+      'e2e',
+      'test-results',
+      'playwright-report',
+      'storybook-static',
+      'next-env.d.ts',
+      '*.tsbuildinfo',
+      'test.db',
+    ],
+  });
+  return JSON.stringify([
+    new Date().getUTCFullYear(),
+    ...files.sort().flatMap((file) => {
+      const stat = statSync(file);
+      return stat.isFile()
+        ? [[file, stat.size, stat.ctimeMs, stat.mtimeMs]]
+        : [];
+    }),
+  ]);
+}
+
+async function buildFixture() {
   const client = createClient({ url });
   try {
     const schema = execFileSync(
@@ -81,8 +129,28 @@ try {
   }
 
   run('run', 'conference:upsert', 'scripts/data/dutch-ai-conference-2026.json');
+  const inputs = local ? fixtureInputs() : undefined;
   run('run', 'build');
-  run('run', 'test:e2e', ...process.argv.slice(2));
+  if (inputs !== undefined) {
+    // Keep the generated conference IDs identical to the prerendered pages.
+    await copyFile(archive, snapshot);
+    await writeFile(manifest, inputs);
+  }
+}
+
+try {
+  if (rerun) {
+    const previous = await readFile(manifest, 'utf8').catch(() => undefined);
+    if (previous !== fixtureInputs()) {
+      throw new Error(
+        'Missing or stale fixture. Run bun run test:e2e:fixture without --rerun first.',
+      );
+    }
+    await copyFile(snapshot, archive);
+  } else {
+    await buildFixture();
+  }
+  run('run', 'test:e2e', ...testArgs);
 } finally {
   await rm(directory, { recursive: true, force: true });
 }
