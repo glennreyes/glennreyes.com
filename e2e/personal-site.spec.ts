@@ -414,7 +414,7 @@ test('explicit searches still jump directly across chapters', async ({
   await expect(page).toHaveURL('/agents');
 });
 
-test('mcp about page invokes the live MCP sandbox', async ({ page }) => {
+test('mcp about page hydrates the live MCP sandbox', async ({ page }) => {
   await page.goto('/mcp/about');
   await expect(
     page.getByRole('heading', { name: 'Live MCP sandbox' }),
@@ -422,6 +422,8 @@ test('mcp about page invokes the live MCP sandbox', async ({ page }) => {
   await expect(page.getByText('Glenn Reyes Profile Snapshot')).toBeVisible();
   await page.getByRole('button', { name: 'get_all_posts' }).click();
   await expect(page.getByText('Blog Posts')).toBeVisible();
+  // The tool call still works if React replaces the sandbox during hydration.
+  expect(await page.pageErrors()).toEqual([]);
 });
 
 test('maintains one font size, Geist, and no horizontal overflow on mobile', async ({
