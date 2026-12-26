@@ -3,6 +3,16 @@ import { defineConfig, devices } from '@playwright/test';
 const port = process.env.PLAYWRIGHT_PORT ?? '3411';
 const baseURL = `http://127.0.0.1:${port}`;
 
+const chromium = {
+  name: 'chromium',
+  use: { ...devices['Desktop Chrome'] },
+};
+const webkit = {
+  name: 'webkit',
+  testMatch: ['**/preview-assets.spec.ts', '**/view-transitions.spec.ts'],
+  use: { ...devices['Desktop Safari'] },
+};
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -14,17 +24,11 @@ export default defineConfig({
     baseURL,
     trace: 'on-first-retry',
   },
-  projects: [
-    {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
-    },
-    {
-      name: 'webkit',
-      testMatch: ['**/preview-assets.spec.ts', '**/view-transitions.spec.ts'],
-      use: { ...devices['Desktop Safari'] },
-    },
-  ],
+  // Start the timing-sensitive WebKit tests early so one worker can run
+  // them alongside Chromium without competing with other WebKit sessions.
+  projects: process.env.CI
+    ? [{ ...webkit, workers: 1 }, chromium]
+    : [chromium, webkit],
   webServer: {
     command:
       process.env.PLAYWRIGHT_BUILD === '1'

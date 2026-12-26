@@ -21,61 +21,64 @@ function highlightOffset(link: Locator) {
 }
 
 test.describe('Navigation', () => {
-  test('slides the current highlight between primary links', async ({
-    page,
-  }) => {
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.goto('/posts');
-    const nav = page.getByRole('navigation', { name: 'Main navigation' });
-    const posts = nav.getByRole('link', { name: 'Posts' });
-    const about = nav.getByRole('link', { name: 'About' });
-    await expect(posts).toHaveAttribute('aria-current', 'page');
+  // Sample the moving highlight without other browsers competing for frames.
+  test(
+    'slides the current highlight between primary links',
+    { lock: '-exclusive-' },
+    async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto('/posts');
+      const nav = page.getByRole('navigation', { name: 'Main navigation' });
+      const posts = nav.getByRole('link', { name: 'Posts' });
+      const about = nav.getByRole('link', { name: 'About' });
+      await expect(posts).toHaveAttribute('aria-current', 'page');
 
-    await page.evaluate(() =>
-      window.scrollTo({ top: 500, behavior: 'instant' }),
-    );
-    await expect(page.getByRole('banner')).toHaveAttribute(
-      'data-scrolled',
-      'true',
-    );
+      await page.evaluate(() =>
+        window.scrollTo({ top: 500, behavior: 'instant' }),
+      );
+      await expect(page.getByRole('banner')).toHaveAttribute(
+        'data-scrolled',
+        'true',
+      );
 
-    const previousRight = await posts.evaluate(
-      (link) => link.getBoundingClientRect().right,
-    );
-    const [midSlide] = await Promise.all([
-      page.waitForFunction((start) => {
-        const link = document.querySelector('header nav a[href="/about"]');
-        const highlight = link
-          ?.closest('nav')
-          ?.querySelector(':scope > [aria-hidden="true"]');
-        const fill = highlight?.firstElementChild;
-        if (!link || !highlight || !fill) {
-          return false;
-        }
-        const left = fill.getBoundingClientRect().left;
-        const pill = highlight.getBoundingClientRect();
-        const target = link.getBoundingClientRect();
-        if (left <= start || left >= target.left - 1) {
-          return false;
-        }
-        const hit = document.elementFromPoint(
-          target.left + target.width / 2,
-          target.top + target.height / 2,
-        );
-        return {
-          clickable: link.contains(hit),
-          inRow: Math.abs(pill.top - target.top) < 2,
-        };
-      }, previousRight),
-      about.press('Enter'),
-    ]);
-    expect(await midSlide.jsonValue()).toEqual({
-      clickable: true,
-      inRow: true,
-    });
-    await expect(about).toHaveAttribute('aria-current', 'page');
-    await expect.poll(() => highlightOffset(about)).toBeLessThan(0.5);
-  });
+      const previousRight = await posts.evaluate(
+        (link) => link.getBoundingClientRect().right,
+      );
+      const [midSlide] = await Promise.all([
+        page.waitForFunction((start) => {
+          const link = document.querySelector('header nav a[href="/about"]');
+          const highlight = link
+            ?.closest('nav')
+            ?.querySelector(':scope > [aria-hidden="true"]');
+          const fill = highlight?.firstElementChild;
+          if (!link || !highlight || !fill) {
+            return false;
+          }
+          const left = fill.getBoundingClientRect().left;
+          const pill = highlight.getBoundingClientRect();
+          const target = link.getBoundingClientRect();
+          if (left <= start || left >= target.left - 1) {
+            return false;
+          }
+          const hit = document.elementFromPoint(
+            target.left + target.width / 2,
+            target.top + target.height / 2,
+          );
+          return {
+            clickable: link.contains(hit),
+            inRow: Math.abs(pill.top - target.top) < 2,
+          };
+        }, previousRight),
+        about.press('Enter'),
+      ]);
+      expect(await midSlide.jsonValue()).toEqual({
+        clickable: true,
+        inRow: true,
+      });
+      await expect(about).toHaveAttribute('aria-current', 'page');
+      await expect.poll(() => highlightOffset(about)).toBeLessThan(0.5);
+    },
+  );
 
   test('moves the highlight as soon as a primary link is clicked', async ({
     page,

@@ -63,38 +63,41 @@ test('opens the photo on a slow route and moves it back into the Sports overview
   );
 });
 
-test('keeps the selected title and restores a scrolled archive on Back', async ({
-  page,
-}) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/posts');
-  const root = page.locator('html');
-  await expect(root).toHaveAttribute('data-chapter', 'tech');
-  const post = page.getByRole('link', { name: 'One Font Size', exact: true });
-  await post.scrollIntoViewIfNeeded();
-  await post.focus();
-  const scroll = await page.evaluate(() => window.scrollY);
-  await post.press('Enter');
-  await expect(page).toHaveURL('/posts/font-size');
-  await expect(root).toHaveAttribute(
-    'data-shared-group',
-    /title-posts-font-size/,
-  );
-  await page.evaluate(() => document.activeViewTransition?.finished);
-  await Promise.all([
-    page.waitForFunction(() =>
-      document
-        .getAnimations()
-        .some((animation) => animation.id === 'history-item'),
-    ),
-    page.goBack(),
-  ]);
-  await expect(page).toHaveURL('/posts');
-  await expect(post).toBeInViewport();
-  expect(
-    Math.abs((await page.evaluate(() => window.scrollY)) - scroll),
-  ).toBeLessThan(2);
-});
+// The history animation must still be running when the browser samples it.
+test(
+  'keeps the selected title and restores a scrolled archive on Back',
+  { lock: '-exclusive-' },
+  async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto('/posts');
+    const root = page.locator('html');
+    await expect(root).toHaveAttribute('data-chapter', 'tech');
+    const post = page.getByRole('link', { name: 'One Font Size', exact: true });
+    await post.scrollIntoViewIfNeeded();
+    await post.focus();
+    const scroll = await page.evaluate(() => window.scrollY);
+    await post.press('Enter');
+    await expect(page).toHaveURL('/posts/font-size');
+    await expect(root).toHaveAttribute(
+      'data-shared-group',
+      /title-posts-font-size/,
+    );
+    await page.evaluate(() => document.activeViewTransition?.finished);
+    await Promise.all([
+      page.waitForFunction(() =>
+        document
+          .getAnimations()
+          .some((animation) => animation.id === 'history-item'),
+      ),
+      page.goBack(),
+    ]);
+    await expect(page).toHaveURL('/posts');
+    await expect(post).toBeInViewport();
+    expect(
+      Math.abs((await page.evaluate(() => window.scrollY)) - scroll),
+    ).toBeLessThan(2);
+  },
+);
 
 test('switches sections without moving the header, then follows a session title', async ({
   page,
