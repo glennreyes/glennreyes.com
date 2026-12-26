@@ -9,45 +9,56 @@ const EVENT_URL_OVERRIDES: Record<string, string> = {
     'https://www.meetup.com/reactjs-philippines/events/305645222',
 };
 
+const eventSummary = {
+  columns: {
+    name: true,
+    slug: true,
+    startDate: true,
+  },
+  with: {
+    appearances: {
+      columns: {},
+      with: {
+        talk: {
+          columns: {
+            title: true,
+          },
+        },
+        workshop: {
+          columns: {
+            title: true,
+          },
+        },
+      },
+    },
+    location: {
+      columns: {
+        city: true,
+        country: true,
+        state: true,
+      },
+    },
+  },
+} as const;
+
 async function fetchAllEvents() {
   'use cache';
   cacheForHours('events');
 
   return db.query.events.findMany({
-    columns: {
-      name: true,
-      slug: true,
-      startDate: true,
-    },
+    ...eventSummary,
     orderBy: (events, { desc }) => [desc(events.startDate)],
-    with: {
-      appearances: {
-        columns: {},
-        with: {
-          talk: {
-            columns: {
-              title: true,
-            },
-          },
-          workshop: {
-            columns: {
-              title: true,
-            },
-          },
-        },
-      },
-      location: {
-        columns: {
-          city: true,
-          country: true,
-          state: true,
-        },
-      },
-    },
   });
 }
 
 export const getAllEvents = cache(fetchAllEvents);
+
+export function getEventSummaryBySlug(slug: string) {
+  return db.query.events.findFirst({
+    ...eventSummary,
+    where: (events, { eq }) => eq(events.slug, slug),
+  });
+}
 
 export interface FeedEventSource {
   location: {

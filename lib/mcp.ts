@@ -6,7 +6,7 @@ import {
   origin as siteOrigin,
   personalChaptersPublished,
 } from '@/lib/constants';
-import { getAllEvents } from '@/lib/events';
+import { getAllEvents, getEventSummaryBySlug } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
 import { nowSnapshot } from '@/lib/site-content';
 import { currentTalkSummaries, getAllTalks } from '@/lib/talks';
@@ -78,6 +78,9 @@ type SearchableContent =
 
 export interface MCPDataSources {
   getAllEvents: () => PromiseLike<Awaited<ReturnType<typeof getAllEvents>>>;
+  getEventSummaryBySlug?: (
+    slug: string,
+  ) => PromiseLike<Awaited<ReturnType<typeof getEventSummaryBySlug>>>;
   getAllPublishedPosts: () => PromiseLike<
     Awaited<ReturnType<typeof getAllPublishedPosts>>
   >;
@@ -89,6 +92,7 @@ export interface MCPDataSources {
 
 const defaultDataSources: MCPDataSources = {
   getAllEvents,
+  getEventSummaryBySlug,
   getAllPublishedPosts,
   getAllTalks,
   getAllWorkshops,
@@ -262,6 +266,11 @@ export function resolveDataSources(
 ): MCPDataSources {
   return {
     getAllEvents: overrides.getAllEvents ?? defaultDataSources.getAllEvents,
+    getEventSummaryBySlug:
+      overrides.getEventSummaryBySlug ??
+      (overrides.getAllEvents === undefined
+        ? getEventSummaryBySlug
+        : undefined),
     getAllPublishedPosts:
       overrides.getAllPublishedPosts ?? defaultDataSources.getAllPublishedPosts,
     getAllTalks: overrides.getAllTalks ?? defaultDataSources.getAllTalks,
@@ -380,8 +389,21 @@ export async function handleToolCall(
 
       case 'get_appearance_by_slug': {
         const slug = validateSlug(args.slug);
-        const events = await dataSources.getAllEvents();
-        const event = findBySlug(events, slug, 'Appearance');
+        const lookup = dataSources.getEventSummaryBySlug;
+        // A caller can replace the list even after resolving the defaults.
+        const useList =
+          lookup === undefined ||
+          (lookup === getEventSummaryBySlug &&
+            dataSources.getAllEvents !== getAllEvents);
+        const event = useList
+          ? (await dataSources.getAllEvents()).find(
+              (item) => item.slug === slug,
+            )
+          : await lookup(slug);
+
+        if (event === undefined) {
+          throw new Error(`Appearance with slug "${slug}" not found`);
+        }
 
         return toJSONContent(event);
       }

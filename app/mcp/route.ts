@@ -1,7 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
-import { handleToolCall, listTools } from '@/lib/mcp';
+import { getAllEvents } from '@/lib/events';
+import { handleToolCall, listTools, resolveDataSources } from '@/lib/mcp';
+
+// Reuse the same tagged Next.js cache entry across all requested slugs.
+const dataSources = resolveDataSources({ getAllEvents });
 
 export function GET(): NextResponse {
   return NextResponse.json({
@@ -52,7 +56,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
         );
       }
 
-      const response = await handleToolCall(toolName, args);
+      const response = await handleToolCall(toolName, args, dataSources);
 
       return NextResponse.json(response);
     }

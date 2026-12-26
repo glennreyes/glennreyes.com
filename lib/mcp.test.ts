@@ -1,3 +1,4 @@
+import { createClient } from '@libsql/client';
 import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { z } from 'zod';
 
@@ -145,6 +146,120 @@ describe('MCP core utilities', () => {
 
   const noTalks = resolveDataSources({ getAllTalks: async () => [] });
   const noWorkshops = resolveDataSources({ getAllWorkshops: async () => [] });
+
+  it('reads only the requested event, with the same metadata as the list', async () => {
+    const client = createClient({ url: 'file::memory:' });
+    const rowCounts: number[] = [];
+    const execute = vi
+      .spyOn(db.$client, 'execute')
+      .mockImplementation(async (statement) => {
+        const result = await client.execute(statement);
+        rowCounts.push(result.rows.length);
+        return result;
+      });
+    onTestFinished(() => {
+      execute.mockRestore();
+      client.close();
+    });
+    await client.executeMultiple(`
+      CREATE TABLE Event (id, name, slug TEXT UNIQUE, startDate, locationId);
+      CREATE TABLE Location (id, city, country, state);
+      CREATE TABLE Appearance (eventId, talkId, workshopId);
+      CREATE TABLE Talk (id, title);
+      CREATE TABLE Workshop (id, title);
+      INSERT INTO Event VALUES (1, 'Vienna JS', 'vienna-js', 1705276800, 1),
+                               (2, 'Other', 'other', 1705363200, 1);
+      INSERT INTO Location VALUES (1, 'Vienna', 'Austria', NULL);
+      INSERT INTO Appearance VALUES (1, 1, NULL), (1, NULL, 1);
+      INSERT INTO Talk VALUES (1, 'A talk');
+      INSERT INTO Workshop VALUES (1, 'A workshop');
+    `);
+
+    const list = await handleToolCall('get_all_appearances', {});
+    expect(list.uiResource?.metadata?.count).toBe(2);
+    const events = z
+      .array(z.unknown())
+      .parse(JSON.parse(list.content?.[0]?.text ?? ''));
+    expect(events[1]).toEqual({
+      ...mockEvents[0],
+      startDate: '2024-01-15T00:00:00.000Z',
+      appearances: [
+        { talk: { title: 'A talk' }, workshop: null },
+        { talk: null, workshop: { title: 'A workshop' } },
+      ],
+    });
+    for (const sources of [undefined, resolveDataSources(), noTalks]) {
+      const result = await handleToolCall(
+        'get_appearance_by_slug',
+        { slug: 'vienna-js' },
+        sources,
+      );
+      expect(result).toEqual({
+        content: [{ type: 'text', text: JSON.stringify(events[1], null, 2) }],
+      });
+    }
+
+    for (const slug of ['', 'missing']) {
+      const result = await handleToolCall('get_appearance_by_slug', { slug });
+      expect(result).toEqual({
+        isError: true,
+        content: [
+          {
+            type: 'text',
+            text: `Error: Appearance with slug "${slug}" not found`,
+          },
+        ],
+      });
+    }
+    expect(rowCounts).toEqual([2, 1, 1, 1, 0, 0]);
+  });
+
+  it('reports a failed appearance query without retrying the full list', async () => {
+    const execute = vi
+      .spyOn(db.$client, 'execute')
+      .mockRejectedValue(new Error('offline'));
+    onTestFinished(() => execute.mockRestore());
+    const response = await handleToolCall('get_appearance_by_slug', {
+      slug: 'vienna-js',
+    });
+    expect(response.isError).toBe(true);
+    expect(response.content?.[0]?.text).toContain('Error: Failed query:');
+    expect(execute).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps appearance lookups on a supplied event list, including misses and failures', async () => {
+    const execute = vi.spyOn(db.$client, 'execute');
+    onTestFinished(() => execute.mockRestore());
+    const sources = createMockSources();
+    const lookup = (slug: unknown) =>
+      handleToolCall('get_appearance_by_slug', { slug }, sources);
+    expect((await lookup(42)).content?.[0]?.text).toBe(
+      'Error: Slug must be a string',
+    );
+    expect(sources.getAllEvents).not.toHaveBeenCalled();
+    expect((await lookup('vienna-js')).content?.[0]?.text).toBe(
+      JSON.stringify(mockEvents[0], null, 2),
+    );
+    expect((await lookup('missing')).isError).toBe(true);
+    const copied = {
+      ...resolveDataSources(),
+      getAllEvents: sources.getAllEvents,
+    };
+    const result = await handleToolCall(
+      'get_appearance_by_slug',
+      { slug: 'vienna-js' },
+      copied,
+    );
+    expect(result.content?.[0]?.text).toBe(
+      JSON.stringify(mockEvents[0], null, 2),
+    );
+    vi.mocked(sources.getAllEvents).mockRejectedValueOnce(new Error('offline'));
+    expect(await lookup('vienna-js')).toEqual({
+      isError: true,
+      content: [{ type: 'text', text: 'Error: offline' }],
+    });
+    expect(execute).not.toHaveBeenCalled();
+  });
 
   it.each([
     ...currentTalks.map(({ abstract, slug, title }) => ({
