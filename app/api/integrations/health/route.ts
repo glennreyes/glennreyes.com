@@ -27,24 +27,26 @@ export async function POST(request: Request) {
   }
   const reader = request.body.getReader();
   const chunks: Uint8Array[] = [];
+  let bytes = 0;
   try {
     for (;;) {
       const { done, value } = await reader.read();
       if (done) {
         break;
       }
-      chunks.push(value);
-      if (
-        chunks.reduce((size, chunk) => size + chunk.byteLength, 0) > maxBytes
-      ) {
+      bytes += value.byteLength;
+      if (bytes > maxBytes) {
         await reader.cancel();
         return Response.json(
           { error: 'Payload exceeds 1 MB' },
           { status: 413 },
         );
       }
+      chunks.push(value);
     }
-    const input: unknown = JSON.parse(Buffer.concat(chunks).toString('utf8'));
+    const input: unknown = JSON.parse(
+      Buffer.concat(chunks, bytes).toString('utf8'),
+    );
     const activities = normalizeHealthExport(input);
     await saveRunningActivities(activities);
     if (activities.length > 0) {
