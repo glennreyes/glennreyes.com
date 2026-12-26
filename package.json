@@ -25,6 +25,7 @@
     "db:studio": "drizzle-kit studio",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
+    "eval:agents": "bun evals/run.ts",
     "conference:upsert": "bun scripts/upsert-conference-appearance.ts"
   },
   "dependencies": {

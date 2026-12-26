@@ -86,3 +86,30 @@ From a fresh checkout, install the pinned dependencies with `bun install --froze
 The [browser test runner](scripts/test-portfolio.ts) creates a temporary SQLite database from the [Drizzle schema](drizzle/schema.ts), seeds a talk and imports the [Dutch AI Conference appearance](scripts/data/dutch-ai-conference-2026.json) through the regular importer. The build and browser server use that same database. The runner removes the database on exit and stores the test build in `build/portfolio-tests`. Each worktree can select a free port with `PLAYWRIGHT_PORT`.
 
 To reproduce one suite, run `bun run test:e2e:fixture e2e/pages-smoke.spec.ts`. Open the HTML report with `bun playwright show-report`.
+
+### Agent evaluations
+
+Run `bun run eval:agents` from the repository root with Git, zsh and Python 3 available. This offline check runs each reconstructed mistake and its documented replacement on two inputs. Use `--baseline` to reproduce just the mistakes. A successful comparison requires the expected failure diagnostic on every original and a passing replacement. The inputs and commands live in [cases.ts](evals/cases.ts). Edit the matching example in the guide or skill alongside the fixture. The runner checks they agree and only executes reviewed fixture code.
+
+The main sample covers 54 top-level tasks in this project from December 9–22, 2026. Child runs and retries count once per affected task in each row. Of 4,984 command records, 403 had failed status. These recurring diagnostics matched 67 distinct records in 27 tasks. Rows overlap. A failed command can be an intentional probe or a conflict with concurrent work. The counts measure how often a symptom appeared.
+
+| Recurring symptom                                     | Tasks | Failed commands | Coverage                                        |
+| ----------------------------------------------------- | ----: | --------------: | ----------------------------------------------- |
+| Merge conflicts, local changes or failed fast-forward |     7 |              14 | Branch divergence only                          |
+| Rejected pushes                                       |     6 |               7 | Stale remote and diverged branch                |
+| Unmatched zsh patterns                                |     6 |               7 | Dynamic routes and optional media               |
+| Python image library missing                          |     5 |               7 | PNG and WebP via Sharp                          |
+| Inconsistent return values                            |     5 |               6 | Conditional effects with two cleanup types      |
+| ARIA role with a native equivalent                    |     5 |               6 | Live output with text and numbers               |
+| Missing generated MDX package                         |     4 |               6 | Uncovered                                       |
+| React hook dispatcher errors                          |     3 |               4 | Uncovered                                       |
+| Stale generated route validators                      |     3 |               3 | Uncovered                                       |
+| Signing failures                                      |     3 |               3 | Uncovered                                       |
+| Assignment to zsh's read-only status                  |     2 |               3 | HTTP checks including redirects and errors      |
+| Assigning to the zsh search path                      |     2 |               2 | Same checks with a different variable collision |
+
+An independent check of older project runs found 11 more unmatched patterns across five tasks, eight involving bracketed page paths. Those records use a different event format and are excluded from the table. The table also excludes service errors. For example, 14 Notion calls across six tasks reported no connected workspace. Connection state and account limits are outside the replay.
+
+These are synthetic regression cases selected for known failures. The original examples passed 0/8 base cases and 0/8 variants. The revised examples passed 8/8 in each set. [Replay](evals/replay.ts) checks branch tips and divergence against a local Git remote, exact path selection with competing filenames, command output with stubbed HTTP, actual image dimensions and type-aware Oxlint diagnostics. It does not measure agent adoption, resolve conflicts or test live services.
+
+For a separate action-selection test, inspect `bun run eval:agents --prompts` first. With Claude Code signed in to a subscription, usage credits off and capacity available, run `bun run eval:agents --claude`. This sends up to four batches to Claude Code. The same pairs of actions appear with guidance from `74867a56` and from the working tree. This requires the baseline commit locally. The model picks A or B with tools disabled. The runner grades those choices against the replay, never executes model output and stops on a provider error. Neither mode reads agent history.

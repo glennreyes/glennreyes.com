@@ -20,6 +20,7 @@ description: Write, edit, preview, or publish posts, portfolio entries, personal
 ## Portfolio and personal chapters
 
 - Edit [lib/site-content.ts](../../../lib/site-content.ts) for entries and media. Check the [publication flag](../../../lib/constants.ts) before changing chapter visibility. Verify the destination of every changed card and the media it loads.
+- Check image dimensions with the project's installed Sharp dependency. From the repository root, substitute the image path in `bun -e 'import sharp from "sharp"; const {width, height} = await sharp(process.argv[1]).metadata(); console.log(width, height)' "cover.png"`.
 
 ## Sessions
 

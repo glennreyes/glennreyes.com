@@ -16,6 +16,10 @@
 
 Use the Bun version in [package.json](package.json) and install with `bun install --frozen-lockfile`. For development with Turso, configure `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` in `.env` and run `bun dev`. The production commands are `bun run build` and `bun start`. For verification from a fresh checkout, follow the [test commands](README.md#verification).
 
+Quote route segments and URL queries in zsh. Git also interprets brackets as patterns, so check an exact page with `git --literal-pathspecs diff --name-only -- 'app/posts/[slug]/page.tsx'`. When zero matches are valid, give the pattern to the search tool, as in `find public/media -type f -name '*.webp'`.
+
+For route checks, set `base` to the server URL without a trailing slash. In zsh, `status` is read-only and assigning to `path` changes the command search path. Use descriptive variables like `for route in /posts /speaking; do http_code=$(curl -sS -o /dev/null -w "%{http_code}" "$base$route"); echo "$route $http_code"; done`.
+
 ## Worktrees
 
 Several agents work on this repository at the same time. Make every change in its own git worktree and leave the main checkout clean on `main`.
@@ -26,10 +30,13 @@ Several agents work on this repository at the same time. Make every change in it
 
 Remove only worktrees you created. Leave other agents' worktrees alone.
 
+When resuming a branch that tracks origin, run `git fetch -q origin && git rev-list --left-right --count 'HEAD...@{upstream}'`. The counts are local-only and remote-only commits, in that order. If the second count is positive, inspect the remote changes and reconcile them before pushing. Preserve concurrent edits and rerun checks on the combined change.
+
 ## Code and content
 
 - Keep queries in `lib/`. Routes and components consume domain functions. [Oxlint](.oxlintrc.json) checks imports at that boundary. The HTTP and stdio MCP transports use the same tool definitions.
 - Define React components with function declarations and props types above them. Prefer server components. Put `use client` on the component that owns browser interaction.
+- When one path through a React effect returns a cleanup function, use `return undefined;` for early exits to satisfy `consistent-return`.
 - Use explicit types or guards. Avoid `any`, type assertions, non-null assertions, implicit truthiness and lint suppressions. Use `as const` only when literal inference requires it.
 - Use named imports where supported. Group imports by origin. Prefer `const` and `async/await`; handle errors where recovery is possible. Spell out event parameters and use holes for unused destructured array elements.
 - Use inline static Tailwind classes and `cn()` for conditional classes. Preserve the site's uniform type size and black, white and teal palette. Read the installed UI SDK documentation in `node_modules/@ui-sdk/react/docs/` before changing primitives. Use its `render` composition.
@@ -43,6 +50,7 @@ Meet WCAG 2.1 AA. Keep semantic landmarks, ordered headings, 4.5:1 text contrast
 
 - Run `bun format` and review its changes. Keep unrelated formatting out of the patch.
 - Run `bun run check` for generated types, strict lint, TypeScript, Vitest and unused code. Keep unit tests beside their source as `{filename}.test.{extension}`.
+- When changing the examples in this guide or the project skills, run [`bun run eval:agents`](README.md#agent-evaluations) to check them on synthetic inputs.
 - Before committing, run `bun run test:e2e:fixture`. It builds the site against a temporary SQLite speaking archive and runs the browser and accessibility tests. Install the browsers once per Playwright version as described in the [verification guide](README.md#verification).
 - Prefer editing existing files. Add files only when needed for the change. Keep repository documentation here and add standalone guides only when requested.
 - Make small, coherent commits with present-tense summaries and a body explaining the reason. Use backticks for technical names. Omit conventional prefixes and AI attribution.
