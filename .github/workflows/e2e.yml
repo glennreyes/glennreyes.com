@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   test:
     timeout-minutes: 10
@@ -27,14 +31,14 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Install Playwright browsers
-        run: bun playwright install chromium webkit --with-deps
+      - name: Install Chromium Headless Shell and WebKit
+        run: bun playwright install --with-deps --only-shell chromium webkit
 
       - name: Test the production build with a local speaking archive
         run: bun run test:e2e:fixture
 
       - name: Upload test results
-        if: always()
+        if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: playwright-report

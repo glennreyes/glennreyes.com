@@ -1,4 +1,4 @@
-name: Test
+name: Checks
 
 on:
   push:
@@ -6,8 +6,12 @@ on:
   pull_request:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
-  test:
+  check:
     runs-on: ubuntu-latest
 
     steps:
@@ -27,11 +31,5 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
 
-      - name: Generate Content Collections
-        run: bun next typegen
-
-      - name: Run tests
-        run: bun run test
-
-      - name: Run type checking
-        run: bun tsc --noEmit
+      - name: Generate types, lint, type-check, run unit tests and check unused code
+        run: bun run check
