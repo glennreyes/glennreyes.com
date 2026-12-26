@@ -28,7 +28,6 @@ import { Link } from '@/components/ui/link/link';
 import { email } from '@/lib/constants';
 import { useTheme } from '@/lib/hooks/use-theme';
 import type { ChapterId } from '@/lib/site-content';
-import { projects } from '@/lib/site-content';
 
 import { chapterLinks, chapterNavigation, getChapter } from './chapters';
 
@@ -36,6 +35,13 @@ export interface PalettePostItem {
   slug: string;
   title: string;
   description: string;
+}
+
+interface PaletteProjectItem {
+  slug: string;
+  title: string;
+  description: string;
+  href: string;
 }
 
 interface PaletteCommand {
@@ -106,6 +112,7 @@ function searchCommands(
   chapter: ChapterId,
   query: string,
   posts: PalettePostItem[],
+  projects: PaletteProjectItem[],
 ) {
   if (query === '') {
     return commands[chapter];
@@ -158,13 +165,14 @@ function searchCommands(
 
 interface IntentPaletteProps {
   posts: PalettePostItem[];
+  projects: PaletteProjectItem[];
 }
 
 interface PaletteSearchProps extends IntentPaletteProps {
   onClose: () => void;
 }
 
-function PaletteSearch({ posts, onClose }: PaletteSearchProps) {
+function PaletteSearch({ posts, projects, onClose }: PaletteSearchProps) {
   const pathname = usePathname();
   const { resolvedTheme, setTheme } = useTheme();
   const [chapter, setChapter] = useState(getChapter(pathname));
@@ -176,11 +184,11 @@ function PaletteSearch({ posts, onClose }: PaletteSearchProps) {
   // Only look in the other chapter when this one has no matches.
   const normalizedQuery = query.trim().toLowerCase();
   const otherChapter = chapter === 'tech' ? 'sport' : 'tech';
-  const local = searchCommands(chapter, normalizedQuery, posts);
+  const local = searchCommands(chapter, normalizedQuery, posts, projects);
   const matches =
     local.length > 0
       ? local
-      : searchCommands(otherChapter, normalizedQuery, posts);
+      : searchCommands(otherChapter, normalizedQuery, posts, projects);
   const visibleChapter =
     local.length === 0 && matches.length > 0 ? otherChapter : chapter;
   const switchTo = visibleChapter === 'tech' ? 'sport' : 'tech';
@@ -324,7 +332,7 @@ function PaletteSearch({ posts, onClose }: PaletteSearchProps) {
   );
 }
 
-export function IntentPalette({ posts }: IntentPaletteProps) {
+export function IntentPalette({ posts, projects }: IntentPaletteProps) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -362,7 +370,11 @@ export function IntentPalette({ posts }: IntentPaletteProps) {
           Search this chapter or switch chapters. Use the arrow keys to select a
           result and Enter to open it.
         </DialogDescription>
-        <PaletteSearch posts={posts} onClose={() => setOpen(false)} />
+        <PaletteSearch
+          onClose={() => setOpen(false)}
+          posts={posts}
+          projects={projects}
+        />
       </DialogContent>
     </Dialog>
   );
