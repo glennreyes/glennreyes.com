@@ -64,6 +64,21 @@
 [data-color-scheme='dark'] {
   color-scheme: dark;
 }
+/* Switch foreground and background together, keeping motion such as button
+   presses and dialog fades independent of the color change. */
+html[data-changing-theme] {
+  :is(body, .transition-colors, .transition-\[color\]) {
+    transition-property: none;
+  }
+  .pressable {
+    transition: scale 100ms ease-out;
+  }
+  .transition {
+    transition-property:
+      opacity, box-shadow, transform, translate, scale, rotate, filter,
+      backdrop-filter;
+  }
+}
 :root,
 [data-color-scheme] {
   --radius: 0.5rem;

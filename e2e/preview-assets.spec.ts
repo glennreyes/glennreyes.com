@@ -222,6 +222,55 @@ test('loads the background grain on screen and omits it from print', async ({
   await expect(body).toHaveCSS('mask-image', 'none', { pseudo: 'before' });
 });
 
+test('switches text and background together on consecutive frames', async ({
+  page,
+}) => {
+  await page.emulateMedia({
+    colorScheme: 'light',
+    reducedMotion: 'no-preference',
+  });
+  await page.goto('/');
+  const themes = page.getByRole('group', { name: 'Color theme' });
+  const colors = await themes.evaluate(async (group) => {
+    const samples = [];
+    for (const scheme of ['dark', 'light', 'dark']) {
+      const button = group.querySelector(
+        `[aria-label="Switch to ${scheme} theme"]`,
+      );
+      if (!(button instanceof HTMLButtonElement)) {
+        throw new Error(`Missing ${scheme} theme button`);
+      }
+      button.click();
+      await new Promise(requestAnimationFrame);
+      const style = getComputedStyle(document.body);
+      samples.push([style.color, style.backgroundColor]);
+    }
+    return samples;
+  });
+  const white = 'rgb(255, 255, 255)';
+  const black = 'rgb(0, 0, 0)';
+  expect(colors).toEqual([
+    [white, black],
+    [black, white],
+    [white, black],
+  ]);
+  const dark = themes.getByRole('button', { name: 'Switch to dark theme' });
+  await expect(dark).toHaveCSS('transition-property', /background-color/);
+
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Intent switcher' });
+  const input = dialog.getByRole('combobox');
+  await input.fill('Toggle dark mode');
+  await input.press('Enter');
+  await expect(dialog).toContainText('Switched to light theme.');
+  await expect(input).toBeFocused();
+  await input.clear();
+  await input.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(dark).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('html')).not.toHaveAttribute('data-changing-theme');
+});
+
 test('restores theme choices and follows the system setting', async ({
   page,
 }) => {
