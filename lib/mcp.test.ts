@@ -1,9 +1,11 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect, onTestFinished, vi } from 'vitest';
 import { z } from 'zod';
 
 import type { MCPDataSources } from '@/lib/mcp';
 
 import { Status } from '@/drizzle/schema';
+import { currentTalks, currentWorkshops } from '@/lib/current-sessions';
+import { db } from '@/lib/db';
 import { handleToolCall, listTools, resolveDataSources } from '@/lib/mcp';
 
 // Mock data that matches the actual types
@@ -140,6 +142,43 @@ describe('MCP core utilities', () => {
 
     expect(payload.slug).toBe('react-19');
   });
+
+  const noTalks = resolveDataSources({ getAllTalks: async () => [] });
+  const noWorkshops = resolveDataSources({ getAllWorkshops: async () => [] });
+
+  it.each([
+    ...currentTalks.map(({ abstract, slug, title }) => ({
+      tool: 'get_talk_by_slug',
+      row: { abstract, slug, title, status: 'ACTIVE' },
+      override: noTalks,
+      otherOverride: noWorkshops,
+    })),
+    ...currentWorkshops.map(({ slug, summary, title }) => ({
+      tool: 'get_workshop_by_slug',
+      row: { slug, summary, title, status: 'ACTIVE' },
+      override: noWorkshops,
+      otherOverride: noTalks,
+    })),
+  ])(
+    'serves $row.slug without reading the archive and respects overrides',
+    async ({ tool, row, override, otherOverride }) => {
+      const execute = vi.spyOn(db.$client, 'execute');
+      onTestFinished(() => execute.mockRestore());
+      const args = { slug: row.slug };
+
+      for (const sources of [undefined, resolveDataSources(), otherOverride]) {
+        const response = await handleToolCall(tool, args, sources);
+        expect(response.content?.[0]?.text).toBe(JSON.stringify(row, null, 2));
+      }
+
+      const custom = await handleToolCall(tool, args, override);
+      expect(custom.isError).toBe(true);
+      expect(custom.content?.[0]?.text).toContain(
+        `slug "${row.slug}" not found`,
+      );
+      expect(execute).not.toHaveBeenCalled();
+    },
+  );
 
   it('flags an error when slug-specific lookups miss', async () => {
     const response = await handleToolCall(

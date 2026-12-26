@@ -9,8 +9,8 @@ import {
 import { getAllEvents } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
 import { nowSnapshot } from '@/lib/site-content';
-import { getAllTalks } from '@/lib/talks';
-import { getAllWorkshops } from '@/lib/workshops';
+import { currentTalkSummaries, getAllTalks } from '@/lib/talks';
+import { currentWorkshopSummaries, getAllWorkshops } from '@/lib/workshops';
 
 interface MCPToolDefinition {
   description: string;
@@ -341,10 +341,14 @@ export async function handleToolCall(
 
       case 'get_talk_by_slug': {
         const slug = validateSlug(args.slug);
-        const talks = await dataSources.getAllTalks();
-        const talk = findBySlug(talks, slug, 'Talk');
+        const current =
+          dataSources.getAllTalks === getAllTalks
+            ? currentTalkSummaries.find((talk) => talk.slug === slug)
+            : undefined;
 
-        return toJSONContent(talk);
+        return toJSONContent(
+          current ?? findBySlug(await dataSources.getAllTalks(), slug, 'Talk'),
+        );
       }
 
       case 'get_all_workshops': {
@@ -355,10 +359,17 @@ export async function handleToolCall(
 
       case 'get_workshop_by_slug': {
         const slug = validateSlug(args.slug);
-        const workshops = await dataSources.getAllWorkshops();
-        const workshop = findBySlug(workshops, slug, 'Workshop');
+        const current =
+          dataSources.getAllWorkshops === getAllWorkshops
+            ? currentWorkshopSummaries.find(
+                (workshop) => workshop.slug === slug,
+              )
+            : undefined;
 
-        return toJSONContent(workshop);
+        return toJSONContent(
+          current ??
+            findBySlug(await dataSources.getAllWorkshops(), slug, 'Workshop'),
+        );
       }
 
       case 'get_all_appearances': {

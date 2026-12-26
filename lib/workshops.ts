@@ -9,6 +9,13 @@ import { cacheForHours } from '@/lib/cache';
 import { currentWorkshops, listSessions } from '@/lib/current-sessions';
 import { db } from '@/lib/db';
 
+const currentRows = currentWorkshops.map(({ slug, summary, title }) => ({
+  slug,
+  summary,
+  title,
+}));
+export const currentWorkshopSummaries = listSessions(currentRows, []);
+
 async function fetchAllWorkshops() {
   'use cache';
   cacheForHours('workshops');
@@ -22,14 +29,7 @@ async function fetchAllWorkshops() {
     orderBy: (workshops, { desc }) => [desc(workshops.createdAt)],
   });
 
-  return listSessions(
-    currentWorkshops.map(({ slug, summary, title }) => ({
-      slug,
-      summary,
-      title,
-    })),
-    archive,
-  );
+  return listSessions(currentRows, archive);
 }
 
 async function fetchWorkshopBySlug(slug: string) {
