@@ -1,8 +1,8 @@
-import { detailImage } from '@/lib/og-image';
-import { getAllTalks } from '@/lib/talks';
+import { detailImageBySlug } from '@/lib/og-image';
+import { getTalkSummaryBySlug } from '@/lib/talks';
 
-const { generateImageMetadata, render } = detailImage(
-  getAllTalks,
+const { generateImageMetadata, render } = detailImageBySlug(
+  getTalkSummaryBySlug,
   ({ title }) => ({
     title,
     detail: 'Talk',

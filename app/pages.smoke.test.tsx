@@ -71,6 +71,12 @@ vi.mock('@/lib/talks', () => ({
     slides: 'https://slides.com/test',
     appearances: [],
   }),
+  getTalkSummaryBySlug: async () => ({
+    title: 'Test Talk',
+    slug: 'test-talk',
+    abstract: 'Test abstract',
+    status: 'INACTIVE',
+  }),
 }));
 
 vi.mock('@/lib/workshops', () => ({
@@ -89,6 +95,12 @@ vi.mock('@/lib/workshops', () => ({
     description: 'Test description',
     tags: ['react'],
     appearances: [],
+  }),
+  getWorkshopSummaryBySlug: async () => ({
+    title: 'Test Workshop',
+    slug: 'test-workshop',
+    summary: 'Test summary',
+    status: 'INACTIVE',
   }),
 }));
 

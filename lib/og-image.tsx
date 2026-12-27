@@ -222,16 +222,7 @@ interface Params {
   slug: string;
 }
 
-export function detailImage<Entry extends Params>(
-  list: () => Entry[] | Promise<Entry[]>,
-  describe: (entry: Entry) => Card,
-) {
-  async function load(slug: string) {
-    const entries = await list();
-    const entry = entries.find((candidate) => candidate.slug === slug);
-    return entry === undefined ? undefined : describe(entry);
-  }
-
+function createDetailImage(load: (slug: string) => Promise<Card | undefined>) {
   async function generateImageMetadata({
     params,
   }: {
@@ -255,4 +246,25 @@ export function detailImage<Entry extends Params>(
   }
 
   return { generateImageMetadata, render };
+}
+
+export function detailImage<Entry extends Params>(
+  list: () => Entry[] | Promise<Entry[]>,
+  describe: (entry: Entry) => Card,
+) {
+  return createDetailImage(async (slug) => {
+    const entries = await list();
+    const entry = entries.find((candidate) => candidate.slug === slug);
+    return entry === undefined ? undefined : describe(entry);
+  });
+}
+
+export function detailImageBySlug<Entry>(
+  findBySlug: (slug: string) => Entry | undefined | Promise<Entry | undefined>,
+  describe: (entry: Entry) => Card,
+) {
+  return createDetailImage(async (slug) => {
+    const entry = await findBySlug(slug);
+    return entry === undefined ? undefined : describe(entry);
+  });
 }

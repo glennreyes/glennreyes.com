@@ -1,5 +1,10 @@
+import { eq as equals } from 'drizzle-orm';
 import { cache } from 'react';
 
+import {
+  events as eventsTable,
+  locations as locationsTable,
+} from '@/drizzle/schema';
 import { withAppearanceRecording } from '@/lib/appearance-history';
 import { cacheForHours } from '@/lib/cache';
 import { db } from '@/lib/db';
@@ -48,6 +53,34 @@ async function fetchAllEvents() {
 }
 
 export const getAllEvents = cache(fetchAllEvents);
+
+async function fetchEventOgSummaryBySlug(slug: string) {
+  'use cache';
+  cacheForHours('events', `event-${slug}`);
+
+  const [event] = await db
+    .select({
+      location: {
+        city: locationsTable.city,
+        country: locationsTable.country,
+        state: locationsTable.state,
+      },
+      name: eventsTable.name,
+      slug: eventsTable.slug,
+      startDate: eventsTable.startDate,
+    })
+    .from(eventsTable)
+    .innerJoin(
+      locationsTable,
+      equals(eventsTable.locationId, locationsTable.id),
+    )
+    .where(equals(eventsTable.slug, slug))
+    .limit(1);
+
+  return event;
+}
+
+export const getEventOgSummaryBySlug = cache(fetchEventOgSummaryBySlug);
 
 export interface FeedEventSource {
   location: {

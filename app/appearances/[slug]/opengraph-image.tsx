@@ -1,5 +1,5 @@
-import { getAllEvents } from '@/lib/events';
-import { detailImage } from '@/lib/og-image';
+import { getEventOgSummaryBySlug } from '@/lib/events';
+import { detailImageBySlug } from '@/lib/og-image';
 
 const date = new Intl.DateTimeFormat('en-US', {
   month: 'long',
@@ -7,8 +7,8 @@ const date = new Intl.DateTimeFormat('en-US', {
   timeZone: 'UTC',
 });
 
-const { generateImageMetadata, render } = detailImage(
-  getAllEvents,
+const { generateImageMetadata, render } = detailImageBySlug(
+  getEventOgSummaryBySlug,
   (event) => ({
     title: event.name,
     detail: [event.location.city, date.format(event.startDate)]

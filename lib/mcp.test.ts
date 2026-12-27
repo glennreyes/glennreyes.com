@@ -180,6 +180,159 @@ describe('MCP core utilities', () => {
     },
   );
 
+  it('uses single-slug talk and workshop overrides without calling list loaders', async () => {
+    const getAllTalks = vi.fn<() => Promise<typeof mockTalks>>(async () => []);
+    const getTalkSummaryBySlug = vi.fn<
+      (slug: string) => Promise<
+        | {
+            abstract: string;
+            slug: string;
+            status: 'INACTIVE';
+            title: string;
+          }
+        | undefined
+      >
+    >(async (slug: string) =>
+      slug === 'archived-talk'
+        ? {
+            abstract: 'Single talk abstract',
+            slug,
+            status: 'INACTIVE' as const,
+            title: 'Archived Talk',
+          }
+        : undefined,
+    );
+    const getAllWorkshops = vi.fn<() => Promise<typeof mockWorkshops>>(
+      async () => [],
+    );
+    const getWorkshopSummaryBySlug = vi.fn<
+      (slug: string) => Promise<
+        | {
+            slug: string;
+            status: 'INACTIVE';
+            summary: string;
+            title: string;
+          }
+        | undefined
+      >
+    >(async (slug: string) =>
+      slug === 'archived-workshop'
+        ? {
+            slug,
+            status: 'INACTIVE' as const,
+            summary: 'Single workshop summary',
+            title: 'Archived Workshop',
+          }
+        : undefined,
+    );
+    const sources = resolveDataSources({
+      getAllTalks,
+      getAllWorkshops,
+      getTalkSummaryBySlug,
+      getWorkshopSummaryBySlug,
+    });
+
+    const talkHit = await handleToolCall(
+      'get_talk_by_slug',
+      { slug: 'archived-talk' },
+      sources,
+    );
+    expect(talkHit.isError).toBeUndefined();
+    expect(talkHit.content?.[0]?.text).toBe(
+      JSON.stringify(
+        {
+          abstract: 'Single talk abstract',
+          slug: 'archived-talk',
+          status: 'INACTIVE',
+          title: 'Archived Talk',
+        },
+        null,
+        2,
+      ),
+    );
+    expect(getTalkSummaryBySlug).toHaveBeenCalledExactlyOnceWith(
+      'archived-talk',
+    );
+    expect(getAllTalks).not.toHaveBeenCalled();
+
+    const talkMiss = await handleToolCall(
+      'get_talk_by_slug',
+      { slug: 'missing-talk' },
+      sources,
+    );
+    expect(talkMiss.isError).toBe(true);
+    expect(talkMiss.content?.[0]?.text).toBe(
+      'Error: Talk with slug "missing-talk" not found',
+    );
+
+    const workshopHit = await handleToolCall(
+      'get_workshop_by_slug',
+      { slug: 'archived-workshop' },
+      sources,
+    );
+    expect(workshopHit.isError).toBeUndefined();
+    expect(workshopHit.content?.[0]?.text).toBe(
+      JSON.stringify(
+        {
+          slug: 'archived-workshop',
+          status: 'INACTIVE',
+          summary: 'Single workshop summary',
+          title: 'Archived Workshop',
+        },
+        null,
+        2,
+      ),
+    );
+    expect(getWorkshopSummaryBySlug).toHaveBeenCalledExactlyOnceWith(
+      'archived-workshop',
+    );
+    expect(getAllWorkshops).not.toHaveBeenCalled();
+
+    const workshopMiss = await handleToolCall(
+      'get_workshop_by_slug',
+      { slug: 'missing-workshop' },
+      sources,
+    );
+    expect(workshopMiss.isError).toBe(true);
+    expect(workshopMiss.content?.[0]?.text).toBe(
+      'Error: Workshop with slug "missing-workshop" not found',
+    );
+  });
+
+  it('falls back to custom list overrides even when copied from resolved defaults', async () => {
+    const execute = vi.spyOn(db.$client, 'execute');
+    onTestFinished(() => execute.mockRestore());
+
+    const copiedTalkSources: MCPDataSources = {
+      ...resolveDataSources(),
+      getAllTalks: async () => mockTalks,
+    };
+    const talkResponse = await handleToolCall(
+      'get_talk_by_slug',
+      { slug: 'react-patterns' },
+      copiedTalkSources,
+    );
+    expect(talkResponse.isError).toBeUndefined();
+    expect(talkResponse.content?.[0]?.text).toBe(
+      JSON.stringify(mockTalks[0], null, 2),
+    );
+
+    const copiedWorkshopSources: MCPDataSources = {
+      ...resolveDataSources(),
+      getAllWorkshops: async () => mockWorkshops,
+    };
+    const workshopResponse = await handleToolCall(
+      'get_workshop_by_slug',
+      { slug: 'typescript-advanced' },
+      copiedWorkshopSources,
+    );
+    expect(workshopResponse.isError).toBeUndefined();
+    expect(workshopResponse.content?.[0]?.text).toBe(
+      JSON.stringify(mockWorkshops[0], null, 2),
+    );
+    expect(execute).not.toHaveBeenCalled();
+  });
+
   it('flags an error when slug-specific lookups miss', async () => {
     const response = await handleToolCall(
       'get_post_by_slug',
