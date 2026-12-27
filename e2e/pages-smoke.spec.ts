@@ -41,6 +41,32 @@ test.describe('Page Smoke Tests', () => {
       await expect(page.locator('body')).toContainText('Glenn Reyes');
     });
 
+    test('renders primary page content in initial HTML without JavaScript', async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ javaScriptEnabled: false });
+      try {
+        const page = await context.newPage();
+
+        for (const { heading, route } of [
+          { heading: 'Glenn Reyes', route: '/' },
+          {
+            heading: 'Building a Tuner with Tone.js and React',
+            route: '/posts/tuner',
+          },
+        ]) {
+          await page.goto(route);
+          const main = page.getByRole('main');
+          await expect(
+            main.getByRole('heading', { level: 1, name: heading }),
+          ).toBeVisible();
+          await expect(main).not.toContainText('Just a moment.');
+        }
+      } finally {
+        await context.close();
+      }
+    });
+
     test('about page loads and displays content', async ({ page }) => {
       await page.goto('/about');
 
