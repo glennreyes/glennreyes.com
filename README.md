@@ -72,6 +72,10 @@ The optional Sport feed reads three recent posts through Meta's [Instagram API w
 
 Set `INSTAGRAM_USER_ID` and server-only `INSTAGRAM_ACCESS_TOKEN` in Vercel. The feed caches for an hour, links to originals, uses video covers, and stays hidden when disconnected or unavailable. Renew the token through Meta before it expires. No account credentials are committed; this PR does not authorize an account or change its type. Local media and the selected gym reel work independently.
 
+### Speaking archive indexes
+
+Apply `drizzle/appearance-indexes.sql` to existing Turso databases to index `Appearance` foreign keys (`eventId`, `talkId`, and `workshopId`) without recreating tables. The SQL is idempotent and matches the indexes declared in `drizzle/schema.ts`.
+
 ## Verification
 
 From a fresh checkout, install the pinned dependencies with `bun install --frozen-lockfile`. These checks run without Turso credentials.
