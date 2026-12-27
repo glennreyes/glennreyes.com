@@ -1,12 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import {
-  canGenerateRemix,
-  mismatchCatalogTtlMs,
-  remixModel,
-  resetRemixCatalogCache,
-  verifiedCatalogTtlMs,
-} from './remix-catalog';
+import { canGenerateRemix, remixModel } from './remix-catalog';
 
 const pinnedEndpoint = {
   provider_name: 'bedrock',
@@ -30,36 +24,29 @@ function catalogResponse(overrides: Partial<typeof pinnedEndpoint> = {}) {
 }
 
 describe('remix catalog verification', () => {
-  beforeEach(() => {
-    resetRemixCatalogCache();
-  });
-
   afterEach(() => {
-    vi.useRealTimers();
     vi.restoreAllMocks();
-    resetRemixCatalogCache();
   });
 
-  it('caches a verified catalog response until the TTL expires', async () => {
-    vi.useFakeTimers();
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockImplementation(() => Promise.resolve(catalogResponse()));
-
-    const signal = new AbortController().signal;
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(verifiedCatalogTtlMs - 1);
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(1);
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
-  });
+  it.each([
+    { has_zdr: false },
+    { has_no_training: false },
+    { pricing: { ...pinnedEndpoint.pricing, prompt: '0.001' } },
+  ])(
+    'checks for changed conditions on the very next request (%j)',
+    async (changes) => {
+      const fetchSpy = vi
+        .spyOn(globalThis, 'fetch')
+        .mockResolvedValueOnce(catalogResponse())
+        .mockResolvedValueOnce(catalogResponse(changes))
+        .mockResolvedValueOnce(catalogResponse());
+      const signal = new AbortController().signal;
+      expect(await canGenerateRemix(signal)).toBe(true);
+      expect(await canGenerateRemix(signal)).toBe(false);
+      expect(await canGenerateRemix(signal)).toBe(true);
+      expect(fetchSpy).toHaveBeenCalledTimes(3);
+    },
+  );
 
   it('deduplicates concurrent cold verifications into one upstream fetch', async () => {
     let resolveFetch: ((response: Response) => void) | undefined;
@@ -118,7 +105,7 @@ describe('remix catalog verification', () => {
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 
-  it('fails closed on transient network errors, timeouts, and 5xx without poisoning the cache', async () => {
+  it('fails closed on transient network errors, timeouts, and 5xx and recovers on the next call', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockRejectedValueOnce(new TypeError('network down'))
@@ -136,29 +123,7 @@ describe('remix catalog verification', () => {
     expect(fetchSpy).toHaveBeenCalledTimes(5);
   });
 
-  it('caches explicit pricing or privacy mismatches briefly and re-verifies after TTL', async () => {
-    vi.useFakeTimers();
-    const fetchSpy = vi
-      .spyOn(globalThis, 'fetch')
-      .mockResolvedValueOnce(catalogResponse({ has_zdr: false }))
-      .mockResolvedValueOnce(catalogResponse());
-
-    const signal = new AbortController().signal;
-    expect(await canGenerateRemix(signal)).toBe(false);
-    expect(await canGenerateRemix(signal)).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(mismatchCatalogTtlMs - 1);
-    expect(await canGenerateRemix(signal)).toBe(false);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-
-    vi.advanceTimersByTime(1);
-    expect(await canGenerateRemix(signal)).toBe(true);
-    expect(fetchSpy).toHaveBeenCalledTimes(2);
-  });
-
-  it('fails closed when a previously verified cache entry expires during an outage', async () => {
-    vi.useFakeTimers();
+  it('fails closed when the gateway goes offline after a successful check', async () => {
     const fetchSpy = vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValueOnce(catalogResponse())
@@ -168,7 +133,6 @@ describe('remix catalog verification', () => {
     const signal = new AbortController().signal;
     expect(await canGenerateRemix(signal)).toBe(true);
 
-    vi.advanceTimersByTime(verifiedCatalogTtlMs);
     expect(await canGenerateRemix(signal)).toBe(false);
     expect(await canGenerateRemix(signal)).toBe(true);
     expect(fetchSpy).toHaveBeenCalledTimes(3);

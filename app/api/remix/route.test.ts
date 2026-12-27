@@ -1,7 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { resetRemixCatalogCache } from '@/lib/remix-catalog';
-
 import { POST } from './route';
 
 const generate = vi.hoisted(() => vi.fn<() => Promise<unknown>>());
@@ -49,13 +47,11 @@ function submit(
 
 describe('remix route', () => {
   beforeEach(() => {
-    resetRemixCatalogCache();
     generate.mockReset();
     vi.stubEnv('VERCEL', '1');
     vi.stubEnv('PORTFOLIO_TEST_BUILD', '0');
   });
   afterEach(() => {
-    resetRemixCatalogCache();
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -123,7 +119,7 @@ describe('remix route', () => {
     expect(generate).toHaveBeenCalledTimes(2);
   });
 
-  it('reuses a verified catalog across sequential and concurrent requests', async () => {
+  it('shares only the active request and checks privacy again before generating', async () => {
     let resolveFetch: ((response: Response) => void) | undefined;
     let markFetchStarted: (() => void) | undefined;
     const fetchStarted = new Promise<void>((resolve) => {
@@ -158,10 +154,18 @@ describe('remix route', () => {
     expect(firstRes.status).toBe(200);
     expect(secondRes.status).toBe(200);
 
+    fetchSpy.mockResolvedValueOnce(
+      Response.json({
+        data: {
+          id: 'amazon/nova-micro',
+          endpoints: [{ ...metadata, has_zdr: false }],
+        },
+      }),
+    );
     const thirdRes = await submit('Generative UI');
-    expect(thirdRes.status).toBe(200);
-    expect(fetchSpy).toHaveBeenCalledTimes(1);
-    expect(generate).toHaveBeenCalledTimes(3);
+    expect(thirdRes.status).toBe(204);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(generate).toHaveBeenCalledTimes(2);
   });
 
   it('falls back on transient gateway failure and recovers immediately on the next request', async () => {
