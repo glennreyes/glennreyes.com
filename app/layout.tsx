@@ -59,17 +59,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
               </Suspense>
             </div>
           </Navbar>
-          <Main>
-            <Suspense
-              fallback={
-                <div className="container py-12">
-                  <p>Just a moment.</p>
-                </div>
-              }
-            >
-              {children}
-            </Suspense>
-          </Main>
+          <Main>{children}</Main>
           <Footer />
         </Providers>
         <Suspense fallback={null}>
