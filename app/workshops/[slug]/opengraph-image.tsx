@@ -1,8 +1,8 @@
-import { detailImage } from '@/lib/og-image';
-import { getAllWorkshops } from '@/lib/workshops';
+import { detailImageBySlug } from '@/lib/og-image';
+import { getWorkshopSummaryBySlug } from '@/lib/workshops';
 
-const { generateImageMetadata, render } = detailImage(
-  getAllWorkshops,
+const { generateImageMetadata, render } = detailImageBySlug(
+  getWorkshopSummaryBySlug,
   ({ title }) => ({
     title,
     detail: 'Workshop',

@@ -76,6 +76,43 @@ async function fetchWorkshopBySlug(slug: string) {
   };
 }
 
+async function fetchArchivedWorkshopSummaryBySlug(slug: string) {
+  'use cache';
+  cacheForHours('workshops', `workshop-${slug}`);
+
+  const stored = await db.query.workshops.findFirst({
+    columns: {
+      slug: true,
+      summary: true,
+      title: true,
+    },
+    where: (workshops, { eq }) => eq(workshops.slug, slug),
+  });
+
+  if (stored === undefined) {
+    return undefined;
+  }
+
+  return {
+    ...stored,
+    status: 'INACTIVE' as const,
+  };
+}
+
+async function fetchWorkshopSummaryBySlug(slug: string) {
+  const current = currentWorkshopSummaries.find(
+    (workshop) => workshop.slug === slug,
+  );
+
+  if (current !== undefined) {
+    return current;
+  }
+
+  return fetchArchivedWorkshopSummaryBySlug(slug);
+}
+
 export const getAllWorkshops = cache(fetchAllWorkshops);
+
+export const getWorkshopSummaryBySlug = cache(fetchWorkshopSummaryBySlug);
 
 export const getWorkshopBySlug = cache(fetchWorkshopBySlug);

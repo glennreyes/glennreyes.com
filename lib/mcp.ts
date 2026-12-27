@@ -9,8 +9,8 @@ import {
 import { getAllEvents } from '@/lib/events';
 import { getAllPublishedPosts } from '@/lib/posts';
 import { nowSnapshot } from '@/lib/site-content';
-import { currentTalkSummaries, getAllTalks } from '@/lib/talks';
-import { currentWorkshopSummaries, getAllWorkshops } from '@/lib/workshops';
+import { getAllTalks, getTalkSummaryBySlug } from '@/lib/talks';
+import { getAllWorkshops, getWorkshopSummaryBySlug } from '@/lib/workshops';
 
 interface MCPToolDefinition {
   description: string;
@@ -85,6 +85,12 @@ export interface MCPDataSources {
   getAllWorkshops: () => PromiseLike<
     Awaited<ReturnType<typeof getAllWorkshops>>
   >;
+  getTalkSummaryBySlug?: (
+    slug: string,
+  ) => PromiseLike<Awaited<ReturnType<typeof getTalkSummaryBySlug>>>;
+  getWorkshopSummaryBySlug?: (
+    slug: string,
+  ) => PromiseLike<Awaited<ReturnType<typeof getWorkshopSummaryBySlug>>>;
 }
 
 const defaultDataSources: MCPDataSources = {
@@ -92,6 +98,8 @@ const defaultDataSources: MCPDataSources = {
   getAllPublishedPosts,
   getAllTalks,
   getAllWorkshops,
+  getTalkSummaryBySlug,
+  getWorkshopSummaryBySlug,
 };
 const MCP_TOOLS: MCPToolDefinition[] = [
   {
@@ -267,6 +275,18 @@ export function resolveDataSources(
     getAllTalks: overrides.getAllTalks ?? defaultDataSources.getAllTalks,
     getAllWorkshops:
       overrides.getAllWorkshops ?? defaultDataSources.getAllWorkshops,
+    getTalkSummaryBySlug:
+      overrides.getTalkSummaryBySlug ??
+      (overrides.getAllTalks === undefined ||
+      overrides.getAllTalks === defaultDataSources.getAllTalks
+        ? defaultDataSources.getTalkSummaryBySlug
+        : undefined),
+    getWorkshopSummaryBySlug:
+      overrides.getWorkshopSummaryBySlug ??
+      (overrides.getAllWorkshops === undefined ||
+      overrides.getAllWorkshops === defaultDataSources.getAllWorkshops
+        ? defaultDataSources.getWorkshopSummaryBySlug
+        : undefined),
   };
 }
 
@@ -290,6 +310,53 @@ const findBySlug = <T extends { slug: string }>(
   }
 
   return item;
+};
+
+const findTalkBySlug = async (slug: string, dataSources: MCPDataSources) => {
+  const lookup =
+    dataSources.getTalkSummaryBySlug !== undefined &&
+    dataSources.getTalkSummaryBySlug !== getTalkSummaryBySlug
+      ? dataSources.getTalkSummaryBySlug
+      : dataSources.getAllTalks === getAllTalks
+        ? getTalkSummaryBySlug
+        : undefined;
+
+  if (lookup !== undefined) {
+    const talk = await lookup(slug);
+
+    if (talk === undefined) {
+      throw new Error(`Talk with slug "${slug}" not found`);
+    }
+
+    return talk;
+  }
+
+  return findBySlug(await dataSources.getAllTalks(), slug, 'Talk');
+};
+
+const findWorkshopBySlug = async (
+  slug: string,
+  dataSources: MCPDataSources,
+) => {
+  const lookup =
+    dataSources.getWorkshopSummaryBySlug !== undefined &&
+    dataSources.getWorkshopSummaryBySlug !== getWorkshopSummaryBySlug
+      ? dataSources.getWorkshopSummaryBySlug
+      : dataSources.getAllWorkshops === getAllWorkshops
+        ? getWorkshopSummaryBySlug
+        : undefined;
+
+  if (lookup !== undefined) {
+    const workshop = await lookup(slug);
+
+    if (workshop === undefined) {
+      throw new Error(`Workshop with slug "${slug}" not found`);
+    }
+
+    return workshop;
+  }
+
+  return findBySlug(await dataSources.getAllWorkshops(), slug, 'Workshop');
 };
 
 export async function handleToolCall(
@@ -341,14 +408,8 @@ export async function handleToolCall(
 
       case 'get_talk_by_slug': {
         const slug = validateSlug(args.slug);
-        const current =
-          dataSources.getAllTalks === getAllTalks
-            ? currentTalkSummaries.find((talk) => talk.slug === slug)
-            : undefined;
 
-        return toJSONContent(
-          current ?? findBySlug(await dataSources.getAllTalks(), slug, 'Talk'),
-        );
+        return toJSONContent(await findTalkBySlug(slug, dataSources));
       }
 
       case 'get_all_workshops': {
@@ -359,17 +420,8 @@ export async function handleToolCall(
 
       case 'get_workshop_by_slug': {
         const slug = validateSlug(args.slug);
-        const current =
-          dataSources.getAllWorkshops === getAllWorkshops
-            ? currentWorkshopSummaries.find(
-                (workshop) => workshop.slug === slug,
-              )
-            : undefined;
 
-        return toJSONContent(
-          current ??
-            findBySlug(await dataSources.getAllWorkshops(), slug, 'Workshop'),
-        );
+        return toJSONContent(await findWorkshopBySlug(slug, dataSources));
       }
 
       case 'get_all_appearances': {
