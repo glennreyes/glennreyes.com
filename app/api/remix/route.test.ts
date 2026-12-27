@@ -30,12 +30,17 @@ function catalog(overrides: Partial<typeof metadata> = {}) {
   );
 }
 
-function submit(prompt = 'AI workshop', current: string[] = []) {
+function submit(
+  prompt = 'AI workshop',
+  current: string[] = [],
+  signal?: AbortSignal,
+) {
   return POST(
     new Request('https://glennreyes.com/api/remix', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ prompt, current }),
+      signal,
     }),
   );
 }
@@ -112,5 +117,120 @@ describe('remix route', () => {
     catalog();
     expect((await submit()).status).toBe(204);
     expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it('shares only the active request and checks privacy again before generating', async () => {
+    let resolveFetch: ((response: Response) => void) | undefined;
+    let markFetchStarted: (() => void) | undefined;
+    const fetchStarted = new Promise<void>((resolve) => {
+      markFetchStarted = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+      markFetchStarted?.();
+      return new Promise<Response>((resolve) => {
+        resolveFetch = resolve;
+      });
+    });
+    generate.mockResolvedValue({
+      output: { sections: ['workshop', 'mcp'] },
+      usage: { totalTokens: 200 },
+    });
+
+    const first = submit('AI workshop');
+    const second = submit('MCP sandbox');
+    await fetchStarted;
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    resolveFetch?.(
+      Response.json({
+        data: {
+          id: 'amazon/nova-micro',
+          endpoints: [metadata],
+        },
+      }),
+    );
+
+    const [firstRes, secondRes] = await Promise.all([first, second]);
+    expect(firstRes.status).toBe(200);
+    expect(secondRes.status).toBe(200);
+
+    fetchSpy.mockResolvedValueOnce(
+      Response.json({
+        data: {
+          id: 'amazon/nova-micro',
+          endpoints: [{ ...metadata, has_zdr: false }],
+        },
+      }),
+    );
+    const thirdRes = await submit('Generative UI');
+    expect(thirdRes.status).toBe(204);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(generate).toHaveBeenCalledTimes(2);
+  });
+
+  it('falls back on transient gateway failure and recovers immediately on the next request', async () => {
+    const fetchSpy = vi
+      .spyOn(globalThis, 'fetch')
+      .mockRejectedValueOnce(new TypeError('socket closed'))
+      .mockResolvedValueOnce(
+        Response.json({
+          data: {
+            id: 'amazon/nova-micro',
+            endpoints: [metadata],
+          },
+        }),
+      );
+    generate.mockResolvedValue({
+      output: { sections: ['workshop'] },
+      usage: { totalTokens: 150 },
+    });
+
+    expect((await submit()).status).toBe(204);
+    expect(generate).not.toHaveBeenCalled();
+
+    const recovered = await submit();
+    expect(recovered.status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+
+  it('aborts an individual caller without breaking a sibling sharing the catalog fetch', async () => {
+    let resolveFetch: ((response: Response) => void) | undefined;
+    let markFetchStarted: (() => void) | undefined;
+    const fetchStarted = new Promise<void>((resolve) => {
+      markFetchStarted = resolve;
+    });
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(() => {
+      markFetchStarted?.();
+      return new Promise<Response>((resolve) => {
+        resolveFetch = resolve;
+      });
+    });
+    generate.mockResolvedValue({
+      output: { sections: ['workshop'] },
+      usage: { totalTokens: 150 },
+    });
+
+    const aborted = new AbortController();
+    const sibling = new AbortController();
+    const first = submit('AI workshop', [], aborted.signal);
+    const second = submit('AI workshop', [], sibling.signal);
+
+    await fetchStarted;
+    aborted.abort();
+    expect((await first).status).toBe(204);
+
+    resolveFetch?.(
+      Response.json({
+        data: {
+          id: 'amazon/nova-micro',
+          endpoints: [metadata],
+        },
+      }),
+    );
+
+    expect((await second).status).toBe(200);
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(generate).toHaveBeenCalledTimes(1);
   });
 });
