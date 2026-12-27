@@ -100,22 +100,30 @@ export const workshops = sqliteTable('Workshop', {
   tags: text('tags', { mode: 'json' }).$type<string[]>().notNull(),
 });
 
-export const appearances = sqliteTable('Appearance', {
-  id: text('id').primaryKey(),
-  createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
-  updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
-  date: integer('date', { mode: 'timestamp' }).notNull(),
-  length: text('length', { enum: appearanceLengthEnum })
-    .notNull()
-    .default('MEDIUM'),
-  recording: text('recording'),
-  slug: text('slug').notNull().unique(),
-  eventId: text('eventId')
-    .notNull()
-    .references(() => events.id, { onDelete: 'cascade' }),
-  talkId: text('talkId').references(() => talks.id),
-  workshopId: text('workshopId').references(() => workshops.id),
-});
+export const appearances = sqliteTable(
+  'Appearance',
+  {
+    id: text('id').primaryKey(),
+    createdAt: integer('createdAt', { mode: 'timestamp' }).notNull(),
+    updatedAt: integer('updatedAt', { mode: 'timestamp' }).notNull(),
+    date: integer('date', { mode: 'timestamp' }).notNull(),
+    length: text('length', { enum: appearanceLengthEnum })
+      .notNull()
+      .default('MEDIUM'),
+    recording: text('recording'),
+    slug: text('slug').notNull().unique(),
+    eventId: text('eventId')
+      .notNull()
+      .references(() => events.id, { onDelete: 'cascade' }),
+    talkId: text('talkId').references(() => talks.id),
+    workshopId: text('workshopId').references(() => workshops.id),
+  },
+  (table) => [
+    index('Appearance_eventId').on(table.eventId),
+    index('Appearance_talkId').on(table.talkId),
+    index('Appearance_workshopId').on(table.workshopId),
+  ],
+);
 
 export const posts = sqliteTable('Post', {
   id: text('id').primaryKey(),
